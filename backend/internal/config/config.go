@@ -9,13 +9,13 @@ import (
 )
 
 type Config struct {
-	Port         string
-	GinMode      string
-	JWTSecret    string
-	Database     DatabaseConfig
-	ClickHouse   ClickHouseConfig
-	Redis        RedisConfig
-	CORSOrigins  []string
+	Port        string
+	GinMode     string
+	JWTSecret   string
+	Database    DatabaseConfig
+	ClickHouse  ClickHouseConfig
+	Redis       RedisConfig
+	CORSOrigins []string
 }
 
 type DatabaseConfig struct {
@@ -59,7 +59,7 @@ func Load() *Config {
 		},
 		ClickHouse: ClickHouseConfig{
 			Host:     getEnv("CLICKHOUSE_HOST", "localhost"),
-			Port:     getEnv("CLICKHOUSE_PORT", "9000"),
+			Port:     getEnv("CLICKHOUSE_PORT", "8123"),
 			User:     getEnv("CLICKHOUSE_USER", "analytics"),
 			Password: getEnv("CLICKHOUSE_PASSWORD", "password123"),
 			Database: getEnv("CLICKHOUSE_DB", "analytics"),

@@ -7,14 +7,27 @@ import (
 	"time"
 
 	"ghostscript-analytics/internal/config"
-	
+
 	"github.com/ClickHouse/clickhouse-go/v2"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
 )
 
-var ClickHouseDB driver.Conn
+var clickhouseClient *ClickHouseClient
+
+type ClickHouseClient struct {
+	Client   driver.Conn
+	Database string
+}
 
 func InitClickHouse(cfg *config.Config) error {
+	// Use HTTP protocol for port 8123
+	dsn := fmt.Sprintf("http://%s:%s@%s:%s/%s",
+		cfg.ClickHouse.User,
+		cfg.ClickHouse.Password,
+		cfg.ClickHouse.Host,
+		cfg.ClickHouse.Port,
+		cfg.ClickHouse.Database)
+
 	conn, err := clickhouse.Open(&clickhouse.Options{
 		Addr: []string{fmt.Sprintf("%s:%s", cfg.ClickHouse.Host, cfg.ClickHouse.Port)},
 		Auth: clickhouse.Auth{
@@ -22,17 +35,42 @@ func InitClickHouse(cfg *config.Config) error {
 			Username: cfg.ClickHouse.User,
 			Password: cfg.ClickHouse.Password,
 		},
+		Protocol: clickhouse.HTTP,
 		Settings: clickhouse.Settings{
 			"max_execution_time": 60,
 		},
-		DialTimeout: 5 * time.Second,
+		DialTimeout: 10 * time.Second,
 	})
+
+	// Alternative: Try with DSN if the above fails
+	if err != nil {
+		log.Printf("Failed to connect with options, trying DSN: %s", dsn)
+		conn2, err2 := clickhouse.Open(&clickhouse.Options{
+			Addr: []string{fmt.Sprintf("%s:%s", cfg.ClickHouse.Host, cfg.ClickHouse.Port)},
+			Auth: clickhouse.Auth{
+				Database: cfg.ClickHouse.Database,
+				Username: cfg.ClickHouse.User,
+				Password: cfg.ClickHouse.Password,
+			},
+			Protocol: clickhouse.HTTP,
+			Settings: clickhouse.Settings{
+				"max_execution_time": 60,
+			},
+		})
+		if err2 != nil {
+			return fmt.Errorf("failed to connect to ClickHouse (HTTP %s:%s): %v", cfg.ClickHouse.Host, cfg.ClickHouse.Port, err2)
+		}
+		conn = conn2
+	}
 
 	if err != nil {
 		return fmt.Errorf("failed to connect to ClickHouse: %v", err)
 	}
 
-	ClickHouseDB = conn
+	clickhouseClient = &ClickHouseClient{
+		Client:   conn,
+		Database: cfg.ClickHouse.Database,
+	}
 
 	// Test connection
 	ctx := context.Background()
@@ -40,29 +78,31 @@ func InitClickHouse(cfg *config.Config) error {
 		return fmt.Errorf("failed to ping ClickHouse: %v", err)
 	}
 
-	// Create database if not exists
-	if err := createDatabase(ctx, cfg.ClickHouse.Database); err != nil {
-		return fmt.Errorf("failed to create database: %v", err)
+	// Test if we can access the analytics database
+	testQuery := fmt.Sprintf("SHOW TABLES FROM %s", cfg.ClickHouse.Database)
+	rows, err := conn.Query(ctx, testQuery)
+	if err != nil {
+		return fmt.Errorf("failed to access analytics database: %v", err)
 	}
+	rows.Close()
 
 	// Run analytics migrations
 	if err := runAnalyticsMigrations(ctx); err != nil {
 		return fmt.Errorf("failed to run analytics migrations: %v", err)
 	}
 
-	log.Println("ClickHouse database connected and migrated successfully")
+	log.Printf("ClickHouse connected to '%s' database successfully", cfg.ClickHouse.Database)
 	return nil
 }
 
-func createDatabase(ctx context.Context, dbName string) error {
-	query := fmt.Sprintf("CREATE DATABASE IF NOT EXISTS %s", dbName)
-	return ClickHouseDB.Exec(ctx, query)
+func GetClickHouseClient() *ClickHouseClient {
+	return clickhouseClient
 }
 
 func runAnalyticsMigrations(ctx context.Context) error {
 	migrations := []string{
 		// Create base tables first
-		`CREATE TABLE IF NOT EXISTS page_views (
+		`CREATE TABLE IF NOT EXISTS analytics.page_views (
 			id UUID DEFAULT generateUUIDv4(),
 			website_id String,
 			session_id String,
@@ -86,7 +126,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		ORDER BY (website_id, timestamp, visitor_id)
 		TTL timestamp + INTERVAL 2 YEAR`,
 
-		`CREATE TABLE IF NOT EXISTS sessions (
+		`CREATE TABLE IF NOT EXISTS analytics.sessions (
 			id String,
 			website_id String,
 			visitor_id String,
@@ -112,7 +152,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		ORDER BY (website_id, start_time, id)
 		TTL start_time + INTERVAL 2 YEAR`,
 
-		`CREATE TABLE IF NOT EXISTS events (
+		`CREATE TABLE IF NOT EXISTS analytics.events (
 			id UUID DEFAULT generateUUIDv4(),
 			website_id String,
 			session_id String,
@@ -129,7 +169,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		TTL timestamp + INTERVAL 2 YEAR`,
 
 		// Create aggregation tables
-		`CREATE TABLE IF NOT EXISTS daily_stats (
+		`CREATE TABLE IF NOT EXISTS analytics.daily_stats (
 			website_id String,
 			date Date,
 			page_views UInt64,
@@ -141,7 +181,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		ORDER BY (website_id, date)
 		TTL date + INTERVAL 2 YEAR`,
 
-		`CREATE TABLE IF NOT EXISTS hourly_stats (
+		`CREATE TABLE IF NOT EXISTS analytics.hourly_stats (
 			website_id String,
 			hour DateTime,
 			page_views UInt64,
@@ -153,7 +193,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		TTL hour + INTERVAL 90 DAY`,
 
 		// Create materialized views after base tables exist
-		`CREATE MATERIALIZED VIEW IF NOT EXISTS daily_stats_mv TO daily_stats AS
+		`CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.daily_stats_mv TO analytics.daily_stats AS
 		SELECT 
 			website_id,
 			toDate(timestamp) as date,
@@ -161,29 +201,34 @@ func runAnalyticsMigrations(ctx context.Context) error {
 			uniq(visitor_id) as unique_visitors,
 			uniq(session_id) as sessions,
 			avg(case when referrer = '' then 1 else 0 end) as bounce_rate
-		FROM page_views 
+		FROM analytics.page_views 
 		GROUP BY website_id, date`,
 
-		`CREATE MATERIALIZED VIEW IF NOT EXISTS hourly_stats_mv TO hourly_stats AS
+		`CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.hourly_stats_mv TO analytics.hourly_stats AS
 		SELECT 
 			website_id,
 			toStartOfHour(timestamp) as hour,
 			count() as page_views,
 			uniq(visitor_id) as unique_visitors,
 			uniq(session_id) as sessions
-		FROM page_views 
+		FROM analytics.page_views 
 		GROUP BY website_id, hour`,
 	}
 
 	for i, migration := range migrations {
-		if err := ClickHouseDB.Exec(ctx, migration); err != nil {
+		if err := clickhouseClient.Client.Exec(ctx, migration); err != nil {
 			return fmt.Errorf("failed to execute migration %d: %v", i+1, err)
 		}
+		log.Printf("Executed migration %d successfully", i+1)
 	}
 
 	return nil
 }
 
+// Legacy function for backwards compatibility
 func GetClickHouse() driver.Conn {
-	return ClickHouseDB
+	if clickhouseClient != nil {
+		return clickhouseClient.Client
+	}
+	return nil
 }

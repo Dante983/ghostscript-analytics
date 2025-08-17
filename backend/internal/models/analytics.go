@@ -66,12 +66,12 @@ type Event struct {
 
 // DailyStats represents aggregated daily statistics
 type DailyStats struct {
-	WebsiteID       string  `json:"website_id"`
-	Date            string  `json:"date"`
-	PageViews       uint64  `json:"page_views"`
-	UniqueVisitors  uint64  `json:"unique_visitors"`
-	Sessions        uint64  `json:"sessions"`
-	BounceRate      float64 `json:"bounce_rate"`
+	WebsiteID      string  `json:"website_id"`
+	Date           string  `json:"date"`
+	PageViews      uint64  `json:"page_views"`
+	UniqueVisitors uint64  `json:"unique_visitors"`
+	Sessions       uint64  `json:"sessions"`
+	BounceRate     float64 `json:"bounce_rate"`
 }
 
 // HourlyStats represents aggregated hourly statistics for real-time data
@@ -85,45 +85,45 @@ type HourlyStats struct {
 
 // RealtimeStats represents current real-time analytics data
 type RealtimeStats struct {
-	WebsiteID        string `json:"website_id"`
-	ActiveVisitors   int64  `json:"active_visitors"`
-	PageViewsLast24h int64  `json:"page_views_last_24h"`
-	TopPages         []TopPage `json:"top_pages"`
-	TopCountries     []TopCountry `json:"top_countries"`
+	WebsiteID        string        `json:"website_id"`
+	ActiveVisitors   uint64        `json:"active_visitors"`
+	PageViewsLast24h uint64        `json:"page_views_last_24h"`
+	TopPages         []TopPage     `json:"top_pages"`
+	TopCountries     []TopCountry  `json:"top_countries"`
 	TopReferrers     []TopReferrer `json:"top_referrers"`
-	LastUpdated      time.Time `json:"last_updated"`
+	LastUpdated      time.Time     `json:"last_updated"`
 }
 
 type TopPage struct {
 	URL       string `json:"url"`
-	PageViews int64  `json:"page_views"`
+	PageViews uint64 `json:"page_views"`
 }
 
 type TopCountry struct {
-	Country   string `json:"country"`
-	Visitors  int64  `json:"visitors"`
+	Country  string `json:"country"`
+	Visitors uint64 `json:"visitors"`
 }
 
 type TopReferrer struct {
 	Referrer string `json:"referrer"`
-	Visitors int64  `json:"visitors"`
+	Visitors uint64 `json:"visitors"`
 }
 
 // AnalyticsOverview represents dashboard overview data
 type AnalyticsOverview struct {
-	WebsiteID           string              `json:"website_id"`
-	DateRange           DateRange           `json:"date_range"`
-	TotalPageViews      int64              `json:"total_page_views"`
-	UniqueVisitors      int64              `json:"unique_visitors"`
-	TotalSessions       int64              `json:"total_sessions"`
-	BounceRate          float64            `json:"bounce_rate"`
-	AverageSessionTime  float64            `json:"average_session_time"`
-	PageViewsChart      []ChartPoint       `json:"page_views_chart"`
-	TopPages            []PageStats        `json:"top_pages"`
-	TopReferrers        []ReferrerStats    `json:"top_referrers"`
-	TopCountries        []CountryStats     `json:"top_countries"`
-	DeviceBreakdown     []DeviceStats      `json:"device_breakdown"`
-	BrowserBreakdown    []BrowserStats     `json:"browser_breakdown"`
+	WebsiteID          string          `json:"website_id"`
+	DateRange          DateRange       `json:"date_range"`
+	TotalPageViews     int64           `json:"total_page_views"`
+	UniqueVisitors     int64           `json:"unique_visitors"`
+	TotalSessions      int64           `json:"total_sessions"`
+	BounceRate         float64         `json:"bounce_rate"`
+	AverageSessionTime float64         `json:"average_session_time"`
+	PageViewsChart     []ChartPoint    `json:"page_views_chart"`
+	TopPages           []PageStats     `json:"top_pages"`
+	TopReferrers       []ReferrerStats `json:"top_referrers"`
+	TopCountries       []CountryStats  `json:"top_countries"`
+	DeviceBreakdown    []DeviceStats   `json:"device_breakdown"`
+	BrowserBreakdown   []BrowserStats  `json:"browser_breakdown"`
 }
 
 type DateRange struct {
@@ -137,20 +137,20 @@ type ChartPoint struct {
 }
 
 type PageStats struct {
-	URL        string `json:"url"`
-	PageViews  int64  `json:"page_views"`
+	URL        string  `json:"url"`
+	PageViews  int64   `json:"page_views"`
 	Percentage float64 `json:"percentage"`
 }
 
 type ReferrerStats struct {
-	Referrer   string `json:"referrer"`
-	Visitors   int64  `json:"visitors"`
+	Referrer   string  `json:"referrer"`
+	Visitors   int64   `json:"visitors"`
 	Percentage float64 `json:"percentage"`
 }
 
 type CountryStats struct {
-	Country    string `json:"country"`
-	Visitors   int64  `json:"visitors"`
+	Country    string  `json:"country"`
+	Visitors   int64   `json:"visitors"`
 	Percentage float64 `json:"percentage"`
 }
 

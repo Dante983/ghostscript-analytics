@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import './base.css';
+
+/* Custom styles can go here */
+.vue-logo {
+  transition: transform 0.3s ease;
+}
+
+.vue-logo:hover {
+  transform: scale(1.1);
+}

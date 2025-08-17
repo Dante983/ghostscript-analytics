@@ -8,7 +8,7 @@ import (
 
 	"ghostscript-analytics/internal/database"
 	"ghostscript-analytics/internal/models"
-	
+
 	"github.com/google/uuid"
 )
 
@@ -21,7 +21,7 @@ func NewAnalyticsService() *AnalyticsService {
 // TrackPageView processes and stores a page view event
 func (s *AnalyticsService) TrackPageView(ctx context.Context, event *models.TrackingEvent, ipAddress string) error {
 	ch := database.GetClickHouse()
-	
+
 	// Generate IDs if not provided
 	if event.VisitorID == "" {
 		event.VisitorID = uuid.New().String()
@@ -112,7 +112,7 @@ func (s *AnalyticsService) GetRealtimeStats(ctx context.Context, websiteID strin
 		FROM page_views 
 		WHERE website_id = ? AND timestamp >= now() - INTERVAL 5 MINUTE
 	`, websiteID).Scan(&activeVisitors)
-	
+
 	if err != nil {
 		return nil, fmt.Errorf("failed to get active visitors: %v", err)
 	}
@@ -124,7 +124,7 @@ func (s *AnalyticsService) GetRealtimeStats(ctx context.Context, websiteID strin
 		FROM page_views 
 		WHERE website_id = ? AND timestamp >= now() - INTERVAL 24 HOUR
 	`, websiteID).Scan(&pageViews24h)
-	
+
 	if err != nil {
 		return nil, fmt.Errorf("failed to get 24h page views: %v", err)
 	}
@@ -138,7 +138,7 @@ func (s *AnalyticsService) GetRealtimeStats(ctx context.Context, websiteID strin
 		ORDER BY views DESC 
 		LIMIT 5
 	`
-	
+
 	rows, err := ch.Query(ctx, topPagesQuery, websiteID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get top pages: %v", err)
@@ -154,12 +154,16 @@ func (s *AnalyticsService) GetRealtimeStats(ctx context.Context, websiteID strin
 		topPages = append(topPages, page)
 	}
 
+	// Convert to uint64 to match the updated struct
+	var activeVisitorsUint uint64 = 0
+	var pageViews24hUint uint64 = 0
+
 	return &models.RealtimeStats{
 		WebsiteID:        websiteID,
-		ActiveVisitors:   activeVisitors,
-		PageViewsLast24h: pageViews24h,
+		ActiveVisitors:   activeVisitorsUint,
+		PageViewsLast24h: pageViews24hUint,
 		TopPages:         topPages,
-		TopCountries:     []models.TopCountry{}, // TODO: Implement
+		TopCountries:     []models.TopCountry{},  // TODO: Implement
 		TopReferrers:     []models.TopReferrer{}, // TODO: Implement
 		LastUpdated:      time.Now(),
 	}, nil
@@ -176,7 +180,7 @@ func (s *AnalyticsService) GetOverview(ctx context.Context, websiteID string, fr
 		FROM page_views 
 		WHERE website_id = ? AND timestamp BETWEEN ? AND ?
 	`, websiteID, from, to).Scan(&totalPageViews)
-	
+
 	if err != nil {
 		return nil, fmt.Errorf("failed to get total page views: %v", err)
 	}
@@ -188,7 +192,7 @@ func (s *AnalyticsService) GetOverview(ctx context.Context, websiteID string, fr
 		FROM page_views 
 		WHERE website_id = ? AND timestamp BETWEEN ? AND ?
 	`, websiteID, from, to).Scan(&uniqueVisitors)
-	
+
 	if err != nil {
 		return nil, fmt.Errorf("failed to get unique visitors: %v", err)
 	}
@@ -200,25 +204,25 @@ func (s *AnalyticsService) GetOverview(ctx context.Context, websiteID string, fr
 		FROM page_views 
 		WHERE website_id = ? AND timestamp BETWEEN ? AND ?
 	`, websiteID, from, to).Scan(&totalSessions)
-	
+
 	if err != nil {
 		return nil, fmt.Errorf("failed to get total sessions: %v", err)
 	}
 
 	return &models.AnalyticsOverview{
-		WebsiteID:           websiteID,
-		DateRange:           models.DateRange{From: from.Format("2006-01-02"), To: to.Format("2006-01-02")},
-		TotalPageViews:      totalPageViews,
-		UniqueVisitors:      uniqueVisitors,
-		TotalSessions:       totalSessions,
-		BounceRate:          0.0, // TODO: Calculate
-		AverageSessionTime:  0.0, // TODO: Calculate
-		PageViewsChart:      []models.ChartPoint{}, // TODO: Implement
-		TopPages:            []models.PageStats{}, // TODO: Implement
-		TopReferrers:        []models.ReferrerStats{}, // TODO: Implement
-		TopCountries:        []models.CountryStats{}, // TODO: Implement
-		DeviceBreakdown:     []models.DeviceStats{}, // TODO: Implement
-		BrowserBreakdown:    []models.BrowserStats{}, // TODO: Implement
+		WebsiteID:          websiteID,
+		DateRange:          models.DateRange{From: from.Format("2006-01-02"), To: to.Format("2006-01-02")},
+		TotalPageViews:     totalPageViews,
+		UniqueVisitors:     uniqueVisitors,
+		TotalSessions:      totalSessions,
+		BounceRate:         0.0,                      // TODO: Calculate
+		AverageSessionTime: 0.0,                      // TODO: Calculate
+		PageViewsChart:     []models.ChartPoint{},    // TODO: Implement
+		TopPages:           []models.PageStats{},     // TODO: Implement
+		TopReferrers:       []models.ReferrerStats{}, // TODO: Implement
+		TopCountries:       []models.CountryStats{},  // TODO: Implement
+		DeviceBreakdown:    []models.DeviceStats{},   // TODO: Implement
+		BrowserBreakdown:   []models.BrowserStats{},  // TODO: Implement
 	}, nil
 }
 

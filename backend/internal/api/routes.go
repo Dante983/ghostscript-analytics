@@ -4,14 +4,15 @@ import (
 	"net/http"
 
 	"ghostscript-analytics/internal/config"
-	
+	"ghostscript-analytics/internal/websocket"
+
 	"github.com/gin-gonic/gin"
 )
 
 func SetupRoutes(cfg *config.Config) *gin.Engine {
 	// Set Gin mode
 	gin.SetMode(cfg.GinMode)
-	
+
 	r := gin.New()
 
 	// Global middleware
@@ -20,6 +21,9 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	r.Use(SetupCORS(cfg))
 	r.Use(JSONMiddleware())
 	r.Use(ErrorHandler())
+
+	// Initialize WebSocket manager
+	wsManager := websocket.NewManager()
 
 	// Health check
 	r.GET("/health", func(c *gin.Context) {
@@ -30,6 +34,9 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 		})
 	})
 
+	// WebSocket endpoint
+	r.GET("/ws", wsManager.HandleWebSocket)
+
 	// API v1 routes
 	v1 := r.Group("/api/v1")
 	{
@@ -39,25 +46,31 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			public.POST("/auth/register", handleRegister)
 			public.POST("/auth/login", handleLogin)
 			public.POST("/auth/forgot-password", handleForgotPassword)
+
+			// Temporary: Real-time analytics (public for Phase 5 demo)
+			public.GET("/analytics/:websiteId/realtime", wsManager.HandleRealtimeAPI)
+			public.GET("/analytics/:websiteId/hourly", wsManager.HandleHourlyStats)
+			public.GET("/ws/stats", func(c *gin.Context) {
+				c.JSON(http.StatusOK, wsManager.GetHubStats())
+			})
 		}
 
-		// Protected routes
+		// Protected routes (will be implemented in Phase 6)
 		protected := v1.Group("/")
 		protected.Use(AuthMiddleware())
 		{
 			// User routes
 			protected.GET("/user/profile", handleGetProfile)
 			protected.PUT("/user/profile", handleUpdateProfile)
-			
+
 			// Website routes
 			protected.GET("/websites", handleGetWebsites)
 			protected.POST("/websites", handleCreateWebsite)
 			protected.PUT("/websites/:id", handleUpdateWebsite)
 			protected.DELETE("/websites/:id", handleDeleteWebsite)
-			
-			// Analytics routes (placeholder for now)
+
+			// Analytics routes (protected)
 			protected.GET("/analytics/:websiteId/overview", handleAnalyticsOverview)
-			protected.GET("/analytics/:websiteId/realtime", handleRealtimeAnalytics)
 		}
 	}
 
@@ -105,6 +118,4 @@ func handleAnalyticsOverview(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Analytics overview endpoint - TODO"})
 }
 
-func handleRealtimeAnalytics(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Realtime analytics endpoint - TODO"})
-}
+// Removed - now handled by wsManager.HandleRealtimeAPI

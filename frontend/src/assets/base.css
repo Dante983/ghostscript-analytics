@@ -1,0 +1,28 @@
+/* Custom project colors - works with TailwindCSS */
+:root {
+  --ghostscript-primary: #3b82f6;
+  --ghostscript-secondary: #6366f1;
+  --ghostscript-accent: #10b981;
+  --ghostscript-dark: #1f2937;
+  --ghostscript-light: #f8fafc;
+}
+
+/* Base typography */
+body {
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    'Fira Sans',
+    'Droid Sans',
+    'Helvetica Neue',
+    sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
