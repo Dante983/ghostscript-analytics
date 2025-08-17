@@ -1,9 +1,12 @@
 package api
 
 import (
+	"fmt"
 	"net/http"
 
+	"ghostscript-analytics/internal/auth"
 	"ghostscript-analytics/internal/config"
+	"ghostscript-analytics/internal/services"
 	"ghostscript-analytics/internal/websocket"
 
 	"github.com/gin-gonic/gin"
@@ -43,9 +46,10 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 		// Public routes
 		public := v1.Group("/")
 		{
-			public.POST("/auth/register", handleRegister)
-			public.POST("/auth/login", handleLogin)
-			public.POST("/auth/forgot-password", handleForgotPassword)
+			// Authentication endpoints
+			public.POST("/auth/register", auth.Register)
+			public.POST("/auth/login", auth.Login)
+			public.POST("/auth/forgot-password", auth.ForgotPassword)
 
 			// Temporary: Real-time analytics (public for Phase 5 demo)
 			public.GET("/analytics/:websiteId/realtime", wsManager.HandleRealtimeAPI)
@@ -55,13 +59,14 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			})
 		}
 
-		// Protected routes (will be implemented in Phase 6)
+		// Protected routes
 		protected := v1.Group("/")
 		protected.Use(AuthMiddleware())
 		{
 			// User routes
-			protected.GET("/user/profile", handleGetProfile)
-			protected.PUT("/user/profile", handleUpdateProfile)
+			protected.GET("/user/profile", auth.GetProfile)
+			protected.PUT("/user/profile", auth.UpdateProfile)
+			protected.POST("/user/api-keys", auth.GenerateAPIKey)
 
 			// Website routes
 			protected.GET("/websites", handleGetWebsites)
@@ -77,41 +82,118 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	return r
 }
 
-// Placeholder handlers - we'll implement these properly later
-func handleRegister(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Register endpoint - TODO"})
-}
-
-func handleLogin(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Login endpoint - TODO"})
-}
-
-func handleForgotPassword(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Forgot password endpoint - TODO"})
-}
-
-func handleGetProfile(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Get profile endpoint - TODO"})
-}
-
-func handleUpdateProfile(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Update profile endpoint - TODO"})
-}
-
+// Website management handlers
 func handleGetWebsites(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Get websites endpoint - TODO"})
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		return
+	}
+
+	websiteService := services.NewWebsiteService()
+	websites, err := websiteService.GetWebsites(userID.(uint))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve websites"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"websites": websites})
 }
 
 func handleCreateWebsite(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Create website endpoint - TODO"})
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		return
+	}
+
+	var req services.CreateWebsiteRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request data", "details": err.Error()})
+		return
+	}
+
+	websiteService := services.NewWebsiteService()
+	website, err := websiteService.CreateWebsite(userID.(uint), req)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{"website": website})
 }
 
 func handleUpdateWebsite(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Update website endpoint - TODO"})
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		return
+	}
+
+	websiteID := c.Param("id")
+	if websiteID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Website ID is required"})
+		return
+	}
+
+	var req services.UpdateWebsiteRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request data", "details": err.Error()})
+		return
+	}
+
+	// Convert string ID to uint
+	var id uint
+	if _, err := fmt.Sscanf(websiteID, "%d", &id); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid website ID"})
+		return
+	}
+
+	websiteService := services.NewWebsiteService()
+	website, err := websiteService.UpdateWebsite(userID.(uint), id, req)
+	if err != nil {
+		if err.Error() == "website not found" {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		} else {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		}
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"website": website})
 }
 
 func handleDeleteWebsite(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Delete website endpoint - TODO"})
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		return
+	}
+
+	websiteID := c.Param("id")
+	if websiteID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Website ID is required"})
+		return
+	}
+
+	// Convert string ID to uint
+	var id uint
+	if _, err := fmt.Sscanf(websiteID, "%d", &id); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid website ID"})
+		return
+	}
+
+	websiteService := services.NewWebsiteService()
+	if err := websiteService.DeleteWebsite(userID.(uint), id); err != nil {
+		if err.Error() == "website not found" {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		} else {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete website"})
+		}
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Website deleted successfully"})
 }
 
 func handleAnalyticsOverview(c *gin.Context) {

@@ -1,0 +1,197 @@
+import { ref, computed } from 'vue'
+import { defineStore } from 'pinia'
+import axios from 'axios'
+
+export interface User {
+  id: number
+  email: string
+  first_name: string
+  last_name: string
+  is_active: boolean
+  is_verified: boolean
+  plan_type: string
+  created_at: string
+  updated_at: string
+}
+
+export interface LoginCredentials {
+  email: string
+  password: string
+}
+
+export interface RegisterCredentials {
+  email: string
+  password: string
+  first_name: string
+  last_name: string
+}
+
+export interface AuthResponse {
+  token: string
+  user: User
+}
+
+export const useAuthStore = defineStore('auth', () => {
+  const user = ref<User | null>(null)
+  const token = ref<string | null>(localStorage.getItem('auth_token'))
+  const isLoading = ref(false)
+  const error = ref<string | null>(null)
+
+  // Computed
+  const isAuthenticated = computed(() => !!token.value && !!user.value)
+  const userName = computed(() => 
+    user.value ? `${user.value.first_name} ${user.value.last_name}` : ''
+  )
+
+  // Configure axios with token
+  const setAuthHeader = (authToken: string | null) => {
+    if (authToken) {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${authToken}`
+    } else {
+      delete axios.defaults.headers.common['Authorization']
+    }
+  }
+
+  // Initialize auth header if token exists
+  if (token.value) {
+    setAuthHeader(token.value)
+  }
+
+  // Actions
+  const setError = (message: string) => {
+    error.value = message
+    setTimeout(() => {
+      error.value = null
+    }, 5000)
+  }
+
+  const setUser = (userData: User) => {
+    user.value = userData
+  }
+
+  const setToken = (authToken: string) => {
+    token.value = authToken
+    localStorage.setItem('auth_token', authToken)
+    setAuthHeader(authToken)
+  }
+
+  const clearAuth = () => {
+    user.value = null
+    token.value = null
+    localStorage.removeItem('auth_token')
+    setAuthHeader(null)
+  }
+
+  const register = async (credentials: RegisterCredentials): Promise<boolean> => {
+    try {
+      isLoading.value = true
+      error.value = null
+
+      const response = await axios.post<AuthResponse>(
+        'http://localhost:8000/api/v1/auth/register',
+        credentials
+      )
+
+      setToken(response.data.token)
+      setUser(response.data.user)
+      
+      return true
+    } catch (err: any) {
+      const message = err.response?.data?.error || 'Registration failed'
+      setError(message)
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  const login = async (credentials: LoginCredentials): Promise<boolean> => {
+    try {
+      isLoading.value = true
+      error.value = null
+
+      const response = await axios.post<AuthResponse>(
+        'http://localhost:8000/api/v1/auth/login',
+        credentials
+      )
+
+      setToken(response.data.token)
+      setUser(response.data.user)
+      
+      return true
+    } catch (err: any) {
+      const message = err.response?.data?.error || 'Login failed'
+      setError(message)
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  const logout = () => {
+    clearAuth()
+  }
+
+  const fetchProfile = async (): Promise<void> => {
+    try {
+      const response = await axios.get<User>('http://localhost:8000/api/v1/user/profile')
+      setUser(response.data)
+    } catch (err: any) {
+      console.error('Failed to fetch profile:', err)
+      // If profile fetch fails, token might be invalid
+      if (err.response?.status === 401) {
+        clearAuth()
+      }
+    }
+  }
+
+  const updateProfile = async (data: Partial<User>): Promise<boolean> => {
+    try {
+      isLoading.value = true
+      error.value = null
+
+      const response = await axios.put<User>(
+        'http://localhost:8000/api/v1/user/profile',
+        data
+      )
+
+      setUser(response.data)
+      return true
+    } catch (err: any) {
+      const message = err.response?.data?.error || 'Profile update failed'
+      setError(message)
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  // Initialize user if token exists
+  const initialize = async () => {
+    if (token.value && !user.value) {
+      await fetchProfile()
+    }
+  }
+
+  return {
+    // State
+    user,
+    token,
+    isLoading,
+    error,
+    
+    // Computed
+    isAuthenticated,
+    userName,
+    
+    // Actions
+    register,
+    login,
+    logout,
+    fetchProfile,
+    updateProfile,
+    initialize,
+    setError,
+    clearAuth
+  }
+})

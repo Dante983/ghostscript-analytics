@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"ghostscript-analytics/internal/auth"
 	"ghostscript-analytics/internal/config"
 
 	"github.com/gin-contrib/cors"
@@ -52,7 +53,7 @@ func ErrorHandler() gin.HandlerFunc {
 
 		if len(c.Errors) > 0 {
 			err := c.Errors.Last()
-			
+
 			switch err.Type {
 			case gin.ErrorTypeBind:
 				c.JSON(http.StatusBadRequest, gin.H{
@@ -88,7 +89,7 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		// Extract token (we'll implement JWT validation later)
+		// Extract token
 		token := strings.TrimPrefix(authHeader, "Bearer ")
 		if token == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Token required"})
@@ -96,7 +97,17 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		// TODO: Validate JWT token and set user context
+		// Validate JWT token
+		claims, err := auth.ValidateToken(token)
+		if err != nil {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired token"})
+			c.Abort()
+			return
+		}
+
+		// Set user context
+		c.Set("user_id", claims.UserID)
+		c.Set("user_email", claims.Email)
 		c.Next()
 	}
 }
