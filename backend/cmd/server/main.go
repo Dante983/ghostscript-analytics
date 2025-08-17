@@ -1,0 +1,41 @@
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"ghostscript-analytics/internal/api"
+	"ghostscript-analytics/internal/config"
+	"ghostscript-analytics/internal/database"
+)
+
+func main() {
+	// Load configuration
+	cfg := config.Load()
+	
+	// Initialize MySQL
+	if err := database.InitMySQL(cfg); err != nil {
+		log.Fatalf("Failed to initialize MySQL: %v", err)
+	}
+
+	// Initialize ClickHouse
+	if err := database.InitClickHouse(cfg); err != nil {
+		log.Fatalf("Failed to initialize ClickHouse: %v", err)
+	}
+
+	// Initialize Redis
+	if err := database.InitRedis(cfg); err != nil {
+		log.Fatalf("Failed to initialize Redis: %v", err)
+	}
+
+	// Setup routes
+	router := api.SetupRoutes(cfg)
+
+	// Start server
+	addr := fmt.Sprintf(":%s", cfg.Port)
+	log.Printf("Starting server on %s", addr)
+	
+	if err := router.Run(addr); err != nil {
+		log.Fatalf("Failed to start server: %v", err)
+	}
+}
