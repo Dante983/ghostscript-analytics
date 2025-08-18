@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Ghostscript Analytics Tracking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #4f46e5;
+            padding-bottom: 10px;
+        }
+        .button {
+            background: #4f46e5;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 10px 10px 0;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .button:hover {
+            background: #3730a3;
+        }
+        .event-button {
+            background: #059669;
+        }
+        .event-button:hover {
+            background: #047857;
+        }
+        .analytics-info {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .code {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        .info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Ghostscript Analytics - Tracking Test</h1>
+        
+        <div class="analytics-info">
+            <h2>📊 Analytics Integration Test</h2>
+            <p>This page demonstrates how to integrate Ghostscript Analytics tracking into your website.</p>
+            <p><strong>Tracking ID:</strong> <code id="tracking-id">gs_demo_website_123</code></p>
+            <p><strong>Status:</strong> <span id="tracking-status">Initializing...</span></p>
+        </div>
+
+        <h3>🚀 Test Analytics Events</h3>
+        <p>Click the buttons below to test different types of analytics events:</p>
+        
+        <button class="button" onclick="testPageView()">📄 Track Page View</button>
+        <button class="button event-button" onclick="testButtonClick()">🖱️ Track Button Click</button>
+        <button class="button event-button" onclick="testCustomEvent()">⚡ Track Custom Event</button>
+        <button class="button event-button" onclick="testFormSubmit()">📝 Track Form Submit</button>
+
+        <div id="event-log"></div>
+
+        <h3>📝 Implementation Code</h3>
+        <p>To add Ghostscript Analytics to your website, include this script:</p>
+        
+        <div class="code">
+&lt;!-- Ghostscript Analytics --&gt;
+&lt;script src="http://localhost:8000/gs.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  // Initialize with your tracking ID
+  gs.init('YOUR_TRACKING_ID');
+  
+  // Track custom events
+  gs.track('button_click', 'header_cta');
+  gs.track('form_submit', 'contact_form');
+&lt;/script&gt;
+        </div>
+
+        <h3>🔧 Advanced Features</h3>
+        <div class="analytics-info">
+            <h4>Privacy First</h4>
+            <ul>
+                <li>✅ Respects Do Not Track (DNT) header</li>
+                <li>✅ No third-party cookies by default</li>
+                <li>✅ GDPR compliant data collection</li>
+                <li>✅ IP anonymization available</li>
+            </ul>
+            
+            <h4>Automatic Tracking</h4>
+            <ul>
+                <li>📄 Page views</li>
+                <li>🌍 Geographic location (country/region)</li>
+                <li>📱 Device type (mobile/tablet/desktop)</li>
+                <li>🌐 Browser and OS information</li>
+                <li>🔗 Referrer information</li>
+            </ul>
+        </div>
+
+        <div id="debug-info" class="code" style="display: none;">
+            <strong>Debug Information:</strong><br>
+            <div id="debug-content"></div>
+        </div>
+
+        <button class="button" onclick="toggleDebug()">🐛 Toggle Debug Info</button>
+    </div>
+
+    <!-- Include Ghostscript Analytics -->
+    <script src="http://localhost:8000/gs.js"></script>
+    <script>
+        // Initialize analytics with debug mode
+        const trackingId = 'gs_demo_website_123'; // This should match a real tracking ID from your backend
+        
+        // Set debug mode for testing
+        gs.setDebug(true);
+        
+        // Initialize with tracking ID
+        gs.init(trackingId);
+        
+        // Update status
+        document.getElementById('tracking-status').innerHTML = '<span class="success">✅ Active</span>';
+        
+        // Test functions
+        function testPageView() {
+            gs.pageview();
+            logEvent('Page view tracked manually');
+        }
+        
+        function testButtonClick() {
+            gs.track('button_click', 'test_button', {
+                button_text: 'Test Button Click',
+                page_section: 'testing'
+            });
+            logEvent('Button click event tracked');
+        }
+        
+        function testCustomEvent() {
+            gs.track('custom_event', 'test_custom', {
+                category: 'testing',
+                label: 'custom_event_test',
+                value: Math.floor(Math.random() * 100)
+            });
+            logEvent('Custom event tracked');
+        }
+        
+        function testFormSubmit() {
+            gs.track('form_submit', 'test_form', {
+                form_type: 'test',
+                form_fields: 3,
+                success: true
+            });
+            logEvent('Form submit event tracked');
+        }
+        
+        function logEvent(message) {
+            const log = document.getElementById('event-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const eventDiv = document.createElement('div');
+            eventDiv.className = 'status success';
+            eventDiv.innerHTML = `<strong>${timestamp}</strong>: ${message}`;
+            log.appendChild(eventDiv);
+        }
+        
+        function toggleDebug() {
+            const debugInfo = document.getElementById('debug-info');
+            const debugContent = document.getElementById('debug-content');
+            
+            if (debugInfo.style.display === 'none') {
+                // Show debug info
+                debugContent.innerHTML = `
+                    Tracking ID: ${trackingId}<br>
+                    Current URL: ${window.location.href}<br>
+                    Page Title: ${document.title}<br>
+                    User Agent: ${navigator.userAgent}<br>
+                    Language: ${navigator.language}<br>
+                    Screen Size: ${screen.width}x${screen.height}<br>
+                    Referrer: ${document.referrer || 'None'}<br>
+                    Timestamp: ${new Date().toISOString()}
+                `;
+                debugInfo.style.display = 'block';
+            } else {
+                debugInfo.style.display = 'none';
+            }
+        }
+        
+        // Automatically track some events for demo
+        setTimeout(() => {
+            logEvent('Page loaded - automatic tracking initialized');
+        }, 1000);
+        
+        // Track page visibility changes
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                gs.track('page_visibility', 'hidden');
+            } else {
+                gs.track('page_visibility', 'visible');
+            }
+        });
+    </script>
+</body>
+</html>

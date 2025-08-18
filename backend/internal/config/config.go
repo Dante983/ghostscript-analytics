@@ -16,6 +16,8 @@ type Config struct {
 	ClickHouse  ClickHouseConfig
 	Redis       RedisConfig
 	CORSOrigins []string
+	// Tracking configuration
+	AllowedOrigins []string
 }
 
 type DatabaseConfig struct {

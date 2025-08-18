@@ -15,11 +15,14 @@ import (
 
 func SetupCORS(cfg *config.Config) gin.HandlerFunc {
 	return cors.New(cors.Config{
-		AllowOrigins:     cfg.CORSOrigins,
+		AllowOriginFunc: func(origin string) bool {
+			// Allow all origins for tracking endpoints
+			return true
+		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization", "DNT"},
 		ExposeHeaders:    []string{"Content-Length"},
-		AllowCredentials: true,
+		AllowCredentials: false, // Don't need credentials for tracking
 		MaxAge:           12 * time.Hour,
 	})
 }

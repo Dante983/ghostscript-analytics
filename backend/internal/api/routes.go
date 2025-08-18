@@ -28,6 +28,9 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	// Initialize WebSocket manager
 	wsManager := websocket.NewManager()
 
+	// Initialize tracking handlers
+	trackingHandlers := NewTrackingHandlers()
+
 	// Health check
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
@@ -40,6 +43,10 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	// WebSocket endpoint
 	r.GET("/ws", wsManager.HandleWebSocket)
 
+	// Tracking script endpoints (public)
+	r.GET("/gs.js", trackingHandlers.ServeTrackingScript)
+	r.GET("/pixel.gif", trackingHandlers.TrackingPixel)
+
 	// API v1 routes
 	v1 := r.Group("/api/v1")
 	{
@@ -50,6 +57,10 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			public.POST("/auth/register", auth.Register)
 			public.POST("/auth/login", auth.Login)
 			public.POST("/auth/forgot-password", auth.ForgotPassword)
+
+			// Tracking endpoints (public - for website tracking)
+			public.POST("/track/pageview", trackingHandlers.TrackPageView)
+			public.POST("/track/event", trackingHandlers.TrackEvent)
 
 			// Temporary: Real-time analytics (public for Phase 5 demo)
 			public.GET("/analytics/:websiteId/realtime", wsManager.HandleRealtimeAPI)
