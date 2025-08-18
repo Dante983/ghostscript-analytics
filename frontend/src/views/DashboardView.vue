@@ -1,27 +1,5 @@
 <template>
   <div class="min-h-screen bg-gray-50">
-    <!-- Header -->
-    <header class="bg-white shadow-sm border-b border-gray-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-          <!-- Logo and Navigation -->
-          <div class="flex items-center">
-            <h1 class="text-xl font-semibold text-gray-900">Dashboard</h1>
-          </div>
-
-          <!-- User Menu -->
-          <div class="flex items-center space-x-4">
-            <span class="text-sm text-gray-700">{{ authStore.userName }}</span>
-            <button
-              @click="handleLogout"
-              class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </div>
-    </header>
 
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -335,7 +313,7 @@ const editWebsite = (website: Website) => {
 
 const handleUpdateWebsite = async () => {
   if (!editingWebsite.value) return
-  
+
   const updated = await websiteStore.updateWebsite(editingWebsite.value.id, editForm.value)
   if (updated) {
     showEditModal.value = false

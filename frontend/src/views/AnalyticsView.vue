@@ -1,42 +1,47 @@
 <template>
   <div class="min-h-screen bg-gray-50">
-    <!-- Header -->
-    <header class="bg-white shadow-sm border-b border-gray-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-          <div class="flex items-center">
-            <button
-              @click="$router.push('/dashboard')"
-              class="text-gray-400 hover:text-gray-600 mr-4"
-            >
-              <ArrowLeftIcon class="h-5 w-5" />
-            </button>
-            <div>
-              <h1 class="text-xl font-semibold text-gray-900">
-                {{ currentWebsite?.name || 'Analytics' }}
-              </h1>
-              <p class="text-sm text-gray-500">{{ currentWebsite?.domain }}</p>
-            </div>
-          </div>
-          
-          <div class="flex items-center space-x-4">
-            <span class="text-sm text-gray-700">{{ authStore.userName }}</span>
-            <button
-              @click="handleLogout"
-              class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </div>
-    </header>
 
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <!-- Real-time Stats Component -->
+      <!-- Navigation Tabs -->
+      <div v-if="currentWebsite" class="mb-6">
+        <nav class="flex space-x-8">
+          <button
+            @click="activeTab = 'realtime'"
+            :class="[
+              'py-2 px-1 border-b-2 font-medium text-sm',
+              activeTab === 'realtime'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            ]"
+          >
+            Real-time
+          </button>
+          <button
+            @click="activeTab = 'dashboard'"
+            :class="[
+              'py-2 px-1 border-b-2 font-medium text-sm',
+              activeTab === 'dashboard'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            ]"
+          >
+            Dashboard
+          </button>
+        </nav>
+      </div>
+
+      <!-- Tab Content -->
       <div v-if="currentWebsite">
-        <RealtimeStats :websiteId="currentWebsite.tracking_id" />
+        <!-- Real-time Tab -->
+        <div v-if="activeTab === 'realtime'">
+          <RealtimeStats :websiteId="currentWebsite.tracking_id" />
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div v-if="activeTab === 'dashboard'">
+          <AnalyticsDetailView />
+        </div>
       </div>
 
       <!-- Not Found State -->
@@ -56,11 +61,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useWebsiteStore } from '../stores/website'
 import RealtimeStats from '../components/RealtimeStats.vue'
+import AnalyticsDetailView from './AnalyticsDetailView.vue'
 import { ArrowLeftIcon, GlobeAltIcon } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
@@ -68,6 +74,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 const websiteStore = useWebsiteStore()
 
+const activeTab = ref('realtime')
 const websiteId = computed(() => route.params.websiteId as string)
 
 const currentWebsite = computed(() => {

@@ -21,7 +21,7 @@ const handleLogout = () => {
 <template>
   <div class="min-h-screen bg-gray-50">
     <!-- Navigation Header (only show on non-auth pages) -->
-    <header 
+    <header
       v-if="!['login', 'register'].includes(route.name as string)"
       class="bg-white shadow-sm border-b border-gray-200"
     >
@@ -32,13 +32,13 @@ const handleLogout = () => {
               Ghostscript Analytics
             </RouterLink>
           </div>
-          
+
           <!-- Navigation based on authentication state -->
           <nav class="flex items-center space-x-6">
             <template v-if="authStore.isAuthenticated">
               <!-- Authenticated Navigation -->
-              <RouterLink 
-                to="/dashboard" 
+              <RouterLink
+                to="/dashboard"
                 class="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200"
                 :class="{ 'text-blue-600 border-b-2 border-blue-600': $route.path === '/dashboard' }"
               >
@@ -54,21 +54,21 @@ const handleLogout = () => {
             </template>
             <template v-else>
               <!-- Guest Navigation -->
-              <RouterLink 
-                to="/about" 
+              <RouterLink
+                to="/about"
                 class="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200"
                 :class="{ 'text-blue-600 border-b-2 border-blue-600': $route.path === '/about' }"
               >
                 About
               </RouterLink>
-              <RouterLink 
-                to="/login" 
+              <RouterLink
+                to="/login"
                 class="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200"
               >
                 Login
               </RouterLink>
-              <RouterLink 
-                to="/register" 
+              <RouterLink
+                to="/register"
                 class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
               >
                 Sign Up

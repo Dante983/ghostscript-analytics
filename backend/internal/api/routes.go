@@ -28,8 +28,9 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	// Initialize WebSocket manager
 	wsManager := websocket.NewManager()
 
-	// Initialize tracking handlers
+	// Initialize handlers
 	trackingHandlers := NewTrackingHandlers()
+	analyticsHandlers := NewAnalyticsHandlers()
 
 	// Health check
 	r.GET("/health", func(c *gin.Context) {
@@ -85,8 +86,12 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			protected.PUT("/websites/:id", handleUpdateWebsite)
 			protected.DELETE("/websites/:id", handleDeleteWebsite)
 
-			// Analytics routes (protected)
-			protected.GET("/analytics/:websiteId/overview", handleAnalyticsOverview)
+			// Enhanced Analytics routes (protected)
+			protected.GET("/analytics/:websiteId/overview", analyticsHandlers.GetOverviewStats)
+			protected.GET("/analytics/:websiteId/dashboard", analyticsHandlers.GetDashboardData)
+			protected.GET("/analytics/:websiteId/pages", analyticsHandlers.GetPageAnalytics)
+			protected.GET("/analytics/:websiteId/traffic-sources", analyticsHandlers.GetTrafficSources)
+			protected.GET("/analytics/:websiteId/devices", analyticsHandlers.GetDeviceAnalytics)
 		}
 	}
 
@@ -207,8 +212,9 @@ func handleDeleteWebsite(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Website deleted successfully"})
 }
 
+// Legacy analytics handlers - can be removed as they're now replaced by analyticsHandlers
 func handleAnalyticsOverview(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Analytics overview endpoint - TODO"})
+	c.JSON(http.StatusOK, gin.H{"message": "Use /analytics/:websiteId/dashboard instead"})
 }
 
 // Removed - now handled by wsManager.HandleRealtimeAPI
