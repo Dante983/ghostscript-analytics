@@ -22,6 +22,12 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	r.Use(LoggerMiddleware())
 	r.Use(gin.Recovery())
 	r.Use(SetupCORS(cfg))
+	r.Use(GzipMiddleware())
+	r.Use(SecurityHeadersMiddleware())
+	r.Use(CacheControlMiddleware())
+	r.Use(RequestSizeMiddleware(10 << 20)) // 10MB max request size
+	r.Use(HealthCheckMiddleware())
+	r.Use(GeneralRateLimitMiddleware())
 	r.Use(JSONMiddleware())
 	r.Use(ErrorHandler())
 
@@ -45,12 +51,17 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	// WebSocket endpoint
 	r.GET("/ws", wsManager.HandleWebSocket)
 
-	// Tracking script endpoints (public)
-	r.GET("/gs.js", trackingHandlers.ServeTrackingScript)
-	r.GET("/pixel.gif", trackingHandlers.TrackingPixel)
+	// Tracking script endpoints (public) - with separate rate limiting
+	trackingGroup := r.Group("/")
+	trackingGroup.Use(TrackingRateLimitMiddleware())
+	{
+		trackingGroup.GET("/gs.js", trackingHandlers.ServeTrackingScript)
+		trackingGroup.GET("/pixel.gif", trackingHandlers.TrackingPixel)
+	}
 
-	// API v1 routes
+	// API v1 routes with API rate limiting
 	v1 := r.Group("/api/v1")
+	v1.Use(APIRateLimitMiddleware())
 	{
 		// Public routes
 		public := v1.Group("/")

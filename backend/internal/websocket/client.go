@@ -46,6 +46,9 @@ type Client struct {
 	// User ID (optional, for authenticated clients)
 	userID string
 
+	// Current website ID (for optimized hub compatibility)
+	websiteID string
+
 	// Subscribed website IDs
 	subscribedWebsites []string
 

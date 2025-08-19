@@ -137,32 +137,50 @@ type ChartPoint struct {
 }
 
 type PageStats struct {
-	URL        string  `json:"url"`
-	PageViews  int64   `json:"page_views"`
-	Percentage float64 `json:"percentage"`
+	URL            string  `json:"url"`
+	Title          string  `json:"title"`
+	PageViews      int64   `json:"page_views"`
+	UniqueVisitors int64   `json:"unique_visitors"`
+	AverageTime    float64 `json:"average_time"`
+	BounceRate     float64 `json:"bounce_rate"`
+	ExitRate       float64 `json:"exit_rate"`
+	Percentage     float64 `json:"percentage"`
 }
 
 type ReferrerStats struct {
 	Referrer   string  `json:"referrer"`
+	Domain     string  `json:"domain"`
 	Visitors   int64   `json:"visitors"`
+	PageViews  int64   `json:"page_views"`
+	Sessions   int64   `json:"sessions"`
 	Percentage float64 `json:"percentage"`
 }
 
 type CountryStats struct {
-	Country    string  `json:"country"`
-	Visitors   int64   `json:"visitors"`
-	Percentage float64 `json:"percentage"`
+	Country     string  `json:"country"`
+	CountryCode string  `json:"country_code"`
+	Visitors    int64   `json:"visitors"`
+	PageViews   int64   `json:"page_views"`
+	Sessions    int64   `json:"sessions"`
+	BounceRate  float64 `json:"bounce_rate"`
+	Percentage  float64 `json:"percentage"`
 }
 
 type DeviceStats struct {
 	DeviceType string  `json:"device_type"`
 	Visitors   int64   `json:"visitors"`
+	PageViews  int64   `json:"page_views"`
+	Sessions   int64   `json:"sessions"`
+	BounceRate float64 `json:"bounce_rate"`
 	Percentage float64 `json:"percentage"`
 }
 
 type BrowserStats struct {
 	Browser    string  `json:"browser"`
+	Version    string  `json:"version"`
 	Visitors   int64   `json:"visitors"`
+	PageViews  int64   `json:"page_views"`
+	Sessions   int64   `json:"sessions"`
 	Percentage float64 `json:"percentage"`
 }
 

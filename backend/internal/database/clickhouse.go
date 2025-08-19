@@ -101,7 +101,7 @@ func GetClickHouseClient() *ClickHouseClient {
 
 func runAnalyticsMigrations(ctx context.Context) error {
 	migrations := []string{
-		// Create base tables first
+		// Create optimized page_views table with better indexing
 		`CREATE TABLE IF NOT EXISTS analytics.page_views (
 			id UUID DEFAULT generateUUIDv4(),
 			website_id String,
@@ -122,8 +122,12 @@ func runAnalyticsMigrations(ctx context.Context) error {
 			screen_height UInt16,
 			created_at DateTime64(3) DEFAULT now64()
 		) ENGINE = MergeTree()
-		PARTITION BY toYYYYMM(timestamp)
-		ORDER BY (website_id, timestamp, visitor_id)
+		PARTITION BY (toYYYYMM(timestamp), website_id)
+		ORDER BY (website_id, timestamp, visitor_id, session_id)
+		SAMPLE BY visitor_id
+		SETTINGS index_granularity = 8192,
+				 enable_mixed_granularity_parts = 1,
+				 merge_with_ttl_timeout = 3600
 		TTL timestamp + INTERVAL 2 YEAR`,
 
 		`CREATE TABLE IF NOT EXISTS analytics.sessions (
@@ -148,8 +152,10 @@ func runAnalyticsMigrations(ctx context.Context) error {
 			created_at DateTime64(3) DEFAULT now64(),
 			updated_at DateTime64(3) DEFAULT now64()
 		) ENGINE = ReplacingMergeTree(updated_at)
-		PARTITION BY toYYYYMM(start_time)
-		ORDER BY (website_id, start_time, id)
+		PARTITION BY (toYYYYMM(start_time), website_id)
+		ORDER BY (website_id, start_time, visitor_id, id)
+		SETTINGS index_granularity = 8192,
+				 enable_mixed_granularity_parts = 1
 		TTL start_time + INTERVAL 2 YEAR`,
 
 		`CREATE TABLE IF NOT EXISTS analytics.events (
@@ -164,21 +170,25 @@ func runAnalyticsMigrations(ctx context.Context) error {
 			meta_data String,
 			created_at DateTime64(3) DEFAULT now64()
 		) ENGINE = MergeTree()
-		PARTITION BY toYYYYMM(timestamp)
-		ORDER BY (website_id, timestamp, event_type)
+		PARTITION BY (toYYYYMM(timestamp), website_id)
+		ORDER BY (website_id, timestamp, event_type, visitor_id)
+		SETTINGS index_granularity = 8192,
+				 enable_mixed_granularity_parts = 1
 		TTL timestamp + INTERVAL 2 YEAR`,
 
-		// Create aggregation tables
+		// Create optimized aggregation tables
 		`CREATE TABLE IF NOT EXISTS analytics.daily_stats (
 			website_id String,
 			date Date,
 			page_views UInt64,
 			unique_visitors UInt64,
 			sessions UInt64,
-			bounce_rate Float64
+			bounce_rate Float64,
+			avg_session_duration Float64
 		) ENGINE = SummingMergeTree()
-		PARTITION BY toYYYYMM(date)
+		PARTITION BY (toYYYYMM(date), website_id)
 		ORDER BY (website_id, date)
+		SETTINGS index_granularity = 8192
 		TTL date + INTERVAL 2 YEAR`,
 
 		`CREATE TABLE IF NOT EXISTS analytics.hourly_stats (
@@ -186,11 +196,44 @@ func runAnalyticsMigrations(ctx context.Context) error {
 			hour DateTime,
 			page_views UInt64,
 			unique_visitors UInt64,
+			sessions UInt64,
+			bounce_rate Float64
+		) ENGINE = SummingMergeTree()
+		PARTITION BY (toYYYYMM(hour), website_id)
+		ORDER BY (website_id, hour)
+		SETTINGS index_granularity = 8192
+		TTL hour + INTERVAL 90 DAY`,
+
+		// Create top pages aggregation table for faster queries
+		`CREATE TABLE IF NOT EXISTS analytics.top_pages_stats (
+			website_id String,
+			date Date,
+			url String,
+			page_views UInt64,
+			unique_visitors UInt64,
+			bounce_rate Float64,
+			avg_time_on_page Float64
+		) ENGINE = SummingMergeTree()
+		PARTITION BY (toYYYYMM(date), website_id)
+		ORDER BY (website_id, date, url)
+		SETTINGS index_granularity = 8192
+		TTL date + INTERVAL 1 YEAR`,
+
+		// Create geo stats aggregation table
+		`CREATE TABLE IF NOT EXISTS analytics.geo_stats (
+			website_id String,
+			date Date,
+			country String,
+			region String,
+			city String,
+			page_views UInt64,
+			unique_visitors UInt64,
 			sessions UInt64
 		) ENGINE = SummingMergeTree()
-		PARTITION BY toYYYYMM(hour)
-		ORDER BY (website_id, hour)
-		TTL hour + INTERVAL 90 DAY`,
+		PARTITION BY (toYYYYMM(date), website_id)
+		ORDER BY (website_id, date, country, region, city)
+		SETTINGS index_granularity = 8192
+		TTL date + INTERVAL 1 YEAR`,
 
 		// Create materialized views after base tables exist
 		`CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.daily_stats_mv TO analytics.daily_stats AS
