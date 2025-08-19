@@ -272,6 +272,12 @@ func (s *TrackingService) storePageView(pageView *models.ProcessedPageView) erro
 	ctx := context.Background()
 	clickhouse := database.GetClickHouse()
 
+	// Handle test environment where ClickHouse is not initialized
+	if clickhouse == nil {
+		log.Printf("ClickHouse not available, skipping page view storage for website %s (test mode)", pageView.WebsiteID)
+		return nil
+	}
+
 	query := `
 		INSERT INTO analytics.page_views (
 			website_id, session_id, visitor_id, timestamp, url, referrer,

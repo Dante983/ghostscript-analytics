@@ -1,6 +1,15 @@
-import { ref, computed } from 'vue'
+import { ref, computed, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
+
+// Create axios instance with optimization
+const apiClient = axios.create({
+  timeout: 10000,
+  headers: {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+  }
+})
 
 export interface OverviewStats {
   total_page_views: number
@@ -94,12 +103,16 @@ export interface DashboardData {
 }
 
 export const useAnalyticsStore = defineStore('analytics', () => {
-  const dashboardData = ref<DashboardData | null>(null)
+  const dashboardData = shallowRef<DashboardData | null>(null)
   const currentWebsiteId = ref<string>('')
   const selectedPeriod = ref<string>('30d')
   const customDateRange = ref<TimeRange | null>(null)
   const isLoading = ref(false)
   const error = ref<string | null>(null)
+  
+  // Performance optimization: Track fetch states
+  const fetchStates = ref<Record<string, boolean>>({})
+  const lastFetchTime = ref<Record<string, number>>({})
 
   // Computed
   const hasData = computed(() => !!dashboardData.value)
@@ -129,6 +142,29 @@ export const useAnalyticsStore = defineStore('analytics', () => {
       error.value = null
     }, 5000)
   }
+  
+  // Performance optimization: Debounced error setter
+  let errorTimeout: number | null = null
+  const setErrorDebounced = (message: string) => {
+    if (errorTimeout) {
+      clearTimeout(errorTimeout)
+    }
+    error.value = message
+    errorTimeout = setTimeout(() => {
+      error.value = null
+    }, 5000)
+  }
+  
+  // Cache management
+  const shouldRefetch = (cacheKey: string, maxAge: number = 60000): boolean => {
+    const lastFetch = lastFetchTime.value[cacheKey]
+    if (!lastFetch) return true
+    return Date.now() - lastFetch > maxAge
+  }
+  
+  const updateFetchTime = (cacheKey: string) => {
+    lastFetchTime.value[cacheKey] = Date.now()
+  }
 
   const setWebsiteId = (websiteId: string) => {
     currentWebsiteId.value = websiteId
@@ -144,17 +180,31 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     selectedPeriod.value = 'custom'
   }
 
-  const fetchDashboardData = async (websiteId?: string, period?: string): Promise<void> => {
+  const fetchDashboardData = async (websiteId?: string, period?: string, force = false): Promise<void> => {
+    const targetWebsiteId = websiteId || currentWebsiteId.value
+    const targetPeriod = period || selectedPeriod.value
+    
+    if (!targetWebsiteId) {
+      setError('Website ID is required')
+      return
+    }
+    
+    const cacheKey = `dashboard_${targetWebsiteId}_${targetPeriod}`
+    
+    // Check if we should skip fetching based on cache
+    if (!force && fetchStates.value[cacheKey] && !shouldRefetch(cacheKey)) {
+      return
+    }
+
+    // Prevent duplicate requests
+    if (fetchStates.value[cacheKey]) {
+      return
+    }
+
     try {
+      fetchStates.value[cacheKey] = true
       isLoading.value = true
       error.value = null
-
-      const targetWebsiteId = websiteId || currentWebsiteId.value
-      const targetPeriod = period || selectedPeriod.value
-
-      if (!targetWebsiteId) {
-        throw new Error('Website ID is required')
-      }
 
       let url = `http://localhost:8000/api/v1/analytics/${targetWebsiteId}/dashboard`
       const params = new URLSearchParams()
@@ -170,17 +220,23 @@ export const useAnalyticsStore = defineStore('analytics', () => {
         url += `?${params.toString()}`
       }
 
-      const response = await axios.get<DashboardData>(url)
+      const response = await apiClient.get<DashboardData>(url)
       dashboardData.value = response.data
 
       // Update store state
       currentWebsiteId.value = targetWebsiteId
       if (period) selectedPeriod.value = period
+      
+      updateFetchTime(cacheKey)
 
-    } catch (err: any) {
-      const message = err.response?.data?.error || 'Failed to fetch dashboard data'
-      setError(message)
+    } catch (err: unknown) {
+      const axiosError = err as AxiosError
+      const message = (axiosError.response?.data as any)?.error || 
+                     axiosError.message || 
+                     'Failed to fetch dashboard data'
+      setErrorDebounced(message)
     } finally {
+      fetchStates.value[cacheKey] = false
       isLoading.value = false
     }
   }

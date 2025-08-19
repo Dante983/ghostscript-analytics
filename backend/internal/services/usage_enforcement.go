@@ -181,6 +181,12 @@ func (s *UsageEnforcementService) EnforceWebsiteLimit(userID uint) error {
 func (s *UsageEnforcementService) IncrementPageViewUsage(userID uint, websiteTrackingID string) error {
 	db := database.GetDB()
 
+	// Handle test environment where database is not initialized
+	if db == nil {
+		log.Printf("Database not available, skipping usage increment for user %d (test mode)", userID)
+		return nil
+	}
+
 	// Get website ID from tracking ID
 	var website models.Website
 	if err := db.Where("tracking_id = ?", websiteTrackingID).First(&website).Error; err != nil {

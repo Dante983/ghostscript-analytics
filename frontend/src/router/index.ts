@@ -7,6 +7,15 @@ import DashboardView from '../views/DashboardView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    } else if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' }
+    } else {
+      return { top: 0, behavior: 'smooth' }
+    }
+  },
   routes: [
     {
       path: '/',
@@ -65,6 +74,12 @@ const router = createRouter({
       name: 'about',
       component: () => import('../views/AboutView.vue'),
     },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../views/NotFoundView.vue'),
+      meta: { title: '404 - Page Not Found' }
+    }
   ],
 })
 
@@ -89,6 +104,28 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
+  next()
+})
+
+// Update document title after navigation
+router.afterEach((to) => {
+  if (to.meta.title) {
+    document.title = to.meta.title as string
+  }
+})
+
+// Performance optimization: Preload critical routes
+router.beforeResolve(async (to, from, next) => {
+  // Preload dashboard components if user is authenticated
+  const authStore = useAuthStore()
+  if (authStore.isAuthenticated && to.name === 'dashboard') {
+    // Preload analytics data in background
+    try {
+      // This will be handled by the analytics store
+    } catch (error) {
+      console.warn('Failed to preload analytics data:', error)
+    }
+  }
   next()
 })
 

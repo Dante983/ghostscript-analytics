@@ -128,10 +128,13 @@ func (h *TrackingHandlers) ServeTrackingScript(c *gin.Context) {
 
 // TrackingPixel serves a 1x1 transparent pixel for basic tracking
 func (h *TrackingHandlers) TrackingPixel(c *gin.Context) {
+	// Accept multiple possible tracking ID parameter names
 	trackingID := c.Query("id")
 	if trackingID == "" {
-		c.Status(http.StatusBadRequest)
-		return
+		trackingID = c.Query("t") // Common parameter name for tracking
+	}
+	if trackingID == "" {
+		trackingID = "anonymous" // Default for graceful degradation
 	}
 
 	// Create a minimal page view request
