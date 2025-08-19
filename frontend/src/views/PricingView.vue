@@ -247,9 +247,9 @@ const isCurrentPlan = (planType: string) => {
 const handlePlanSelection = async (plan: any) => {
   // Check if user is authenticated (check token instead of full auth state)
   if (!authStore.token) {
-    // Store intended plan and redirect to login
+    // Store intended plan and redirect to register for new users
     localStorage.setItem('intended_plan', plan.plan_type)
-    router.push('/login?redirect=pricing')
+    router.push('/register?redirect=pricing')
     return
   }
 
@@ -285,10 +285,15 @@ const loadPlans = async () => {
   ])
   
   if (authStore.isAuthenticated) {
-    await Promise.all([
-      billingStore.fetchSubscription(),
-      billingStore.fetchUsageLimits()
-    ])
+    try {
+      await Promise.all([
+        billingStore.fetchSubscription(),
+        billingStore.fetchUsageLimits()
+      ])
+    } catch (error) {
+      // Silently handle errors for new users who don't have subscriptions yet
+      console.log('Note: Subscription data not available yet (new user)')
+    }
   }
 }
 

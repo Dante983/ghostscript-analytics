@@ -121,6 +121,16 @@ type UsageHistory struct {
 	Website Website `json:"website,omitempty"`
 }
 
+// UsageLimits represents current usage and limits for a user
+type UsageLimits struct {
+	MaxPageViews     int64 `json:"max_page_views"`
+	CurrentPageViews int64 `json:"current_page_views"`
+	MaxWebsites      int   `json:"max_websites"`
+	CurrentWebsites  int   `json:"current_websites"`
+	CanAddWebsite    bool  `json:"can_add_website"`
+	CanTrackPageView bool  `json:"can_track_page_view"`
+}
+
 // Plan status constants
 const (
 	SubscriptionStatusActive   = "active"

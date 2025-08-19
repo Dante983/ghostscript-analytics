@@ -20,11 +20,8 @@ const handleLogout = () => {
 
 <template>
   <div class="min-h-screen bg-gray-50">
-    <!-- Navigation Header (only show on non-auth pages) -->
-    <header
-      v-if="!['login', 'register'].includes(route.name as string)"
-      class="bg-white shadow-sm border-b border-gray-200"
-    >
+    <!-- Navigation Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
           <div class="flex items-center">
@@ -33,9 +30,38 @@ const handleLogout = () => {
             </RouterLink>
           </div>
 
-          <!-- Navigation based on authentication state -->
+          <!-- Navigation based on authentication state and page -->
           <nav class="flex items-center space-x-6">
-            <template v-if="authStore.isAuthenticated">
+            <template v-if="['login', 'register'].includes(route.name as string)">
+              <!-- Auth Pages Navigation -->
+              <RouterLink
+                to="/pricing"
+                class="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200"
+              >
+                Pricing
+              </RouterLink>
+              <RouterLink
+                to="/about"
+                class="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200"
+              >
+                About
+              </RouterLink>
+              <RouterLink
+                v-if="route.name === 'register'"
+                to="/login"
+                class="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200"
+              >
+                Login
+              </RouterLink>
+              <RouterLink
+                v-if="route.name === 'login'"
+                to="/register"
+                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+              >
+                Sign Up
+              </RouterLink>
+            </template>
+            <template v-else-if="authStore.isAuthenticated">
               <!-- Authenticated Navigation -->
               <RouterLink
                 to="/dashboard"
@@ -45,11 +71,11 @@ const handleLogout = () => {
                 Dashboard
               </RouterLink>
               <RouterLink
-                to="/pricing"
+                to="/billing"
                 class="text-gray-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200"
-                :class="{ 'text-blue-600 border-b-2 border-blue-600': $route.path === '/pricing' }"
+                :class="{ 'text-blue-600 border-b-2 border-blue-600': $route.path === '/billing' }"
               >
-                Pricing
+                Billing
               </RouterLink>
               <span class="text-sm text-gray-700">{{ authStore.userName }}</span>
               <button
@@ -94,7 +120,7 @@ const handleLogout = () => {
     </header>
 
     <!-- Main Content -->
-    <main :class="['login', 'register'].includes(route.name as string) ? '' : 'max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8'">
+    <main :class="['login', 'register'].includes(route.name as string) ? 'min-h-[calc(100vh-64px)]' : 'max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8'">
       <RouterView />
     </main>
   </div>

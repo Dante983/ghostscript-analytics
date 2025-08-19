@@ -146,18 +146,17 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        const response = await axios.get('/api/v1/subscription', {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
-        })
+        const response = await axios.get('/api/v1/subscription')
         this.subscription = response.data.subscription
       } catch (error: any) {
-        if (error.response?.status !== 404) {
+        // For new users, subscription might not exist yet - this is normal
+        if (error.response?.status === 401 || error.response?.status === 404) {
+          this.subscription = null
+          console.log('No subscription found (new user or no active subscription)')
+        } else {
           this.error = error.response?.data?.error || 'Failed to fetch subscription'
           console.error('Error fetching subscription:', error)
         }
-        this.subscription = null
       } finally {
         this.loading = false
       }
@@ -169,12 +168,7 @@ export const useBillingStore = defineStore('billing', {
       
       try {
         const response = await axios.post('/api/v1/subscription', 
-          { plan_type: planType },
-          {
-            headers: {
-              'Authorization': `Bearer ${localStorage.getItem('token')}`
-            }
-          }
+          { plan_type: planType }
         )
         this.subscription = response.data.subscription
         await this.fetchUsageLimits() // Refresh usage limits
@@ -194,12 +188,7 @@ export const useBillingStore = defineStore('billing', {
       
       try {
         const response = await axios.put('/api/v1/subscription/upgrade',
-          { plan_type: planType },
-          {
-            headers: {
-              'Authorization': `Bearer ${localStorage.getItem('token')}`
-            }
-          }
+          { plan_type: planType }
         )
         this.subscription = response.data.subscription
         await this.fetchUsageLimits() // Refresh usage limits
@@ -218,11 +207,7 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        await axios.delete('/api/v1/subscription', {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
-        })
+        await axios.delete('/api/v1/subscription')
         await this.fetchSubscription() // Refresh subscription
         return true
       } catch (error: any) {
@@ -236,11 +221,7 @@ export const useBillingStore = defineStore('billing', {
 
     async fetchUsageLimits() {
       try {
-        const response = await axios.get('/api/v1/subscription/usage', {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
-        })
+        const response = await axios.get('/api/v1/subscription/usage')
         this.usageLimits = response.data.usage_limits
       } catch (error: any) {
         console.error('Error fetching usage limits:', error)
@@ -251,11 +232,7 @@ export const useBillingStore = defineStore('billing', {
       this.loading = true
       
       try {
-        const response = await axios.get(`/api/v1/subscription/usage/history?months=${months}`, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
-        })
+        const response = await axios.get(`/api/v1/subscription/usage/history?months=${months}`)
         this.usageHistory = response.data.usage_history || []
       } catch (error: any) {
         console.error('Error fetching usage history:', error)
@@ -266,11 +243,7 @@ export const useBillingStore = defineStore('billing', {
 
     async fetchBillingInfo() {
       try {
-        const response = await axios.get('/api/v1/subscription/billing', {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
-        })
+        const response = await axios.get('/api/v1/subscription/billing')
         return response.data
       } catch (error: any) {
         console.error('Error fetching billing info:', error)
@@ -327,10 +300,6 @@ export const useBillingStore = defineStore('billing', {
           plan_type: planType,
           success_url: `${window.location.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${window.location.origin}/pricing`
-        }, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
         })
         
         // Redirect to Stripe Checkout
@@ -352,10 +321,6 @@ export const useBillingStore = defineStore('billing', {
       try {
         const response = await axios.post('/api/v1/billing/portal', {
           return_url: window.location.origin + '/pricing'
-        }, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
         })
         
         // Redirect to Stripe Billing Portal
@@ -377,6 +342,16 @@ export const useBillingStore = defineStore('billing', {
         return response.data
       } catch (error: any) {
         console.error('Error handling checkout success:', error)
+        throw error
+      }
+    },
+
+    async fetchUsageStatus() {
+      try {
+        const response = await axios.get('/api/v1/subscription/usage/status')
+        return response.data.usage_status
+      } catch (error: any) {
+        console.error('Error fetching usage status:', error)
         throw error
       }
     }

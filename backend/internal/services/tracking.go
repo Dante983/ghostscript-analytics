@@ -18,13 +18,15 @@ import (
 
 // TrackingService handles analytics data collection and processing
 type TrackingService struct {
-	websiteService *WebsiteService
+	websiteService     *WebsiteService
+	enforcementService *UsageEnforcementService
 }
 
 // NewTrackingService creates a new tracking service
 func NewTrackingService() *TrackingService {
 	return &TrackingService{
-		websiteService: NewWebsiteService(),
+		websiteService:     NewWebsiteService(),
+		enforcementService: NewUsageEnforcementService(),
 	}
 }
 
@@ -37,6 +39,16 @@ func (s *TrackingService) ProcessPageView(req *models.PageViewRequest, clientIP 
 			Success: false,
 			Message: "Invalid tracking ID",
 		}, err
+	}
+
+	// Check usage limits before processing (using website owner's user ID)
+	if err := s.enforcementService.EnforcePageViewLimit(website.UserID); err != nil {
+		log.Printf("Page view blocked for user %d (website: %s): %v", website.UserID, website.TrackingID, err)
+		return &models.TrackingResponse{
+			Success:       false,
+			Message:       "Page view limit exceeded. Please upgrade your plan to continue tracking.",
+			LimitExceeded: true,
+		}, nil // Don't return error to avoid 500, but indicate limit exceeded
 	}
 
 	// Generate IDs if not provided
@@ -83,6 +95,12 @@ func (s *TrackingService) ProcessPageView(req *models.PageViewRequest, clientIP 
 			Success: false,
 			Message: "Failed to store page view",
 		}, err
+	}
+
+	// Increment usage counter after successful storage
+	if err := s.enforcementService.IncrementPageViewUsage(website.UserID, website.TrackingID); err != nil {
+		log.Printf("Warning: Failed to increment page view usage for user %d: %v", website.UserID, err)
+		// Don't fail the request if usage increment fails
 	}
 
 	return &models.TrackingResponse{

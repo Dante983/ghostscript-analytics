@@ -33,10 +33,11 @@ type EventRequest struct {
 
 // TrackingResponse represents the response to tracking requests
 type TrackingResponse struct {
-	Success   bool   `json:"success"`
-	Message   string `json:"message,omitempty"`
-	SessionID string `json:"session_id,omitempty"`
-	VisitorID string `json:"visitor_id,omitempty"`
+	Success       bool   `json:"success"`
+	Message       string `json:"message,omitempty"`
+	SessionID     string `json:"session_id,omitempty"`
+	VisitorID     string `json:"visitor_id,omitempty"`
+	LimitExceeded bool   `json:"limit_exceeded,omitempty"`
 }
 
 // TrackingSession represents a user session for tracking (to avoid conflict with analytics.Session)

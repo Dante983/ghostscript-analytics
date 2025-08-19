@@ -110,6 +110,7 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			protected.DELETE("/subscription", billingHandlers.CancelSubscription)
 			protected.GET("/subscription/usage", billingHandlers.GetUsageLimits)
 			protected.GET("/subscription/usage/history", billingHandlers.GetUsageHistory)
+			protected.GET("/subscription/usage/status", billingHandlers.GetUsageStatus)
 			protected.GET("/subscription/billing", billingHandlers.GetBillingInfo)
 
 			// Stripe protected endpoints

@@ -158,13 +158,13 @@ func (s *SubscriptionService) TrackPageView(userID uint, websiteID uint) error {
 	return s.db.Model(subscription).Update("current_page_views", gorm.Expr("current_page_views + ?", 1)).Error
 }
 
-func (s *SubscriptionService) CheckUsageLimits(userID uint) (*UsageLimits, error) {
+func (s *SubscriptionService) CheckUsageLimits(userID uint) (*models.UsageLimits, error) {
 	subscription, err := s.GetUserSubscription(userID)
 	if err != nil {
 		return nil, err
 	}
 	if subscription == nil {
-		return &UsageLimits{
+		return &models.UsageLimits{
 			MaxPageViews:     10000, // Free plan default
 			CurrentPageViews: 0,
 			MaxWebsites:      1,
@@ -180,7 +180,7 @@ func (s *SubscriptionService) CheckUsageLimits(userID uint) (*UsageLimits, error
 		return nil, fmt.Errorf("failed to count websites: %v", err)
 	}
 
-	limits := &UsageLimits{
+	limits := &models.UsageLimits{
 		MaxPageViews:     subscription.Plan.MaxPageViews,
 		CurrentPageViews: subscription.CurrentPageViews,
 		MaxWebsites:      subscription.Plan.MaxWebsites,
@@ -274,15 +274,7 @@ func (s *SubscriptionService) GetUsageHistory(userID uint, months int) ([]models
 	return usage, nil
 }
 
-// Helper types
-type UsageLimits struct {
-	MaxPageViews     int64 `json:"max_page_views"`
-	CurrentPageViews int64 `json:"current_page_views"`
-	MaxWebsites      int   `json:"max_websites"`
-	CurrentWebsites  int   `json:"current_websites"`
-	CanAddWebsite    bool  `json:"can_add_website"`
-	CanTrackPageView bool  `json:"can_track_page_view"`
-}
+// Helper types removed - using models.UsageLimits instead
 
 // Initialize default plans
 func (s *SubscriptionService) InitializeDefaultPlans() error {

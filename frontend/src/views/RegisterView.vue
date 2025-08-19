@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+  <div class="min-h-[calc(100vh-64px)] bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
     <div class="max-w-md w-full">
       <!-- Header -->
       <div class="text-center mb-8">
@@ -203,8 +203,15 @@ const handleSubmit = async () => {
 
   const success = await authStore.register(form.value)
   if (success) {
-    // Redirect to dashboard
-    router.push('/dashboard')
+    // Check if user came from pricing page with intended plan
+    const intendedPlan = localStorage.getItem('intended_plan')
+    if (intendedPlan) {
+      // Keep the intended plan for pricing page to handle
+      router.push('/pricing')
+    } else {
+      // Regular registration flow - go to dashboard
+      router.push('/dashboard')
+    }
   }
 }
 

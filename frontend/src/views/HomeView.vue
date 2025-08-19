@@ -1,12 +1,26 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import RealtimeStats from '@/components/RealtimeStats.vue'
+import UsageWarnings from '@/components/UsageWarnings.vue'
+
+const router = useRouter()
 
 // Demo website ID - in a real app this would come from user's websites
 const demoWebsiteId = 'demo-website-123'
+
+const handleUpgradePlan = () => {
+  router.push('/pricing')
+}
 </script>
 
 <template>
   <div class="space-y-6">
+    <!-- Usage Warnings -->
+    <UsageWarnings 
+      :show-upgrade-prompt="true" 
+      @upgrade-plan="handleUpgradePlan" 
+    />
+    
     <!-- Welcome Section -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
       <div class="text-center">

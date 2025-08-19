@@ -60,7 +60,28 @@ This script will:
 6. Copy the **Signing secret** (starts with `whsec_`)
 7. Update your `.env` file with `STRIPE_WEBHOOK_SECRET`
 
-## 🧪 Step 5: Test the Integration
+## 🏪 Step 5: Configure Customer Portal (Required for Billing Management)
+
+The billing portal allows customers to manage their subscriptions. This must be configured in test mode:
+
+1. **Go to:** https://dashboard.stripe.com/test/settings/billing/portal
+2. **Click "Activate test link"** (if you see it)
+3. **Configure the following settings:**
+   - **Business name:** `Ghostscript Analytics`
+   - **Support email:** Your email address
+   - **Support phone:** (optional)
+4. **Enable functionality:**
+   - ✅ Update payment method
+   - ✅ Update billing address  
+   - ✅ View invoice history
+   - ✅ Download invoices
+   - ✅ Cancel subscription
+   - ✅ Update subscription (for plan changes)
+5. **Click "Save configuration"**
+
+⚠️ **Important:** Without this configuration, the "Manage Billing" button will show an error.
+
+## 🧪 Step 6: Test the Integration
 
 1. **Start the backend:**
    ```bash
@@ -80,6 +101,8 @@ This script will:
    - Complete payment with Stripe test cards:
      - **Success:** `4242 4242 4242 4242`
      - **Decline:** `4000 0000 0000 0002`
+   - Visit: http://localhost:5173/billing
+   - Test "Manage Billing" portal access
 
 ## 💳 Stripe Test Cards
 
@@ -117,6 +140,12 @@ This script will:
 ### "Price ID not configured"
 - Run `go run scripts/setup_stripe.go` to sync products and prices
 - Check Stripe Dashboard → **Products** to see created products
+
+### "No configuration provided" - Customer Portal Error
+- This happens when clicking "Manage Billing" 
+- **Solution:** Configure customer portal at https://dashboard.stripe.com/test/settings/billing/portal
+- Click "Activate test link" and save configuration with business details
+- This is required for billing portal functionality
 
 ### Webhook not receiving events
 - Ensure webhook URL is accessible (use ngrok for local development)

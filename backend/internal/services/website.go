@@ -13,13 +13,15 @@ import (
 
 // WebsiteService handles website-related operations
 type WebsiteService struct {
-	db *gorm.DB
+	db                 *gorm.DB
+	enforcementService *UsageEnforcementService
 }
 
 // NewWebsiteService creates a new website service
 func NewWebsiteService() *WebsiteService {
 	return &WebsiteService{
-		db: database.GetDB(),
+		db:                 database.GetDB(),
+		enforcementService: NewUsageEnforcementService(),
 	}
 }
 
@@ -70,6 +72,11 @@ func (s *WebsiteService) GetWebsiteByTrackingID(trackingID string) (*models.Webs
 
 // CreateWebsite creates a new website for a user
 func (s *WebsiteService) CreateWebsite(userID uint, req CreateWebsiteRequest) (*models.Website, error) {
+	// Check website limits before creating
+	if err := s.enforcementService.EnforceWebsiteLimit(userID); err != nil {
+		return nil, err
+	}
+
 	// Validate domain format
 	domain := strings.TrimSpace(strings.ToLower(req.Domain))
 	if err := s.validateDomain(domain); err != nil {

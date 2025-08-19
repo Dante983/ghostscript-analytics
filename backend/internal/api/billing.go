@@ -14,16 +14,18 @@ import (
 )
 
 type BillingHandlers struct {
-	subscriptionService *services.SubscriptionService
-	stripeService       *services.StripeService
-	cfg                 *config.Config
+	subscriptionService     *services.SubscriptionService
+	stripeService           *services.StripeService
+	usageEnforcementService *services.UsageEnforcementService
+	cfg                     *config.Config
 }
 
 func NewBillingHandlers(cfg *config.Config) *BillingHandlers {
 	return &BillingHandlers{
-		subscriptionService: services.NewSubscriptionService(),
-		stripeService:       services.NewStripeService(cfg),
-		cfg:                 cfg,
+		subscriptionService:     services.NewSubscriptionService(),
+		stripeService:           services.NewStripeService(cfg),
+		usageEnforcementService: services.NewUsageEnforcementService(),
+		cfg:                     cfg,
 	}
 }
 
@@ -382,5 +384,24 @@ func (h *BillingHandlers) SyncStripeProductsAndPrices(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Stripe products and prices synced successfully",
+	})
+}
+
+// GET /api/v1/subscription/usage/status
+func (h *BillingHandlers) GetUsageStatus(c *gin.Context) {
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not found"})
+		return
+	}
+
+	status, err := h.usageEnforcementService.GetUsageStatus(userID.(uint))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get usage status"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"usage_status": status,
 	})
 }
