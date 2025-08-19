@@ -15,6 +15,7 @@ type Config struct {
 	Database    DatabaseConfig
 	ClickHouse  ClickHouseConfig
 	Redis       RedisConfig
+	Stripe      StripeConfig
 	CORSOrigins []string
 	// Tracking configuration
 	AllowedOrigins []string
@@ -40,6 +41,15 @@ type RedisConfig struct {
 	Host     string
 	Port     string
 	Password string
+}
+
+type StripeConfig struct {
+	SecretKey         string
+	PublishableKey    string
+	WebhookSecret     string
+	PriceIDFree       string
+	PriceIDPro        string
+	PriceIDEnterprise string
 }
 
 func Load() *Config {
@@ -70,6 +80,14 @@ func Load() *Config {
 			Host:     getEnv("REDIS_HOST", "localhost"),
 			Port:     getEnv("REDIS_PORT", "6379"),
 			Password: getEnv("REDIS_PASSWORD", ""),
+		},
+		Stripe: StripeConfig{
+			SecretKey:         getEnv("STRIPE_SECRET_KEY", ""),
+			PublishableKey:    getEnv("STRIPE_PUBLISHABLE_KEY", ""),
+			WebhookSecret:     getEnv("STRIPE_WEBHOOK_SECRET", ""),
+			PriceIDFree:       getEnv("STRIPE_PRICE_ID_FREE", ""),
+			PriceIDPro:        getEnv("STRIPE_PRICE_ID_PRO", ""),
+			PriceIDEnterprise: getEnv("STRIPE_PRICE_ID_ENTERPRISE", ""),
 		},
 		CORSOrigins: strings.Split(getEnv("CORS_ORIGINS", "http://localhost:3000"), ","),
 	}

@@ -31,6 +31,7 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	// Initialize handlers
 	trackingHandlers := NewTrackingHandlers()
 	analyticsHandlers := NewAnalyticsHandlers()
+	billingHandlers := NewBillingHandlers(cfg)
 
 	// Health check
 	r.GET("/health", func(c *gin.Context) {
@@ -63,6 +64,15 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			public.POST("/track/pageview", trackingHandlers.TrackPageView)
 			public.POST("/track/event", trackingHandlers.TrackEvent)
 
+			// Public billing endpoints
+			public.GET("/plans", billingHandlers.GetPlans)
+			public.POST("/plans/initialize", billingHandlers.InitializePlans) // Should be admin-protected in production
+
+			// Stripe public endpoints
+			public.GET("/stripe/config", billingHandlers.GetStripeConfig)
+			public.POST("/stripe/webhook", billingHandlers.HandleStripeWebhook)
+			public.GET("/checkout/success", billingHandlers.HandleCheckoutSuccess)
+
 			// Temporary: Real-time analytics (public for Phase 5 demo)
 			public.GET("/analytics/:websiteId/realtime", wsManager.HandleRealtimeAPI)
 			public.GET("/analytics/:websiteId/hourly", wsManager.HandleHourlyStats)
@@ -92,6 +102,20 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			protected.GET("/analytics/:websiteId/pages", analyticsHandlers.GetPageAnalytics)
 			protected.GET("/analytics/:websiteId/traffic-sources", analyticsHandlers.GetTrafficSources)
 			protected.GET("/analytics/:websiteId/devices", analyticsHandlers.GetDeviceAnalytics)
+
+			// Billing and subscription routes (protected)
+			protected.GET("/subscription", billingHandlers.GetSubscription)
+			protected.POST("/subscription", billingHandlers.CreateSubscription)
+			protected.PUT("/subscription/upgrade", billingHandlers.UpgradeSubscription)
+			protected.DELETE("/subscription", billingHandlers.CancelSubscription)
+			protected.GET("/subscription/usage", billingHandlers.GetUsageLimits)
+			protected.GET("/subscription/usage/history", billingHandlers.GetUsageHistory)
+			protected.GET("/subscription/billing", billingHandlers.GetBillingInfo)
+
+			// Stripe protected endpoints
+			protected.POST("/checkout/session", billingHandlers.CreateCheckoutSession)
+			protected.POST("/billing/portal", billingHandlers.CreateBillingPortalSession)
+			protected.POST("/stripe/sync", billingHandlers.SyncStripeProductsAndPrices) // Admin endpoint
 		}
 	}
 

@@ -7,7 +7,7 @@ import (
 
 	"ghostscript-analytics/internal/config"
 	"ghostscript-analytics/internal/models"
-	
+
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -57,6 +57,10 @@ func runMigrations() error {
 		&models.User{},
 		&models.Website{},
 		&models.APIKey{},
+		&models.Plan{},
+		&models.Subscription{},
+		&models.Payment{},
+		&models.UsageHistory{},
 	)
 }
 

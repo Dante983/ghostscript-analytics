@@ -44,6 +44,17 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/pricing',
+      name: 'pricing',
+      component: () => import('../views/PricingView.vue')
+    },
+    {
+      path: '/checkout/success',
+      name: 'checkout-success',
+      component: () => import('../views/CheckoutSuccessView.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
       path: '/about',
       name: 'about',
       component: () => import('../views/AboutView.vue'),
