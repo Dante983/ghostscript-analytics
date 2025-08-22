@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import axios from 'axios'
+import { getApiUrl } from '@/config/api'
 
 export interface Website {
   id: number
@@ -58,7 +59,7 @@ export const useWebsiteStore = defineStore('website', () => {
       error.value = null
 
       const response = await axios.get<WebsitesResponse>(
-        'http://localhost:8000/api/v1/websites'
+        getApiUrl('/websites')
       )
 
       websites.value = response.data.websites || []
@@ -76,7 +77,7 @@ export const useWebsiteStore = defineStore('website', () => {
       error.value = null
 
       const response = await axios.post<WebsiteResponse>(
-        'http://localhost:8000/api/v1/websites',
+        getApiUrl('/websites'),
         data
       )
 
@@ -99,7 +100,7 @@ export const useWebsiteStore = defineStore('website', () => {
       error.value = null
 
       const response = await axios.put<WebsiteResponse>(
-        `http://localhost:8000/api/v1/websites/${id}`,
+        getApiUrl(`/websites/${id}`),
         data
       )
 
@@ -126,7 +127,7 @@ export const useWebsiteStore = defineStore('website', () => {
       isLoading.value = true
       error.value = null
 
-      await axios.delete(`http://localhost:8000/api/v1/websites/${id}`)
+      await axios.delete(getApiUrl(`/websites/${id}`))
       
       // Remove from local array
       websites.value = websites.value.filter(w => w.id !== id)

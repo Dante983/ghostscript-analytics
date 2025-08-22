@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import axios from 'axios'
+import { getApiUrl } from '@/config/api'
 
 export interface User {
   id: number
@@ -88,7 +89,7 @@ export const useAuthStore = defineStore('auth', () => {
       error.value = null
 
       const response = await axios.post<AuthResponse>(
-        'http://localhost:8000/api/v1/auth/register',
+        getApiUrl('/auth/register'),
         credentials
       )
 
@@ -111,7 +112,7 @@ export const useAuthStore = defineStore('auth', () => {
       error.value = null
 
       const response = await axios.post<AuthResponse>(
-        'http://localhost:8000/api/v1/auth/login',
+        getApiUrl('/auth/login'),
         credentials
       )
 
@@ -134,7 +135,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const fetchProfile = async (): Promise<void> => {
     try {
-      const response = await axios.get<User>('http://localhost:8000/api/v1/user/profile')
+      const response = await axios.get<User>(getApiUrl('/user/profile'))
       setUser(response.data)
     } catch (err: any) {
       console.error('Failed to fetch profile:', err)
@@ -151,7 +152,7 @@ export const useAuthStore = defineStore('auth', () => {
       error.value = null
 
       const response = await axios.put<User>(
-        'http://localhost:8000/api/v1/user/profile',
+        getApiUrl('/user/profile'),
         data
       )
 

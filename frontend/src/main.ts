@@ -8,7 +8,7 @@ import App from './App.vue'
 import router from './router'
 
 // Configure axios base URL for development
-axios.defaults.baseURL = 'http://localhost:8000'
+// API base URL will be set by individual stores using the config
 
 const app = createApp(App)
 

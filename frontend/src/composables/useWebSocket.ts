@@ -1,5 +1,6 @@
 import { ref, reactive, onMounted, onUnmounted, watch, computed } from 'vue'
 import type { Ref } from 'vue'
+import { getWsUrl } from '@/config/api'
 
 export interface RealtimeStats {
   website_id: string
@@ -230,7 +231,7 @@ export function useWebSocket(url: string, options: WebSocketOptions = {}) {
 // Composable for real-time analytics specifically
 export function useRealtimeAnalytics(websiteId: string) {
   // Connect to the backend server on port 8000, not the Vite dev server
-  const wsUrl = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//localhost:8000/ws`
+  const wsUrl = getWsUrl('/ws')
   const ws = useWebSocket(wsUrl)
 
   // Subscribe to website updates when connected

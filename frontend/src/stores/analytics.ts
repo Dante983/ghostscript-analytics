@@ -1,14 +1,12 @@
 import { ref, computed, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import axios, { AxiosError } from 'axios'
+import { getApiUrl, apiConfig } from '@/config/api'
 
 // Create axios instance with optimization
 const apiClient = axios.create({
-  timeout: 10000,
-  headers: {
-    'Accept': 'application/json',
-    'Content-Type': 'application/json',
-  }
+  timeout: apiConfig.timeout,
+  headers: apiConfig.headers
 })
 
 export interface OverviewStats {
@@ -206,7 +204,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
       isLoading.value = true
       error.value = null
 
-      let url = `http://localhost:8000/api/v1/analytics/${targetWebsiteId}/dashboard`
+      let url = getApiUrl(`/analytics/${targetWebsiteId}/dashboard`)
       const params = new URLSearchParams()
 
       if (customDateRange.value) {
@@ -251,7 +249,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
         throw new Error('Website ID is required')
       }
 
-      let url = `http://localhost:8000/api/v1/analytics/${targetWebsiteId}/pages`
+      let url = getApiUrl(`/analytics/${targetWebsiteId}/pages`)
       const params = new URLSearchParams()
 
       if (customDateRange.value) {
@@ -287,7 +285,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
         throw new Error('Website ID is required')
       }
 
-      let url = `http://localhost:8000/api/v1/analytics/${targetWebsiteId}/traffic-sources`
+      let url = getApiUrl(`/analytics/${targetWebsiteId}/traffic-sources`)
       const params = new URLSearchParams()
 
       if (customDateRange.value) {
@@ -326,7 +324,7 @@ export const useAnalyticsStore = defineStore('analytics', () => {
         throw new Error('Website ID is required')
       }
 
-      let url = `http://localhost:8000/api/v1/analytics/${targetWebsiteId}/devices`
+      let url = getApiUrl(`/analytics/${targetWebsiteId}/devices`)
       const params = new URLSearchParams()
 
       if (customDateRange.value) {
