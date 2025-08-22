@@ -149,7 +149,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, readonly } from 'vue'
 import { useBillingStore } from '@/stores/billing'
 import { 
   ExclamationTriangleIcon, 
@@ -250,9 +250,9 @@ const checkDismissalStatus = () => {
     }
   }
 
-  const upgradePromptDismissed = localStorage.getItem('upgrade_prompt_dismissed')
-  if (upgradePromptDismissed) {
-    const expiryTime = parseInt(upgradePromptDismissed)
+  const storedDismissal = localStorage.getItem('upgrade_prompt_dismissed')
+  if (storedDismissal) {
+    const expiryTime = parseInt(storedDismissal)
     if (Date.now() < expiryTime) {
       upgradePromptDismissed.value = true
     } else {

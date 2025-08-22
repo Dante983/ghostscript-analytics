@@ -463,7 +463,7 @@ const deviceChartData = computed(() => {
         data: devices.map(device => device.visitors),
         backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
         borderWidth: 2,
-        borderColor: '#fff'
+        borderColor: ['#fff', '#fff', '#fff', '#fff', '#fff']
       }
     ]
   }
@@ -481,7 +481,7 @@ const browserChartData = computed(() => {
         data: browsers.map(browser => browser.visitors),
         backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'],
         borderWidth: 2,
-        borderColor: '#fff'
+        borderColor: ['#fff', '#fff', '#fff', '#fff', '#fff', '#fff']
       }
     ]
   }
