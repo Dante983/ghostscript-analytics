@@ -124,11 +124,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		) ENGINE = MergeTree()
 		PARTITION BY (toYYYYMM(timestamp), website_id)
 		ORDER BY (website_id, timestamp, visitor_id, session_id)
-		SAMPLE BY visitor_id
-		SETTINGS index_granularity = 8192,
-				 enable_mixed_granularity_parts = 1,
-				 merge_with_ttl_timeout = 3600
-		TTL timestamp + INTERVAL 2 YEAR`,
+		SETTINGS index_granularity = 8192`,
 
 		`CREATE TABLE IF NOT EXISTS analytics.sessions (
 			id String,
@@ -154,9 +150,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		) ENGINE = ReplacingMergeTree(updated_at)
 		PARTITION BY (toYYYYMM(start_time), website_id)
 		ORDER BY (website_id, start_time, visitor_id, id)
-		SETTINGS index_granularity = 8192,
-				 enable_mixed_granularity_parts = 1
-		TTL start_time + INTERVAL 2 YEAR`,
+		SETTINGS index_granularity = 8192`,
 
 		`CREATE TABLE IF NOT EXISTS analytics.events (
 			id UUID DEFAULT generateUUIDv4(),
@@ -172,9 +166,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		) ENGINE = MergeTree()
 		PARTITION BY (toYYYYMM(timestamp), website_id)
 		ORDER BY (website_id, timestamp, event_type, visitor_id)
-		SETTINGS index_granularity = 8192,
-				 enable_mixed_granularity_parts = 1
-		TTL timestamp + INTERVAL 2 YEAR`,
+		SETTINGS index_granularity = 8192`,
 
 		// Create optimized aggregation tables
 		`CREATE TABLE IF NOT EXISTS analytics.daily_stats (
@@ -188,8 +180,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		) ENGINE = SummingMergeTree()
 		PARTITION BY (toYYYYMM(date), website_id)
 		ORDER BY (website_id, date)
-		SETTINGS index_granularity = 8192
-		TTL date + INTERVAL 2 YEAR`,
+		SETTINGS index_granularity = 8192`,
 
 		`CREATE TABLE IF NOT EXISTS analytics.hourly_stats (
 			website_id String,
@@ -201,8 +192,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		) ENGINE = SummingMergeTree()
 		PARTITION BY (toYYYYMM(hour), website_id)
 		ORDER BY (website_id, hour)
-		SETTINGS index_granularity = 8192
-		TTL hour + INTERVAL 90 DAY`,
+		SETTINGS index_granularity = 8192`,
 
 		// Create top pages aggregation table for faster queries
 		`CREATE TABLE IF NOT EXISTS analytics.top_pages_stats (
@@ -216,8 +206,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		) ENGINE = SummingMergeTree()
 		PARTITION BY (toYYYYMM(date), website_id)
 		ORDER BY (website_id, date, url)
-		SETTINGS index_granularity = 8192
-		TTL date + INTERVAL 1 YEAR`,
+		SETTINGS index_granularity = 8192`,
 
 		// Create geo stats aggregation table
 		`CREATE TABLE IF NOT EXISTS analytics.geo_stats (
@@ -232,8 +221,7 @@ func runAnalyticsMigrations(ctx context.Context) error {
 		) ENGINE = SummingMergeTree()
 		PARTITION BY (toYYYYMM(date), website_id)
 		ORDER BY (website_id, date, country, region, city)
-		SETTINGS index_granularity = 8192
-		TTL date + INTERVAL 1 YEAR`,
+		SETTINGS index_granularity = 8192`,
 
 		// Create materialized views after base tables exist
 		`CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.daily_stats_mv TO analytics.daily_stats AS
