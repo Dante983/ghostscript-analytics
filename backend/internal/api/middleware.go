@@ -16,7 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Rate limiting structures
+// Rate limiting structuressss
 type RateLimiter struct {
 	requests map[string]*ClientInfo
 	mu       sync.RWMutex
