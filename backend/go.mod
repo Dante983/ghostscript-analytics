@@ -1,6 +1,6 @@
 module ghostscript-analytics
 
-go 1.24.5
+go 1.23
 
 require (
 	github.com/ClickHouse/clickhouse-go/v2 v2.40.1
