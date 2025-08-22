@@ -16,11 +16,11 @@ const handleUpgradePlan = () => {
 <template>
   <div class="space-y-6">
     <!-- Usage Warnings -->
-    <UsageWarnings 
-      :show-upgrade-prompt="true" 
-      @upgrade-plan="handleUpgradePlan" 
+    <UsageWarnings
+      :show-upgrade-prompt="true"
+      @upgrade-plan="handleUpgradePlan"
     />
-    
+
     <!-- Welcome Section -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
       <div class="text-center">
@@ -28,9 +28,9 @@ const handleUpgradePlan = () => {
           Welcome to Ghostscript Analytics
         </h2>
         <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-          Modern analytics platform built with Vue 3, TailwindCSS, and powered by Go backend with ClickHouse.
+          Modern analytics platform built with Vue 3, TailwindCSS, and powered by Go backend with ClickHouse hehe.
         </p>
-        
+
         <!-- Status Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
           <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
@@ -38,13 +38,13 @@ const handleUpgradePlan = () => {
             <p class="text-3xl font-bold">5/10</p>
             <p class="text-blue-100 text-sm">Current: Real-time WebSocket</p>
           </div>
-          
+
           <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white">
             <h3 class="text-lg font-semibold mb-2">TailwindCSS</h3>
             <p class="text-2xl font-bold">✓ Ready</p>
             <p class="text-green-100 text-sm">v4 Configured</p>
           </div>
-          
+
           <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white">
             <h3 class="text-lg font-semibold mb-2">WebSocket</h3>
             <p class="text-2xl font-bold">✓ Live</p>
