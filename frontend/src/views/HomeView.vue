@@ -28,7 +28,7 @@ const handleUpgradePlan = () => {
           Welcome to Ghostscript Analytics
         </h2>
         <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-          Modern analytics platform built with Vue 3, TailwindCSS, and powered by Go backend with ClickHouse hehe ALOOO!!!.
+          Modern analytics platform built with Vue 3, TailwindCSS, and powered by Go backend with ClickHouse.
         </p>
 
         <!-- Status Cards -->
