@@ -1,54 +1,22 @@
 version: '3.8'
 
+networks:
+  ghostscript_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
+  clickhouse_data:
+    driver: local
+  redis_data:
+    driver: local
+
 services:
-  backend:
-    build:
-      context: ../backend
-      dockerfile: Dockerfile
-    container_name: ghostscript_backend
-    depends_on:
-      - mysql
-      - clickhouse
-      - redis
-    environment:
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_USER: ghostscript
-      DB_PASSWORD: password123
-      DB_NAME: ghostscript
-
-      CLICKHOUSE_HOST: clickhouse
-      CLICKHOUSE_PORT: 8123   # 👈 prebačeno na HTTP port
-      CLICKHOUSE_USER: analytics
-      CLICKHOUSE_PASSWORD: password123
-      CLICKHOUSE_DATABASE: analytics
-
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    ports:
-      - "8000:8000"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`api.ghostscript.xyz`)"
-      - "traefik.http.services.backend.loadbalancer.server.port=8000"
-
-  frontend:
-    build:
-      context: ../frontend
-      dockerfile: Dockerfile
-    container_name: ghostscript_frontend
-    depends_on:
-      - backend
-    ports:
-      - "8081:80"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`ghostscript.xyz`)"
-      - "traefik.http.services.frontend.loadbalancer.server.port=80"
-
   mysql:
     image: mysql:8.0
     container_name: ghostscript_mysql
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: ghostscript
@@ -59,11 +27,20 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./mysql-init:/docker-entrypoint-initdb.d
-    command: --default-authentication-plugin=mysql_native_password
+    command: --default-authentication-plugin=mysql_native_password --innodb-buffer-pool-size=128M
+    networks:
+      - ghostscript_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      timeout: 10s
+      retries: 10
+      interval: 10s
+      start_period: 60s
 
   clickhouse:
-    image: clickhouse/clickhouse-server:24.8  # stabilna verzija
+    image: clickhouse/clickhouse-server:24.8
     container_name: ghostscript_clickhouse
+    restart: unless-stopped
     ports:
       - "8123:8123"   # HTTP API
       - "9000:9000"   # Native client port
@@ -75,18 +52,112 @@ services:
       CLICKHOUSE_USER: analytics
       CLICKHOUSE_PASSWORD: password123
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    networks:
+      - ghostscript_network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      timeout: 10s
+      retries: 5
+      interval: 10s
+      start_period: 30s
 
   redis:
     image: redis:7-alpine
     container_name: ghostscript_redis
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    networks:
+      - ghostscript_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 5s
+      retries: 5
+      interval: 10s
+      start_period: 10s
 
-volumes:
-  mysql_data:
-  clickhouse_data:
-  redis_data:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: ghostscript_backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Database Configuration
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ghostscript
+      DB_PASSWORD: password123
+      DB_NAME: ghostscript
+      
+      # ClickHouse Configuration
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: 8123
+      CLICKHOUSE_USER: analytics
+      CLICKHOUSE_PASSWORD: password123
+      CLICKHOUSE_DATABASE: analytics
+      
+      # Redis Configuration
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      
+      # Application Configuration
+      SERVER_PORT: 8000
+      GIN_MODE: release
+      
+      # Connection Settings
+      DB_MAX_OPEN_CONNS: 25
+      DB_MAX_IDLE_CONNS: 5
+      DB_CONN_MAX_LIFETIME: 300s
+    ports:
+      - "8000:8000"
+    networks:
+      - ghostscript_network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/health"]
+      timeout: 10s
+      retries: 3
+      interval: 30s
+      start_period: 40s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=Host(`api.ghostscript.xyz`)"
+      - "traefik.http.services.backend.loadbalancer.server.port=8000"
+      - "traefik.http.routers.backend.tls=true"
+      - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
 
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: ghostscript_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8081:80"
+    networks:
+      - ghostscript_network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80"]
+      timeout: 10s
+      retries: 3
+      interval: 30s
+      start_period: 20s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`ghostscript.xyz`)"
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+      - "traefik.http.routers.frontend.tls=true"
+      - "traefik.http.routers.frontend.tls.certresolver=letsencrypt"
