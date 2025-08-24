@@ -1,6 +1,49 @@
 version: '3.8'
 
 services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: ghostscript_backend
+    depends_on:
+      - mysql
+      - clickhouse
+      - redis
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ghostscript
+      DB_PASSWORD: password123
+      DB_NAME: ghostscript
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: 9000
+      CLICKHOUSE_USER: analytics
+      CLICKHOUSE_PASSWORD: password123
+      CLICKHOUSE_DATABASE: analytics
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "8000:8000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=Host(`api.ghostscript.xyz`)"
+      - "traefik.http.services.backend.loadbalancer.server.port=8000"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: ghostscript_frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`ghostscript.xyz`)"
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+
   mysql:
     image: mysql:8.0
     container_name: ghostscript_mysql
@@ -39,15 +82,6 @@ services:
     volumes:
       - redis_data:/data
     command: redis-server --appendonly yes
-
-  # Development tools
-  adminer:
-    image: adminer
-    container_name: ghostscript_adminer
-    ports:
-      - "8080:8080"
-    depends_on:
-      - mysql
 
 volumes:
   mysql_data:
