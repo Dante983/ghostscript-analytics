@@ -30,22 +30,22 @@ services:
       - "traefik.http.routers.api.rule=Host(`api.ghostscript.xyz`)"
       - "traefik.http.services.api.loadbalancer.server.port=8000"
 
-  frontend:
+  web:
     build:
       context: ../frontend
       dockerfile: Dockerfile
       args:
         VITE_API_URL: https://api.ghostscript.xyz
         VITE_WS_URL: wss://api.ghostscript.xyz
-    container_name: ghostscript_frontend
+    container_name: ghostscript_web
     depends_on:
       - api
     ports:
       - "8081:80"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`app.ghostscript.xyz`)"
-      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+      - "traefik.http.routers.web.rule=Host(`app.ghostscript.xyz`)"
+      - "traefik.http.services.web.loadbalancer.server.port=80"
 
   mysql:
     image: mysql:8.0
