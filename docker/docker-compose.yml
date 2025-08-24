@@ -119,8 +119,8 @@ services:
       DB_MAX_OPEN_CONNS: 25
       DB_MAX_IDLE_CONNS: 5
       DB_CONN_MAX_LIFETIME: 300s
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     networks:
       - ghostscript_network
     healthcheck:
@@ -145,8 +145,8 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    ports:
-      - "8081:80"
+    expose:
+      - "80"
     networks:
       - ghostscript_network
     healthcheck:
