@@ -15,7 +15,6 @@ volumes:
 services:
   mysql:
     image: mysql:8.0
-    container_name: ghostscript_mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
@@ -39,7 +38,6 @@ services:
 
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
-    container_name: ghostscript_clickhouse
     restart: unless-stopped
     ports:
       - "8123:8123"   # HTTP API
@@ -63,7 +61,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: ghostscript_redis
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -83,7 +80,6 @@ services:
     build:
       context: ../backend
       dockerfile: Dockerfile
-    container_name: ghostscript_backend
     restart: unless-stopped
     depends_on:
       mysql:
@@ -134,7 +130,6 @@ services:
     build:
       context: ../frontend
       dockerfile: Dockerfile
-    container_name: ghostscript_frontend
     restart: unless-stopped
     depends_on:
       backend:
