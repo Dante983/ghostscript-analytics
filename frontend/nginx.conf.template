@@ -5,12 +5,16 @@ server {
     root /usr/share/nginx/html;
     index index.html;
     
-    # Security headers
+    # Security headers - CSP policy based on environment
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-XSS-Protection "1; mode=block" always;
     add_header Referrer-Policy "no-referrer-when-downgrade" always;
-    add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline'; connect-src 'self' https: wss: ws:" always;
+    
+    # Dynamic CSP based on environment
+    # Development: allows http: for localhost
+    # Production: only allows https: for security
+    add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline'; connect-src 'self' ${CSP_CONNECT_SRC:-https: wss: ws:}" always;
     
     # Gzip compression
     gzip on;

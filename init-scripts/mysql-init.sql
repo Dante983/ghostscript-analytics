@@ -167,5 +167,7 @@ INSERT IGNORE INTO users (email, password, first_name, last_name, is_active, is_
 ('admin@ghostscript.local', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'User', TRUE, TRUE, 'enterprise');
 
 -- Grant privileges
-GRANT ALL PRIVILEGES ON ghostscript.* TO 'mysql'@'%';
+CREATE USER IF NOT EXISTS 'ghostscript'@'%' IDENTIFIED BY 'password123';
+GRANT ALL PRIVILEGES ON ghostscript.* TO 'ghostscript'@'%';
 FLUSH PRIVILEGES;
+

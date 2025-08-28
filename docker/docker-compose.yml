@@ -16,18 +16,18 @@ services:
       redis:
         condition: service_healthy
     environment:
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_USER: ghostscript
-      DB_PASSWORD: password123
-      DB_NAME: ghostscript
-      CLICKHOUSE_HOST: clickhouse
-      CLICKHOUSE_PORT: 8123
-      CLICKHOUSE_USER: analytics
-      CLICKHOUSE_PASSWORD: password123
-      CLICKHOUSE_DATABASE: analytics
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+      DB_HOST: ${DB_HOST:-mysql}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:-ghostscript}
+      DB_PASSWORD: ${DB_PASSWORD:-password123}
+      DB_NAME: ${DB_NAME:-ghostscript}
+      CLICKHOUSE_HOST: ${CLICKHOUSE_HOST:-clickhouse}
+      CLICKHOUSE_PORT: ${CLICKHOUSE_PORT:-8123}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-analytics}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-password123}
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DB:-analytics}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
     ports:
       - "8000:8000"
     labels:
@@ -40,8 +40,12 @@ services:
       context: ../frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: https://api.ghostscript.xyz
-        VITE_WS_URL: wss://api.ghostscript.xyz
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:8000}
+    environment:
+      # Development: allows http: for localhost connections
+      # Production: only allows https: for security
+      CSP_CONNECT_SRC: "${CSP_CONNECT_SRC:-http: https: wss: ws:}"
     container_name: ghostscript_web
     networks:
       - ghostscript_network
