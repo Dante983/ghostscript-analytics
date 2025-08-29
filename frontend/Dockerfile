@@ -24,8 +24,8 @@ RUN npm run build
 # Production stage
 FROM nginx:alpine
 
-# Install envsubst for environment variable substitution
-RUN apk add --no-cache bash
+# Install gettext for envsubst and bash for scripting
+RUN apk add --no-cache bash gettext
 
 # Copy built assets from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
@@ -34,9 +34,9 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf.template /etc/nginx/conf.d/default.conf.template
 
 # Create startup script to process template
-RUN echo '#!/bin/bash\n\
-envsubst < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf\n\
-nginx -g "daemon off;"' > /docker-entrypoint.sh && \
+RUN echo '#!/bin/bash' > /docker-entrypoint.sh && \
+    echo 'envsubst < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf' >> /docker-entrypoint.sh && \
+    echo 'nginx -g "daemon off;"' >> /docker-entrypoint.sh && \
     chmod +x /docker-entrypoint.sh
 
 # Expose port
