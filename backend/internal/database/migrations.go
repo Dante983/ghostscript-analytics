@@ -291,13 +291,18 @@ func (ms *MigrationService) GetMigrationStatus() (map[string]interface{}, error)
 		}
 	}
 
+	lastBatch := 0
+	if len(migrations) > 0 {
+		lastBatch = migrations[len(migrations)-1].Batch
+	}
+	
 	return map[string]interface{}{
 		"total_migrations": len(migrationFiles),
 		"executed":         len(executed),
 		"pending":          len(pending),
 		"executed_files":   executed,
 		"pending_files":    pending,
-		"last_batch":       len(migrations) > 0 ? migrations[len(migrations)-1].Batch : 0,
+		"last_batch":       lastBatch,
 	}, nil
 }
 
