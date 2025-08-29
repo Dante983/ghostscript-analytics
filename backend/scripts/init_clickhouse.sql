@@ -1,3 +1,6 @@
+-- ClickHouse initialization script
+-- This should be run manually or through a ClickHouse client, not through MySQL migrations
+
 -- Use the analytics database
 USE analytics;
 

@@ -1,8 +1,7 @@
--- Migration: Create privacy tables for GDPR/CCPA compliance
--- Created: 2024-01-XX
--- Description: Adds privacy consent, settings, and audit tables
+-- MySQL migration for privacy tables
+-- This creates the privacy-related tables in the MySQL database
 
--- Create privacy_consents table
+-- Privacy consents table
 CREATE TABLE IF NOT EXISTS privacy_consents (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     website_id VARCHAR(255) NOT NULL,
@@ -30,142 +29,131 @@ CREATE TABLE IF NOT EXISTS privacy_consents (
     deleted_at TIMESTAMP NULL,
     
     INDEX idx_website_visitor (website_id, visitor_id),
+    INDEX idx_session (session_id),
     INDEX idx_consent_timestamp (consent_timestamp),
-    INDEX idx_deleted_at (deleted_at)
+    INDEX idx_opt_out (opt_out_timestamp)
 );
 
--- Create data_retention_policies table
+-- Data retention policies table
 CREATE TABLE IF NOT EXISTS data_retention_policies (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    website_id VARCHAR(255) NOT NULL UNIQUE,
+    website_id VARCHAR(255) NOT NULL,
     
     -- Retention periods (in days)
-    page_views_retention INT DEFAULT 2555, -- 7 years
-    sessions_retention INT DEFAULT 1095,   -- 3 years
-    events_retention INT DEFAULT 1095,     -- 3 years
-    consent_retention INT DEFAULT 2555,    -- 7 years
+    analytics_data_retention INT DEFAULT 730, -- 2 years
+    session_data_retention INT DEFAULT 90,   -- 3 months
+    user_data_retention INT DEFAULT 2555,    -- 7 years
+    log_data_retention INT DEFAULT 365,      -- 1 year
     
     -- Anonymization settings
-    anonymize_ip_after INT DEFAULT 90,      -- 90 days
-    anonymize_user_agent_after INT DEFAULT 365, -- 1 year
+    anonymize_old_data BOOLEAN DEFAULT TRUE,
+    anonymization_method ENUM('hash', 'pseudonymize', 'delete') DEFAULT 'hash',
     
-    -- Data processing settings
-    allow_data_export BOOLEAN DEFAULT TRUE,
-    allow_data_deletion BOOLEAN DEFAULT TRUE,
-    allow_data_portability BOOLEAN DEFAULT TRUE,
-    
-    -- Compliance settings
-    gdpr_compliant BOOLEAN DEFAULT TRUE,
-    ccpa_compliant BOOLEAN DEFAULT TRUE,
+    -- GDPR compliance
+    enable_data_portability BOOLEAN DEFAULT TRUE,
+    enable_right_to_be_forgotten BOOLEAN DEFAULT TRUE,
     
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
     
-    INDEX idx_website_id (website_id),
-    INDEX idx_deleted_at (deleted_at)
+    UNIQUE KEY unique_website (website_id)
 );
 
--- Create data_deletion_requests table
+-- Data deletion requests table
 CREATE TABLE IF NOT EXISTS data_deletion_requests (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     website_id VARCHAR(255) NOT NULL,
     visitor_id VARCHAR(255) NOT NULL,
-    email VARCHAR(255),
-    
-    -- Request details
-    request_type VARCHAR(50), -- deletion, portability, rectification
+    email VARCHAR(255) NOT NULL,
     reason TEXT,
-    status VARCHAR(50) DEFAULT 'pending', -- pending, processing, completed, rejected
     
-    -- Processing
-    requested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    processed_at TIMESTAMP NULL,
-    processed_by BIGINT UNSIGNED,
+    -- Request status
+    status ENUM('pending', 'processing', 'completed', 'rejected') DEFAULT 'pending',
+    request_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    processed_date TIMESTAMP NULL,
+    processed_by BIGINT UNSIGNED NULL,
     notes TEXT,
     
+    -- Processing details
+    data_types_requested JSON,
+    deletion_method ENUM('anonymize', 'delete', 'export') DEFAULT 'delete',
+    
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
     
-    INDEX idx_website_id (website_id),
-    INDEX idx_visitor_id (visitor_id),
+    INDEX idx_website_visitor (website_id, visitor_id),
     INDEX idx_status (status),
-    INDEX idx_requested_at (requested_at),
-    INDEX idx_deleted_at (deleted_at)
+    INDEX idx_request_date (request_date)
 );
 
--- Create privacy_settings table
+-- Privacy settings table
 CREATE TABLE IF NOT EXISTS privacy_settings (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    website_id VARCHAR(255) NOT NULL UNIQUE,
+    website_id VARCHAR(255) NOT NULL,
     
-    -- Cookie settings
-    show_cookie_banner BOOLEAN DEFAULT TRUE,
-    require_explicit_consent BOOLEAN DEFAULT TRUE,
-    allow_reject_all BOOLEAN DEFAULT TRUE,
+    -- Cookie banner settings
+    cookie_banner_enabled BOOLEAN DEFAULT TRUE,
+    cookie_banner_text TEXT,
+    cookie_banner_position ENUM('top', 'bottom', 'left', 'right') DEFAULT 'bottom',
+    cookie_banner_theme ENUM('light', 'dark', 'auto') DEFAULT 'auto',
     
-    -- Data collection settings
-    collect_ip_address BOOLEAN DEFAULT TRUE,
+    -- Data collection preferences
+    collect_ip_addresses BOOLEAN DEFAULT TRUE,
     collect_user_agent BOOLEAN DEFAULT TRUE,
-    collect_location BOOLEAN DEFAULT TRUE,
+    collect_location_data BOOLEAN DEFAULT FALSE,
     collect_device_info BOOLEAN DEFAULT TRUE,
     
-    -- Privacy policy
-    privacy_policy_url VARCHAR(500),
-    terms_of_service_url VARCHAR(500),
-    contact_email VARCHAR(255),
+    -- Consent management
+    require_explicit_consent BOOLEAN DEFAULT TRUE,
+    consent_version VARCHAR(50) DEFAULT '1.0',
+    consent_expiry_days INT DEFAULT 365,
     
-    -- Banner customization
-    banner_title VARCHAR(255) DEFAULT 'We use cookies to enhance your experience',
-    banner_message TEXT DEFAULT 'This website uses cookies to analyze traffic and personalize content. You can choose which types of cookies to allow.',
-    accept_button_text VARCHAR(100) DEFAULT 'Accept All',
-    reject_button_text VARCHAR(100) DEFAULT 'Reject All',
-    settings_button_text VARCHAR(100) DEFAULT 'Cookie Settings',
+    -- Contact information
+    privacy_contact_email VARCHAR(255),
+    privacy_contact_phone VARCHAR(50),
+    privacy_policy_url VARCHAR(500),
+    
+    -- Compliance settings
+    gdpr_compliant BOOLEAN DEFAULT TRUE,
+    ccpa_compliant BOOLEAN DEFAULT TRUE,
+    cookie_law_compliant BOOLEAN DEFAULT TRUE,
     
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
     
-    INDEX idx_website_id (website_id),
-    INDEX idx_deleted_at (deleted_at)
+    UNIQUE KEY unique_website (website_id)
 );
 
--- Create privacy_audit_logs table
+-- Privacy audit logs table
 CREATE TABLE IF NOT EXISTS privacy_audit_logs (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     website_id VARCHAR(255) NOT NULL,
-    user_id BIGINT UNSIGNED NULL,
-    visitor_id VARCHAR(255),
+    visitor_id VARCHAR(255) NULL,
     
     -- Action details
     action VARCHAR(100) NOT NULL,
-    action_type VARCHAR(50), -- consent, deletion, export, etc.
     description TEXT,
-    
-    -- Metadata
     ip_address VARCHAR(45),
     user_agent TEXT,
-    request_data TEXT, -- JSON string
     
+    -- Request data
+    request_data JSON,
+    
+    -- Timestamp
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     
-    INDEX idx_website_id (website_id),
-    INDEX idx_visitor_id (visitor_id),
-    INDEX idx_action_type (action_type),
-    INDEX idx_timestamp (timestamp),
-    INDEX idx_created_at (created_at)
+    INDEX idx_website (website_id),
+    INDEX idx_visitor (visitor_id),
+    INDEX idx_action (action),
+    INDEX idx_timestamp (timestamp)
 );
 
 -- Insert default privacy settings for existing websites
-INSERT IGNORE INTO privacy_settings (website_id, created_at, updated_at)
-SELECT DISTINCT tracking_id, NOW(), NOW()
-FROM websites
-WHERE tracking_id IS NOT NULL;
+INSERT IGNORE INTO privacy_settings (website_id, cookie_banner_enabled, cookie_banner_text, collect_ip_addresses, collect_user_agent, collect_device_info, require_explicit_consent)
+SELECT DISTINCT id, TRUE, 'This website uses cookies to improve your experience. By continuing to use this site, you consent to our use of cookies.', TRUE, TRUE, TRUE, TRUE
+FROM websites;
 
 -- Insert default retention policies for existing websites
-INSERT IGNORE INTO data_retention_policies (website_id, created_at, updated_at)
-SELECT DISTINCT tracking_id, NOW(), NOW()
-FROM websites
-WHERE tracking_id IS NOT NULL;
+INSERT IGNORE INTO data_retention_policies (website_id, analytics_data_retention, session_data_retention, user_data_retention, log_data_retention, anonymize_old_data)
+SELECT DISTINCT id, 730, 90, 2555, 365, TRUE
+FROM websites;

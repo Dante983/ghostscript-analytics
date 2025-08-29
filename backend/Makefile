@@ -6,9 +6,10 @@ help:
 	@echo "============================================="
 	@echo ""
 	@echo "Database Migrations:"
-	@echo "  make migrate          - Run all pending migrations"
-	@echo "  make migrate-status   - Show migration status"
-	@echo "  make migrate-rollback - Rollback last batch of migrations"
+	@echo "  make migrate          - Run all pending MySQL migrations"
+	@echo "  make migrate-status   - Show MySQL migration status"
+	@echo "  make migrate-rollback - Rollback last batch of MySQL migrations"
+	@echo "  make init-clickhouse  - Initialize ClickHouse tables"
 	@echo ""
 	@echo "Development:"
 	@echo "  make build           - Build the application"
@@ -32,6 +33,10 @@ migrate-status:
 migrate-rollback:
 	@echo "🔄 Rolling back last migration batch..."
 	@go run cmd/migrate/main.go -command rollback
+
+init-clickhouse:
+	@echo "📊 Initializing ClickHouse tables..."
+	@./scripts/init_clickhouse.sh
 
 # Build and run
 build:
@@ -86,6 +91,7 @@ dev-setup:
 	@go mod download
 	@go mod tidy
 	@make migrate
+	@make init-clickhouse
 	@echo "✅ Development environment ready!"
 
 # Check dependencies
