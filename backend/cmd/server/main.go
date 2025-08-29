@@ -14,13 +14,13 @@ func main() {
 	cfg := config.Load()
 	
 	// Initialize MySQL
-	db, err := database.InitMySQL(cfg)
-	if err != nil {
+	if err := database.InitMySQL(cfg); err != nil {
 		log.Fatalf("Failed to initialize MySQL: %v", err)
 	}
 
 	// Run database migrations automatically
 	log.Println("🔄 Running database migrations...")
+	db := database.GetDB()
 	migrationService := database.NewMigrationService(db)
 	if err := migrationService.RunMigrations(); err != nil {
 		log.Fatalf("Failed to run migrations: %v", err)

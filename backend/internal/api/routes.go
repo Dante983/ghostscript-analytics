@@ -6,6 +6,7 @@ import (
 
 	"ghostscript-analytics/internal/auth"
 	"ghostscript-analytics/internal/config"
+	"ghostscript-analytics/internal/database"
 	"ghostscript-analytics/internal/services"
 	"ghostscript-analytics/internal/websocket"
 

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"ghostscript-analytics/internal/models"
 	"ghostscript-analytics/internal/services"
 
 	"github.com/gin-gonic/gin"
@@ -68,7 +69,7 @@ func (h *PrivacyHandlers) UpdatePrivacySettings(c *gin.Context) {
 		return
 	}
 
-	var settings services.PrivacySettings
+	var settings models.PrivacySettings
 	if err := c.ShouldBindJSON(&settings); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request data", "details": err.Error()})
 		return
@@ -186,7 +187,7 @@ func (h *PrivacyHandlers) GetPrivacyPolicy(c *gin.Context) {
 }
 
 // generatePrivacyPolicy generates a privacy policy based on privacy settings
-func (h *PrivacyHandlers) generatePrivacyPolicy(settings *services.PrivacySettings) map[string]interface{} {
+func (h *PrivacyHandlers) generatePrivacyPolicy(settings *models.PrivacySettings) map[string]interface{} {
 	policy := map[string]interface{}{
 		"title": "Privacy Policy",
 		"last_updated": settings.UpdatedAt.Format("January 2, 2006"),

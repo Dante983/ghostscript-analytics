@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"time"
 
 	"ghostscript-analytics/internal/database"
@@ -95,17 +96,17 @@ func (s *AnalyticsService) TrackPageView(ctx context.Context, event *models.Trac
 		screen_width, screen_height, created_at
 	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
-	err := ch.Exec(ctx, query,
+	if err := ch.Exec(ctx, query,
 		pageView.ID, pageView.WebsiteID, pageView.SessionID, pageView.VisitorID,
 		pageView.Timestamp, pageView.URL, pageView.Referrer, pageView.UserAgent,
 		pageView.IPAddress, pageView.Country, pageView.Region, pageView.City,
 		pageView.DeviceType, pageView.Browser, pageView.OS,
 		pageView.ScreenWidth, pageView.ScreenHeight, pageView.CreatedAt,
-	)
-
-	if err != nil {
+	); err != nil {
 		return fmt.Errorf("failed to insert page view: %v", err)
 	}
+
+
 
 	// Update or create session
 	if err := s.updateSession(ctx, event, location, deviceInfo); err != nil {

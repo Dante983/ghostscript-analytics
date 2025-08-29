@@ -13,9 +13,8 @@ import (
 func main() {
 	// Parse command line flags
 	var (
-		configPath = flag.String("config", "config.yaml", "Path to config file")
-		command    = flag.String("command", "migrate", "Migration command: migrate, status, rollback")
-		help       = flag.Bool("help", false, "Show help")
+		command = flag.String("command", "migrate", "Migration command: migrate, status, rollback")
+		help    = flag.Bool("help", false, "Show help")
 	)
 	flag.Parse()
 
@@ -25,16 +24,14 @@ func main() {
 	}
 
 	// Load configuration
-	cfg, err := config.LoadConfig(*configPath)
-	if err != nil {
-		log.Fatalf("Failed to load config: %v", err)
-	}
+	cfg := config.Load()
 
 	// Initialize database connection
-	db, err := database.InitDB(cfg)
-	if err != nil {
+	if err := database.InitMySQL(cfg); err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
+	
+	db := database.GetDB()
 
 	// Create migration service
 	migrationService := database.NewMigrationService(db)
@@ -80,8 +77,6 @@ func showHelp() {
 	fmt.Println("  rollback  - Rollback the last batch of migrations")
 	fmt.Println()
 	fmt.Println("Flags:")
-	fmt.Println("  -config string")
-	fmt.Println("        Path to config file (default: config.yaml)")
 	fmt.Println("  -command string")
 	fmt.Println("        Migration command (default: migrate)")
 	fmt.Println("  -help")
@@ -91,7 +86,6 @@ func showHelp() {
 	fmt.Println("  go run cmd/migrate/main.go")
 	fmt.Println("  go run cmd/migrate/main.go -command status")
 	fmt.Println("  go run cmd/migrate/main.go -command rollback")
-	fmt.Println("  go run cmd/migrate/main.go -config production.yaml")
 }
 
 func showMigrationStatus(status map[string]interface{}) {
