@@ -40,6 +40,20 @@ func NewAnalyticsServiceWithCache(cache CacheInterface) *AnalyticsService {
 func (s *AnalyticsService) TrackPageView(ctx context.Context, event *models.TrackingEvent, ipAddress string) error {
 	ch := database.GetClickHouse()
 
+	// Check privacy consent before tracking
+	privacyService := NewPrivacyService()
+	trackingAllowed, err := privacyService.CheckTrackingPermission(event.WebsiteID, event.VisitorID)
+	if err != nil {
+		log.Printf("Failed to check tracking permission: %v", err)
+		// Default to allowing tracking if privacy check fails
+		trackingAllowed = true
+	}
+	
+	if !trackingAllowed {
+		log.Printf("Tracking blocked for website %s, visitor %s due to privacy consent", event.WebsiteID, event.VisitorID)
+		return nil // Silently skip tracking
+	}
+
 	// Generate IDs if not provided
 	if event.VisitorID == "" {
 		event.VisitorID = uuid.New().String()

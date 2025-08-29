@@ -21,8 +21,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o main ./cmd/server
 # Final stage
 FROM alpine:latest
 
-# Install ca-certificates for HTTPS requests and timezone data
-RUN apk --no-cache add ca-certificates tzdata
+# Install ca-certificates for HTTPS requests, timezone data, and database clients
+RUN apk --no-cache add ca-certificates tzdata mysql-client wget redis
 
 WORKDIR /root/
 
@@ -35,5 +35,5 @@ COPY --from=builder /app/migrations ./migrations
 # Expose port
 EXPOSE 8000
 
-# Command to run
+# Command to run the application (migrations will run automatically on startup)
 CMD ["./main"]

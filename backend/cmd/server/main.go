@@ -14,9 +14,18 @@ func main() {
 	cfg := config.Load()
 	
 	// Initialize MySQL
-	if err := database.InitMySQL(cfg); err != nil {
+	db, err := database.InitMySQL(cfg)
+	if err != nil {
 		log.Fatalf("Failed to initialize MySQL: %v", err)
 	}
+
+	// Run database migrations automatically
+	log.Println("🔄 Running database migrations...")
+	migrationService := database.NewMigrationService(db)
+	if err := migrationService.RunMigrations(); err != nil {
+		log.Fatalf("Failed to run migrations: %v", err)
+	}
+	log.Println("✅ Database migrations completed")
 
 	// Initialize ClickHouse
 	if err := database.InitClickHouse(cfg); err != nil {

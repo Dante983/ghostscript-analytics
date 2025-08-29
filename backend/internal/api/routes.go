@@ -38,6 +38,7 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	trackingHandlers := NewTrackingHandlers()
 	analyticsHandlers := NewAnalyticsHandlers()
 	billingHandlers := NewBillingHandlers(cfg)
+	privacyHandlers := NewPrivacyHandlers()
 
 	// Health check
 	r.GET("/health", func(c *gin.Context) {
@@ -46,6 +47,24 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			"service": "ghostscript-analytics",
 			"version": "1.0.0",
 		})
+	})
+
+	// Migration status (public)
+	r.GET("/migrations/status", func(c *gin.Context) {
+		db := database.GetDB()
+		if db == nil {
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Database not available"})
+			return
+		}
+		
+		migrationService := database.NewMigrationService(db)
+		status, err := migrationService.GetMigrationStatus()
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get migration status"})
+			return
+		}
+		
+		c.JSON(http.StatusOK, status)
 	})
 
 	// WebSocket endpoint
@@ -74,6 +93,13 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			// Tracking endpoints (public - for website tracking)
 			public.POST("/track/pageview", trackingHandlers.TrackPageView)
 			public.POST("/track/event", trackingHandlers.TrackEvent)
+
+			// Privacy endpoints (public - for visitor consent)
+			public.POST("/privacy/consent", privacyHandlers.ProcessConsent)
+			public.GET("/privacy/settings/:websiteId", privacyHandlers.GetPrivacySettings)
+			public.GET("/privacy/policy/:websiteId", privacyHandlers.GetPrivacyPolicy)
+			public.POST("/privacy/deletion-request", privacyHandlers.RequestDataDeletion)
+			public.GET("/privacy/tracking-permission", privacyHandlers.CheckTrackingPermission)
 
 			// Public billing endpoints
 			public.GET("/plans", billingHandlers.GetPlans)
@@ -128,6 +154,10 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			protected.POST("/checkout/session", billingHandlers.CreateCheckoutSession)
 			protected.POST("/billing/portal", billingHandlers.CreateBillingPortalSession)
 			protected.POST("/stripe/sync", billingHandlers.SyncStripeProductsAndPrices) // Admin endpoint
+
+			// Privacy management (protected)
+			protected.PUT("/privacy/settings/:websiteId", privacyHandlers.UpdatePrivacySettings)
+			protected.GET("/privacy/audit/:websiteId", privacyHandlers.GetPrivacyAuditLog)
 		}
 	}
 
