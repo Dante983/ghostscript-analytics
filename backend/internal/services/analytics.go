@@ -46,7 +46,7 @@ func (s *AnalyticsService) TrackPageView(ctx context.Context, event *models.Trac
 	trackingAllowed, err := privacyService.CheckTrackingPermission(event.WebsiteID, event.VisitorID)
 	if err != nil {
 		log.Printf("Failed to check tracking permission: %v", err)
-		// Default to allowing tracking if privacy check fails
+		// Default to allowing tracking if privacy check fails now
 		trackingAllowed = true
 	}
 	
