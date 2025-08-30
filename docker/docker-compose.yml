@@ -45,7 +45,7 @@ services:
     environment:
       # Development: allows http: for localhost connections
       # Production: only allows https: for security
-      CSP_CONNECT_SRC: "${CSP_CONNECT_SRC:-http: https: wss: ws:}"
+     CSP_CONNECT_SRC: "https: wss: ws:" 
     container_name: ghostscript_web
     networks:
       - ghostscript_network

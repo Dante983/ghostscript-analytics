@@ -14,8 +14,8 @@ server {
     # Dynamic CSP based on environment
     # Development: allows http: for localhost
     # Production: only allows https: for security
-    add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline'; connect-src 'self' ${CSP_CONNECT_SRC:-https: wss: ws:}" always;
-    
+    add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline'; connect-src 'self' $CSP_CONNECT_SRC" always; 
+
     # Gzip compression
     gzip on;
     gzip_vary on;
@@ -32,8 +32,8 @@ server {
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg)$ {
         expires 1y;
         add_header Cache-Control "public, immutable";
-        try_files $uri =404;
-    }
+        try_files $uri $uri/ =404;
+    } 
     
     # API proxy (optional - if you want to proxy API calls)
     # location /api/ {
