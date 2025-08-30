@@ -49,9 +49,6 @@ services:
     ports:
       # Development: 8081:80, Production: 80:80
       - "${WEB_PORT:-8081}:80"
-    volumes:
-      # Mount SSL certificates in production (empty in development)
-      - ${SSL_CERT_PATH:-/dev/null}:/etc/nginx/ssl:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.web.rule=Host(`ghostscript.xyz`)"
