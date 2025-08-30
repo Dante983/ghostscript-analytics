@@ -1,21 +1,26 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen">
+    <!-- Animated Background Elements -->
+    <!-- <div class="absolute inset-0 overflow-hidden pointer-events-none"> -->
+    <!--   <div class="absolute -top-40 -right-40 w-96 h-96 gradient-secondary rounded-full opacity-10 blur-3xl animate-pulse"></div> -->
+    <!-- </div> -->
+
     <!-- Header -->
-    <header class="bg-white shadow-sm border-b border-gray-200">
+    <header class="relative z-10 glass dark:glass-dark shadow-large border-b border-white/20 dark:border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
+        <div class="flex justify-between items-center h-20">
           <div class="flex items-center">
             <button
               @click="$router.push('/dashboard')"
-              class="text-gray-400 hover:text-gray-600 mr-4"
+              class="p-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 mr-4 rounded-xl hover:bg-white/50 dark:hover:bg-slate-800/50 transition-all duration-200 hover-lift"
             >
-              <ArrowLeftIcon class="h-5 w-5" />
+              <ArrowLeftIcon class="h-6 w-6" />
             </button>
             <div>
-              <h1 class="text-xl font-semibold text-gray-900">
+              <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
                 {{ currentWebsite?.name || 'Analytics Dashboard' }}
               </h1>
-              <p class="text-sm text-gray-500">{{ currentWebsite?.domain }}</p>
+              <p class="text-slate-600 dark:text-slate-400">{{ currentWebsite?.domain }}</p>
             </div>
           </div>
           
@@ -24,7 +29,7 @@
             <select
               v-model="analyticsStore.selectedPeriod"
               @change="handlePeriodChange"
-              class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              class="px-4 py-3 bg-white/50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-600 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 dark:focus:border-purple-400 transition-all duration-200 text-slate-900 dark:text-white"
             >
               <option value="1d">Last 24 hours</option>
               <option value="7d">Last 7 days</option>
@@ -35,9 +40,10 @@
             <button
               @click="refreshData"
               :disabled="analyticsStore.isLoading"
-              class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium disabled:opacity-50"
+              class="btn-modern px-4 py-3 gradient-secondary text-white rounded-xl hover:shadow-glow-purple transition-all duration-300 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover-lift flex items-center space-x-2"
             >
-              <ArrowPathIcon class="h-4 w-4" :class="{ 'animate-spin': analyticsStore.isLoading }" />
+              <ArrowPathIcon class="h-5 w-5" :class="{ 'animate-spin': analyticsStore.isLoading }" />
+              <span>Refresh</span>
             </button>
           </div>
         </div>
@@ -45,28 +51,37 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <!-- Loading State -->
-      <div v-if="analyticsStore.isLoading && !analyticsStore.hasData" class="text-center py-12">
-        <div class="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-        <p class="text-gray-600">Loading analytics data...</p>
+      <div v-if="analyticsStore.isLoading && !analyticsStore.hasData" class="glass dark:glass-dark rounded-2xl p-16 text-center shadow-large fade-in-up">
+        <div class="relative mb-6">
+          <div class="w-16 h-16 border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400 rounded-full animate-spin mx-auto"></div>
+          <div class="absolute inset-0 w-16 h-16 border-4 border-transparent border-t-purple-400 rounded-full animate-spin mx-auto" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
+        </div>
+        <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Loading analytics data...</h4>
+        <p class="text-slate-600 dark:text-slate-400">Please wait while we fetch your data</p>
       </div>
 
       <!-- Error State -->
-      <div v-else-if="analyticsStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+      <div v-else-if="analyticsStore.error" class="glass dark:glass-dark rounded-xl border-l-4 border-red-500 p-6 shadow-large fade-in-up">
         <div class="flex items-center">
-          <ExclamationTriangleIcon class="h-5 w-5 text-red-400 mr-2" />
-          <p class="text-red-700 text-sm">{{ analyticsStore.error }}</p>
+          <div class="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg mr-4">
+            <ExclamationTriangleIcon class="h-6 w-6 text-red-600 dark:text-red-400" />
+          </div>
+          <div>
+            <h4 class="text-lg font-semibold text-red-800 dark:text-red-300 mb-1">Error</h4>
+            <p class="text-red-700 dark:text-red-400">{{ analyticsStore.error }}</p>
+          </div>
         </div>
       </div>
 
       <!-- Dashboard Content -->
       <div v-else-if="analyticsStore.hasData" class="space-y-8">
         <!-- Time Range Info -->
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large fade-in-up">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-medium text-gray-900">Analytics Overview</h2>
-            <div class="text-sm text-gray-500">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Analytics Overview</h2>
+            <div class="text-sm text-slate-600 dark:text-slate-400 px-4 py-2 bg-white/50 dark:bg-slate-800/50 rounded-xl border border-slate-200/50 dark:border-slate-700/50">
               {{ analyticsStore.timeRangeText }}
               <span v-if="analyticsStore.dashboardData?.last_updated" class="ml-2">
                 • Updated {{ formatLastUpdated(analyticsStore.dashboardData.last_updated) }}
@@ -76,214 +91,226 @@
         </div>
 
         <!-- Key Metrics -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center">
-              <div class="p-2 bg-blue-100 rounded-lg">
-                <EyeIcon class="h-6 w-6 text-blue-600" />
-              </div>
-              <div class="ml-4">
-                <h3 class="text-sm font-medium text-gray-900">Page Views</h3>
-                <p class="text-2xl font-bold text-gray-900">
-                  {{ formatNumber(analyticsStore.overview?.total_page_views || 0) }}
-                </p>
-                <p class="text-xs text-gray-500">Total page views</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center">
-              <div class="p-2 bg-green-100 rounded-lg">
-                <UsersIcon class="h-6 w-6 text-green-600" />
-              </div>
-              <div class="ml-4">
-                <h3 class="text-sm font-medium text-gray-900">Unique Visitors</h3>
-                <p class="text-2xl font-bold text-gray-900">
-                  {{ formatNumber(analyticsStore.overview?.unique_visitors || 0) }}
-                </p>
-                <p class="text-xs text-gray-500">Individual users</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 slide-in-right">
+          <div class="glass dark:glass-dark rounded-xl p-6 hover-lift interactive-card group overflow-hidden relative">
+            <div class="absolute inset-0 gradient-primary opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
+            <div class="relative z-10">
+              <div class="flex items-center mb-4">
+                <div class="p-3 bg-blue-500/10 dark:bg-blue-400/10 rounded-xl group-hover:shadow-glow-blue transition-all duration-300">
+                  <EyeIcon class="h-6 w-6 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform duration-200" />
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-sm font-medium text-slate-700 dark:text-slate-300">Page Views</h3>
+                  <p class="text-2xl font-bold text-slate-900 dark:text-white group-hover:scale-105 transition-transform duration-200">
+                    {{ formatNumber(analyticsStore.overview?.total_page_views || 0) }}
+                  </p>
+                  <p class="text-xs text-slate-500 dark:text-slate-500">Total page views</p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center">
-              <div class="p-2 bg-purple-100 rounded-lg">
-                <ClockIcon class="h-6 w-6 text-purple-600" />
-              </div>
-              <div class="ml-4">
-                <h3 class="text-sm font-medium text-gray-900">Sessions</h3>
-                <p class="text-2xl font-bold text-gray-900">
-                  {{ formatNumber(analyticsStore.overview?.total_sessions || 0) }}
-                </p>
-                <p class="text-xs text-gray-500">User sessions</p>
+          <div class="glass dark:glass-dark rounded-xl p-6 hover-lift interactive-card group overflow-hidden relative">
+            <div class="absolute inset-0 gradient-success opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
+            <div class="relative z-10">
+              <div class="flex items-center mb-4">
+                <div class="p-3 bg-green-500/10 dark:bg-green-400/10 rounded-xl group-hover:shadow-glow-green transition-all duration-300">
+                  <UsersIcon class="h-6 w-6 text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform duration-200" />
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-sm font-medium text-slate-700 dark:text-slate-300">Unique Visitors</h3>
+                  <p class="text-2xl font-bold text-slate-900 dark:text-white group-hover:scale-105 transition-transform duration-200">
+                    {{ formatNumber(analyticsStore.overview?.unique_visitors || 0) }}
+                  </p>
+                  <p class="text-xs text-slate-500 dark:text-slate-500">Individual users</p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center">
-              <div class="p-2 bg-yellow-100 rounded-lg">
-                <ChartBarIcon class="h-6 w-6 text-yellow-600" />
+          <div class="glass dark:glass-dark rounded-xl p-6 hover-lift interactive-card group overflow-hidden relative">
+            <div class="absolute inset-0 gradient-secondary opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
+            <div class="relative z-10">
+              <div class="flex items-center mb-4">
+                <div class="p-3 bg-purple-500/10 dark:bg-purple-400/10 rounded-xl group-hover:shadow-glow-purple transition-all duration-300">
+                  <ClockIcon class="h-6 w-6 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform duration-200" />
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-sm font-medium text-slate-700 dark:text-slate-300">Sessions</h3>
+                  <p class="text-2xl font-bold text-slate-900 dark:text-white group-hover:scale-105 transition-transform duration-200">
+                    {{ formatNumber(analyticsStore.overview?.total_sessions || 0) }}
+                  </p>
+                  <p class="text-xs text-slate-500 dark:text-slate-500">User sessions</p>
+                </div>
               </div>
-              <div class="ml-4">
-                <h3 class="text-sm font-medium text-gray-900">Pages/Session</h3>
-                <p class="text-2xl font-bold text-gray-900">
-                  {{ formatDecimal(analyticsStore.overview?.pages_per_session || 0) }}
-                </p>
-                <p class="text-xs text-gray-500">Average per session</p>
+            </div>
+          </div>
+
+          <div class="glass dark:glass-dark rounded-xl p-6 hover-lift interactive-card group overflow-hidden relative">
+            <div class="absolute inset-0 gradient-warning opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
+            <div class="relative z-10">
+              <div class="flex items-center mb-4">
+                <div class="p-3 bg-yellow-500/10 dark:bg-yellow-400/10 rounded-xl group-hover:shadow-glow transition-all duration-300">
+                  <ChartBarIcon class="h-6 w-6 text-yellow-600 dark:text-yellow-400 group-hover:scale-110 transition-transform duration-200" />
+                </div>
+                <div class="ml-4">
+                  <h3 class="text-sm font-medium text-slate-700 dark:text-slate-300">Pages/Session</h3>
+                  <p class="text-2xl font-bold text-slate-900 dark:text-white group-hover:scale-105 transition-transform duration-200">
+                    {{ formatDecimal(analyticsStore.overview?.pages_per_session || 0) }}
+                  </p>
+                  <p class="text-xs text-slate-500 dark:text-slate-500">Average per session</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Charts Row 1: Time-based Analytics -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 fade-in-up">
           <!-- Hourly Traffic -->
-          <div class="bg-white rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Hourly Traffic</h3>
+          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Hourly Traffic</h3>
             <LineChart
               v-if="hourlyChartData"
               :data="hourlyChartData"
               :height="300"
               :options="{ plugins: { legend: { display: true } } }"
             />
-            <div v-else class="flex items-center justify-center h-72 text-gray-500">
+            <div v-else class="flex items-center justify-center h-72 text-slate-500 dark:text-slate-400">
               <p>No hourly data available</p>
             </div>
           </div>
 
           <!-- Daily Traffic -->
-          <div class="bg-white rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Daily Traffic</h3>
+          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Daily Traffic</h3>
             <LineChart
               v-if="dailyChartData"
               :data="dailyChartData"
               :height="300"
               :options="{ plugins: { legend: { display: true } } }"
             />
-            <div v-else class="flex items-center justify-center h-72 text-gray-500">
+            <div v-else class="flex items-center justify-center h-72 text-slate-500 dark:text-slate-400">
               <p>No daily data available</p>
             </div>
           </div>
         </div>
 
         <!-- Charts Row 2: Top Content and Traffic Sources -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 fade-in-up">
           <!-- Top Pages -->
-          <div class="bg-white rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Top Pages</h3>
+          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Top Pages</h3>
             <BarChart
               v-if="topPagesChartData"
               :data="topPagesChartData"
               :height="300"
               :horizontal="true"
             />
-            <div v-else class="flex items-center justify-center h-72 text-gray-500">
+            <div v-else class="flex items-center justify-center h-72 text-slate-500 dark:text-slate-400">
               <p>No page data available</p>
             </div>
           </div>
 
           <!-- Top Countries -->
-          <div class="bg-white rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Top Countries</h3>
+          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Top Countries</h3>
             <BarChart
               v-if="topCountriesChartData"
               :data="topCountriesChartData"
               :height="300"
               :horizontal="true"
             />
-            <div v-else class="flex items-center justify-center h-72 text-gray-500">
+            <div v-else class="flex items-center justify-center h-72 text-slate-500 dark:text-slate-400">
               <p>No country data available</p>
             </div>
           </div>
         </div>
 
         <!-- Charts Row 3: Device and Browser Analytics -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 fade-in-up">
           <!-- Device Breakdown -->
-          <div class="bg-white rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Device Types</h3>
+          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Device Types</h3>
             <DoughnutChart
               v-if="deviceChartData"
               :data="deviceChartData"
               :height="300"
             />
-            <div v-else class="flex items-center justify-center h-72 text-gray-500">
+            <div v-else class="flex items-center justify-center h-72 text-slate-500 dark:text-slate-400">
               <p>No device data available</p>
             </div>
           </div>
 
           <!-- Browser Breakdown -->
-          <div class="bg-white rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Top Browsers</h3>
+          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Top Browsers</h3>
             <DoughnutChart
               v-if="browserChartData"
               :data="browserChartData"
               :height="300"
             />
-            <div v-else class="flex items-center justify-center h-72 text-gray-500">
+            <div v-else class="flex items-center justify-center h-72 text-slate-500 dark:text-slate-400">
               <p>No browser data available</p>
             </div>
           </div>
         </div>
 
         <!-- Detailed Tables -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 fade-in-up">
           <!-- Top Referrers Table -->
-          <div class="bg-white rounded-lg shadow">
-            <div class="px-6 py-4 border-b border-gray-200">
-              <h3 class="text-lg font-medium text-gray-900">Top Referrers</h3>
+          <div class="glass dark:glass-dark rounded-2xl shadow-large overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-slate-50/50 to-purple-50/50 dark:from-slate-800/50 dark:to-slate-700/50 border-b border-slate-200/50 dark:border-slate-700/50">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Top Referrers</h3>
             </div>
             <div class="p-6">
               <div v-if="analyticsStore.charts?.top_referrers?.length" class="space-y-3">
                 <div
                   v-for="referrer in analyticsStore.charts.top_referrers.slice(0, 10)"
                   :key="referrer.referrer"
-                  class="flex items-center justify-between py-2 border-b border-gray-100"
+                  class="flex items-center justify-between py-3 px-4 bg-white/50 dark:bg-slate-800/50 rounded-lg hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200 hover-lift"
                 >
                   <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900 truncate">
+                    <p class="text-sm font-medium text-slate-900 dark:text-white truncate">
                       {{ getReferrerDisplay(referrer.referrer) }}
                     </p>
-                    <p class="text-xs text-gray-500">{{ referrer.referrer }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-500">{{ referrer.referrer }}</p>
                   </div>
                   <div class="text-right">
-                    <p class="text-sm font-medium text-gray-900">{{ formatNumber(referrer.visitors) }}</p>
-                    <p class="text-xs text-gray-500">visitors</p>
+                    <p class="text-sm font-medium text-slate-900 dark:text-white">{{ formatNumber(referrer.visitors) }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-500">visitors</p>
                   </div>
                 </div>
               </div>
-              <div v-else class="text-center py-8 text-gray-500">
+              <div v-else class="text-center py-8 text-slate-500 dark:text-slate-400">
                 <p>No referrer data available</p>
               </div>
             </div>
           </div>
 
           <!-- Page Details Table -->
-          <div class="bg-white rounded-lg shadow">
-            <div class="px-6 py-4 border-b border-gray-200">
-              <h3 class="text-lg font-medium text-gray-900">Page Performance</h3>
+          <div class="glass dark:glass-dark rounded-2xl shadow-large overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-slate-50/50 to-blue-50/50 dark:from-slate-800/50 dark:to-slate-700/50 border-b border-slate-200/50 dark:border-slate-700/50">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Page Performance</h3>
             </div>
             <div class="p-6">
               <div v-if="analyticsStore.charts?.top_pages?.length" class="space-y-3">
                 <div
                   v-for="page in analyticsStore.charts.top_pages.slice(0, 10)"
                   :key="page.url"
-                  class="flex items-center justify-between py-2 border-b border-gray-100"
+                  class="flex items-center justify-between py-3 px-4 bg-white/50 dark:bg-slate-800/50 rounded-lg hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200 hover-lift"
                 >
                   <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900 truncate">{{ getPageDisplay(page.url) }}</p>
-                    <p class="text-xs text-gray-500">{{ page.url }}</p>
+                    <p class="text-sm font-medium text-slate-900 dark:text-white truncate">{{ getPageDisplay(page.url) }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-500">{{ page.url }}</p>
                   </div>
                   <div class="text-right">
-                    <p class="text-sm font-medium text-gray-900">{{ formatNumber(page.page_views) }}</p>
-                    <p class="text-xs text-gray-500">views</p>
+                    <p class="text-sm font-medium text-slate-900 dark:text-white">{{ formatNumber(page.page_views) }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-500">views</p>
                   </div>
                 </div>
               </div>
-              <div v-else class="text-center py-8 text-gray-500">
+              <div v-else class="text-center py-8 text-slate-500 dark:text-slate-400">
                 <p>No page data available</p>
               </div>
             </div>
@@ -292,13 +319,18 @@
       </div>
 
       <!-- Empty State -->
-      <div v-else class="text-center py-12">
-        <ChartBarIcon class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <h3 class="text-lg font-medium text-gray-900 mb-2">No Analytics Data</h3>
-        <p class="text-gray-600 mb-4">Start collecting data by adding the tracking script to your website.</p>
+      <div v-else class="glass dark:glass-dark rounded-2xl p-16 text-center shadow-large fade-in-up">
+        <div class="relative mb-8">
+          <div class="w-24 h-24 gradient-secondary rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
+            <ChartBarIcon class="h-12 w-12 text-white" />
+          </div>
+          <div class="absolute inset-0 w-24 h-24 gradient-secondary rounded-full opacity-20 blur-xl mx-auto"></div>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">No Analytics Data</h3>
+        <p class="text-lg text-slate-600 dark:text-slate-400 mb-6">Start collecting data by adding the tracking script to your website.</p>
         <button
           @click="refreshData"
-          class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+          class="btn-modern px-8 py-4 gradient-secondary text-white rounded-xl hover:shadow-glow-purple transition-all duration-300 text-base font-semibold hover-lift"
         >
           Refresh Data
         </button>

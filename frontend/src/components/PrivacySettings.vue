@@ -1,45 +1,51 @@
 <template>
-  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-    <div class="mb-6">
-      <h3 class="text-lg font-semibold text-gray-900">Privacy Settings</h3>
-      <p class="text-sm text-gray-600 mt-1">
+  <div class="glass dark:glass-dark rounded-2xl shadow-large border border-white/20 dark:border-white/10 overflow-hidden">
+    <div class="px-8 py-6 bg-gradient-to-r from-slate-50/50 to-purple-50/50 dark:from-slate-800/50 dark:to-slate-700/50 border-b border-slate-200/50 dark:border-slate-700/50">
+      <h3 class="text-2xl font-bold text-slate-900 dark:text-white">Privacy Settings</h3>
+      <p class="text-slate-600 dark:text-slate-400 mt-2">
         Configure how your website handles user privacy and data collection
       </p>
     </div>
 
     <!-- Loading State -->
-    <div v-if="privacyStore.loading" class="text-center py-8">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-      <p class="mt-2 text-gray-600">Loading privacy settings...</p>
+    <div v-if="privacyStore.loading" class="p-16 text-center">
+      <div class="relative mb-6">
+        <div class="w-16 h-16 border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400 rounded-full animate-spin mx-auto"></div>
+        <div class="absolute inset-0 w-16 h-16 border-4 border-transparent border-t-purple-400 rounded-full animate-spin mx-auto" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
+      </div>
+      <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Loading privacy settings...</h4>
+      <p class="text-slate-600 dark:text-slate-400">Please wait while we fetch your configuration</p>
     </div>
 
     <!-- Error State -->
-    <div v-else-if="privacyStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-      <div class="flex">
-        <ExclamationTriangleIcon class="h-5 w-5 text-red-400" />
-        <div class="ml-3">
-          <h3 class="text-sm font-medium text-red-800">Error loading privacy settings</h3>
-          <p class="mt-1 text-sm text-red-700">{{ privacyStore.error }}</p>
+    <div v-else-if="privacyStore.error" class="glass dark:glass-dark rounded-xl border-l-4 border-red-500 p-6 m-6 shadow-large">
+      <div class="flex items-center">
+        <div class="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg mr-4">
+          <ExclamationTriangleIcon class="h-6 w-6 text-red-600 dark:text-red-400" />
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold text-red-800 dark:text-red-300 mb-1">Error loading privacy settings</h4>
+          <p class="text-red-700 dark:text-red-400">{{ privacyStore.error }}</p>
         </div>
       </div>
     </div>
 
     <!-- Privacy Settings Form -->
-    <form v-else-if="privacyStore.settings" @submit.prevent="saveSettings" class="space-y-6">
+    <form v-else-if="privacyStore.settings" @submit.prevent="saveSettings" class="p-8 space-y-8">
       <!-- Cookie Banner Settings -->
-      <div class="border border-gray-200 rounded-lg p-4">
-        <h4 class="text-md font-medium text-gray-900 mb-4">Cookie Banner Settings</h4>
+      <div class="glass dark:glass-dark rounded-xl p-6 border border-white/20 dark:border-white/10">
+        <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Cookie Banner Settings</h4>
         
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
+        <div class="space-y-6">
+          <div class="flex items-center justify-between p-4 bg-white/50 dark:bg-slate-800/50 rounded-xl hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200">
             <div>
-              <label class="text-sm font-medium text-gray-700">Show Cookie Banner</label>
-              <p class="text-xs text-gray-500">Display a cookie consent banner to visitors</p>
+              <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Show Cookie Banner</label>
+              <p class="text-xs text-slate-500 dark:text-slate-500">Display a cookie consent banner to visitors</p>
             </div>
             <Switch
               v-model="form.show_cookie_banner"
               :class="[
-                form.show_cookie_banner ? 'bg-blue-600' : 'bg-gray-200',
+                form.show_cookie_banner ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-600',
                 'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
               ]"
             >
@@ -52,15 +58,15 @@
             </Switch>
           </div>
 
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between p-4 bg-white/50 dark:bg-slate-800/50 rounded-xl hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200">
             <div>
-              <label class="text-sm font-medium text-gray-700">Require Explicit Consent</label>
-              <p class="text-xs text-gray-500">Visitors must actively consent before tracking begins</p>
+              <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Require Explicit Consent</label>
+              <p class="text-xs text-slate-500 dark:text-slate-500">Visitors must actively consent before tracking begins</p>
             </div>
             <Switch
               v-model="form.require_explicit_consent"
               :class="[
-                form.require_explicit_consent ? 'bg-blue-600' : 'bg-gray-200',
+                form.require_explicit_consent ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-600',
                 'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
               ]"
             >
@@ -73,15 +79,15 @@
             </Switch>
           </div>
 
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between p-4 bg-white/50 dark:bg-slate-800/50 rounded-xl hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200">
             <div>
-              <label class="text-sm font-medium text-gray-700">Allow Reject All</label>
-              <p class="text-xs text-gray-500">Visitors can reject all non-essential cookies</p>
+              <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Allow Reject All</label>
+              <p class="text-xs text-slate-500 dark:text-slate-500">Visitors can reject all non-essential cookies</p>
             </div>
             <Switch
               v-model="form.allow_reject_all"
               :class="[
-                form.allow_reject_all ? 'bg-blue-600' : 'bg-gray-200',
+                form.allow_reject_all ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-600',
                 'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
               ]"
             >
@@ -97,40 +103,40 @@
       </div>
 
       <!-- Data Collection Settings -->
-      <div class="border border-gray-200 rounded-lg p-4">
-        <h4 class="text-md font-medium text-gray-900 mb-4">Data Collection Settings</h4>
+      <div class="glass dark:glass-dark rounded-xl p-6 border border-white/20 dark:border-white/10">
+        <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Data Collection Settings</h4>
         
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <label class="text-sm font-medium text-gray-700">Collect IP Address</label>
-              <p class="text-xs text-gray-500">Store visitor IP addresses (anonymized after 90 days)</p>
-            </div>
-            <Switch
-              v-model="form.collect_ip_address"
-              :class="[
-                form.collect_ip_address ? 'bg-blue-600' : 'bg-gray-200',
-                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
-              ]"
-            >
-              <span
+        <div class="space-y-6">
+          <div class="flex items-center justify-between p-4 bg-white/50 dark:bg-slate-800/50 rounded-xl hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200">
+                          <div>
+                <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Collect IP Address</label>
+                <p class="text-xs text-slate-500 dark:text-slate-500">Store visitor IP addresses for analytics</p>
+              </div>
+              <Switch
+                v-model="form.collect_ip_address"
                 :class="[
-                  form.collect_ip_address ? 'translate-x-6' : 'translate-x-1',
-                  'inline-block h-4 w-4 transform rounded-full bg-white transition-transform'
+                  form.collect_ip_address ? 'bg-green-600' : 'bg-slate-200 dark:bg-slate-600',
+                  'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
                 ]"
-              />
-            </Switch>
+              >
+                <span
+                  :class="[
+                    form.collect_ip_address ? 'translate-x-6' : 'translate-x-1',
+                    'inline-block h-4 w-4 transform rounded-full bg-white transition-transform'
+                  ]"
+                />
+              </Switch>
           </div>
 
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between p-4 bg-white/50 dark:bg-slate-800/50 rounded-xl hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200">
             <div>
-              <label class="text-sm font-medium text-gray-700">Collect User Agent</label>
-              <p class="text-xs text-gray-500">Store browser and device information</p>
+              <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Collect User Agent</label>
+              <p class="text-xs text-slate-500 dark:text-slate-500">Store browser and device information</p>
             </div>
             <Switch
               v-model="form.collect_user_agent"
               :class="[
-                form.collect_user_agent ? 'bg-blue-600' : 'bg-gray-200',
+                form.collect_user_agent ? 'bg-green-600' : 'bg-slate-200 dark:bg-slate-600',
                 'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
               ]"
             >
@@ -143,184 +149,43 @@
             </Switch>
           </div>
 
-          <div class="flex items-center justify-between">
-            <div>
-              <label class="text-sm font-medium text-gray-700">Collect Location</label>
-              <p class="text-xs text-gray-500">Store country/region information from IP</p>
-            </div>
-            <Switch
-              v-model="form.collect_location"
-              :class="[
-                form.collect_location ? 'bg-blue-600' : 'bg-gray-200',
-                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
-              ]"
-            >
-              <span
+          <div class="flex items-center justify-between p-4 bg-white/50 dark:bg-slate-800/50 rounded-xl hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200">
+                          <div>
+                <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Collect Location</label>
+                <p class="text-xs text-slate-500 dark:text-slate-500">Store country/region information from IP</p>
+              </div>
+              <Switch
+                v-model="form.collect_location"
                 :class="[
-                  form.collect_location ? 'translate-x-6' : 'translate-x-1',
-                  'inline-block h-4 w-4 transform rounded-full bg-white transition-transform'
+                  form.collect_location ? 'bg-green-600' : 'bg-slate-200 dark:bg-slate-600',
+                  'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
                 ]"
-              />
-            </Switch>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <div>
-              <label class="text-sm font-medium text-gray-700">Collect Device Info</label>
-              <p class="text-xs text-gray-500">Store screen resolution and device type</p>
-            </div>
-            <Switch
-              v-model="form.collect_device_info"
-              :class="[
-                form.collect_device_info ? 'bg-blue-600' : 'bg-gray-200',
-                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors'
-              ]"
-            >
-              <span
-                :class="[
-                  form.collect_device_info ? 'translate-x-6' : 'translate-x-1',
-                  'inline-block h-4 w-4 transform rounded-full bg-white transition-transform'
-                ]"
-              />
-            </Switch>
+              >
+                <span
+                  :class="[
+                    form.collect_location ? 'translate-x-6' : 'translate-x-1',
+                    'inline-block h-4 w-4 transform rounded-full bg-white transition-transform'
+                  ]"
+                />
+              </Switch>
           </div>
         </div>
       </div>
 
-      <!-- Banner Customization -->
-      <div class="border border-gray-200 rounded-lg p-4">
-        <h4 class="text-md font-medium text-gray-900 mb-4">Banner Customization</h4>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Banner Title</label>
-            <input
-              v-model="form.banner_title"
-              type="text"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="We use cookies to enhance your experience"
-            />
-          </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Accept Button Text</label>
-            <input
-              v-model="form.accept_button_text"
-              type="text"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Accept All"
-            />
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Reject Button Text</label>
-            <input
-              v-model="form.reject_button_text"
-              type="text"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Reject All"
-            />
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Settings Button Text</label>
-            <input
-              v-model="form.settings_button_text"
-              type="text"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Cookie Settings"
-            />
-          </div>
-        </div>
-
-        <div class="mt-4">
-          <label class="block text-sm font-medium text-gray-700 mb-2">Banner Message</label>
-          <textarea
-            v-model="form.banner_message"
-            rows="3"
-            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="This website uses cookies to analyze traffic and personalize content..."
-          ></textarea>
-        </div>
-      </div>
-
-      <!-- Contact Information -->
-      <div class="border border-gray-200 rounded-lg p-4">
-        <h4 class="text-md font-medium text-gray-900 mb-4">Contact Information</h4>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Contact Email</label>
-            <input
-              v-model="form.contact_email"
-              type="email"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="privacy@yourwebsite.com"
-            />
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Privacy Policy URL</label>
-            <input
-              v-model="form.privacy_policy_url"
-              type="url"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="https://yourwebsite.com/privacy"
-            />
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Terms of Service URL</label>
-            <input
-              v-model="form.terms_of_service_url"
-              type="url"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="https://yourwebsite.com/terms"
-            />
-          </div>
-        </div>
-      </div>
 
       <!-- Save Button -->
-      <div class="flex justify-end space-x-3">
-        <button
-          type="button"
-          @click="resetForm"
-          class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-        >
-          Reset
-        </button>
+      <div class="flex justify-end pt-6 border-t border-slate-200/50 dark:border-slate-700/50">
         <button
           type="submit"
-          :disabled="saving"
-          class="px-4 py-2 bg-blue-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="privacyStore.loading"
+          class="btn-modern px-8 py-3 gradient-primary text-white rounded-xl hover:shadow-glow transition-all duration-300 text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover-lift flex items-center space-x-2"
         >
-          <span v-if="saving" class="flex items-center">
-            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-            Saving...
-          </span>
-          <span v-else>Save Settings</span>
+          <span>{{ privacyStore.loading ? 'Saving...' : 'Save Settings' }}</span>
+          <div v-if="privacyStore.loading" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
         </button>
       </div>
     </form>
-
-    <!-- No Settings State -->
-    <div v-else class="text-center py-8">
-      <div class="text-gray-400 mb-4">
-        <svg class="h-12 w-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-      </div>
-      <h3 class="text-lg font-medium text-gray-900 mb-2">No Privacy Settings Found</h3>
-      <p class="text-gray-600 mb-4">Privacy settings for this website could not be loaded.</p>
-      <button
-        @click="loadSettings"
-        class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
-      >
-        Try Again
-      </button>
-    </div>
   </div>
 </template>
 

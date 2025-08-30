@@ -1,29 +1,33 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen">
+    <!-- Animated Background Elements -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-40 -right-40 w-96 h-96 gradient-secondary rounded-full opacity-10 blur-3xl animate-pulse"></div>
+    </div>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="relative z-10 space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Navigation Tabs -->
-      <div v-if="currentWebsite" class="mb-6">
+      <div v-if="currentWebsite" class="glass dark:glass-dark rounded-2xl p-6 shadow-large fade-in-up">
         <nav class="flex space-x-8">
           <button
             @click="activeTab = 'realtime'"
             :class="[
-              'py-2 px-1 border-b-2 font-medium text-sm',
+              'py-3 px-6 rounded-xl font-medium text-sm transition-all duration-300 hover-lift',
               activeTab === 'realtime'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'gradient-primary text-white shadow-glow'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             ]"
           >
-            Real-time
+            Real-time Analytics
           </button>
           <button
             @click="activeTab = 'dashboard'"
             :class="[
-              'py-2 px-1 border-b-2 font-medium text-sm',
+              'py-3 px-6 rounded-xl font-medium text-sm transition-all duration-300 hover-lift',
               activeTab === 'dashboard'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'gradient-secondary text-white shadow-glow-purple'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             ]"
           >
             Dashboard
@@ -34,24 +38,31 @@
       <!-- Tab Content -->
       <div v-if="currentWebsite">
         <!-- Real-time Tab -->
-        <div v-if="activeTab === 'realtime'">
+        <div v-if="activeTab === 'realtime'" class="fade-in-up">
           <RealtimeStats :websiteId="currentWebsite.tracking_id" />
         </div>
 
         <!-- Dashboard Tab -->
-        <div v-if="activeTab === 'dashboard'">
+        <div v-if="activeTab === 'dashboard'" class="fade-in-up">
           <AnalyticsDetailView />
         </div>
       </div>
 
       <!-- Not Found State -->
-      <div v-else class="text-center py-12">
-        <GlobeAltIcon class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <h3 class="text-lg font-medium text-gray-900 mb-2">Website not found</h3>
-        <p class="text-gray-600 mb-4">The website you're looking for doesn't exist or you don't have access to it.</p>
+      <div v-else class="glass dark:glass-dark rounded-2xl p-16 text-center shadow-large fade-in-up">
+        <div class="relative mb-8">
+          <div class="w-24 h-24 gradient-primary rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
+            <GlobeAltIcon class="h-12 w-12 text-white" />
+          </div>
+          <div class="absolute inset-0 w-24 h-24 gradient-primary rounded-full opacity-20 blur-xl mx-auto"></div>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Website not found</h3>
+        <p class="text-lg text-slate-600 dark:text-slate-400 mb-8 max-w-md mx-auto">
+          The website you're looking for doesn't exist or you don't have access to it.
+        </p>
         <button
           @click="$router.push('/dashboard')"
-          class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+          class="btn-modern px-8 py-4 gradient-primary text-white rounded-xl hover:shadow-glow transition-all duration-300 text-base font-semibold hover-lift"
         >
           Back to Dashboard
         </button>

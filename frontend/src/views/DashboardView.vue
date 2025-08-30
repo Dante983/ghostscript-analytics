@@ -1,9 +1,8 @@
 <template>
   <div class="min-h-screen">
     <!-- Animated Background Elements -->
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div class="absolute -top-40 -right-40 w-80 h-80 gradient-primary rounded-full opacity-10 blur-3xl animate-pulse"></div>
-      <div class="absolute -bottom-40 -left-40 w-80 h-80 gradient-secondary rounded-full opacity-10 blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="absolute -top-40 -right-40 w-96 h-96 gradient-secondary rounded-full opacity-10 blur-3xl animate-pulse"></div>
     </div>
 
     <!-- Main Content -->

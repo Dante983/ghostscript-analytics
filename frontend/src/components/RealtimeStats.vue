@@ -1,141 +1,159 @@
 <template>
-  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold text-gray-900">Real-time Activity</h3>
-      <div class="flex items-center space-x-2">
-        <!-- Connection Status -->
-        <div class="flex items-center">
-          <div 
-            class="w-2 h-2 rounded-full mr-2"
-            :class="{
-              'bg-green-500 animate-pulse': isConnected,
-              'bg-yellow-500': isConnecting,
-              'bg-red-500': connectionError
-            }"
-          ></div>
-          <span class="text-sm text-gray-500">
-            {{ connectionStatus }}
+  <div class="glass dark:glass-dark rounded-2xl shadow-large border border-white/20 dark:border-white/10">
+    <div class="px-8 py-6 bg-gradient-to-r from-slate-50/50 to-blue-50/50 dark:from-slate-800/50 dark:to-slate-700/50 border-b border-slate-200/50 dark:border-slate-700/50">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Real-time Activity</h3>
+          <p class="text-slate-600 dark:text-slate-400">Live monitoring of your website traffic</p>
+        </div>
+        <div class="flex items-center space-x-4">
+          <!-- Connection Status -->
+          <div class="flex items-center px-4 py-2 bg-white/50 dark:bg-slate-800/50 rounded-xl border border-slate-200/50 dark:border-slate-700/50">
+            <div
+              class="w-3 h-3 rounded-full mr-3"
+              :class="{
+                'bg-green-500 animate-pulse': isConnected,
+                'bg-yellow-500': isConnecting,
+                'bg-red-500': connectionError
+              }"
+            ></div>
+            <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
+              {{ connectionStatus }}
+            </span>
+          </div>
+
+          <!-- Last Updated -->
+          <span v-if="stats?.last_updated" class="text-sm text-slate-500 dark:text-slate-400 px-4 py-2 bg-white/50 dark:bg-slate-800/50 rounded-xl border border-slate-200/50 dark:border-slate-700/50">
+            Updated {{ formatTime(stats.last_updated) }}
           </span>
         </div>
-        
-        <!-- Last Updated -->
-        <span v-if="stats?.last_updated" class="text-xs text-gray-400">
-          Updated {{ formatTime(stats.last_updated) }}
-        </span>
       </div>
     </div>
 
     <!-- Loading State -->
-    <div v-if="!stats && isConnected" class="flex items-center justify-center py-8">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-      <span class="ml-3 text-gray-600">Loading real-time data...</span>
+    <div v-if="!stats && isConnected" class="p-16 text-center">
+      <div class="relative mb-6">
+        <div class="w-16 h-16 border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400 rounded-full animate-spin mx-auto"></div>
+        <div class="absolute inset-0 w-16 h-16 border-4 border-transparent border-t-purple-400 rounded-full animate-spin mx-auto" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
+      </div>
+      <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Loading real-time data...</h4>
+      <p class="text-slate-600 dark:text-slate-400">Please wait while we connect to your analytics</p>
     </div>
 
     <!-- Connection Error -->
-    <div v-else-if="connectionError" class="text-center py-8">
-      <div class="text-red-500 mb-2">
-        <svg class="h-12 w-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+    <div v-else-if="connectionError" class="p-16 text-center">
+      <div class="relative mb-6">
+        <div class="w-24 h-24 gradient-danger rounded-full flex items-center justify-center mx-auto">
+          <ExclamationTriangleIcon class="h-12 w-12 text-white" />
+        </div>
+        <div class="absolute inset-0 w-24 h-24 gradient-danger rounded-full opacity-20 blur-xl mx-auto"></div>
       </div>
-      <p class="text-gray-600">{{ connectionError }}</p>
-      <button 
-        @click="connect" 
-        class="mt-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+      <h4 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Connection Error</h4>
+      <p class="text-slate-600 dark:text-slate-400 mb-6">{{ connectionError }}</p>
+      <button
+        @click="connect"
+        class="btn-modern px-6 py-3 gradient-primary text-white rounded-xl hover:shadow-glow transition-all duration-300 font-semibold hover-lift"
       >
         Retry Connection
       </button>
     </div>
 
     <!-- Real-time Stats -->
-    <div v-else-if="stats" class="space-y-6">
+    <div v-else-if="stats" class="p-8 space-y-8">
       <!-- Key Metrics -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Active Visitors -->
-        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-4 text-white">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-green-100 text-sm">Active Visitors</p>
-              <p class="text-2xl font-bold">{{ formatNumber(stats.active_visitors) }}</p>
+        <div class="glass dark:glass-dark rounded-xl p-6 hover-lift interactive-card group overflow-hidden relative">
+          <div class="absolute inset-0 gradient-success opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-3 bg-green-500/10 dark:bg-green-400/10 rounded-xl group-hover:shadow-glow-green transition-all duration-300">
+                <UsersIcon class="h-8 w-8 text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform duration-200" />
+              </div>
+              <div class="text-right">
+                <div class="text-3xl font-bold text-slate-900 dark:text-white mb-1 group-hover:scale-105 transition-transform duration-200">
+                  {{ formatNumber(stats.active_visitors) }}
+                </div>
+                <div class="text-sm text-green-600 dark:text-green-400 font-medium">Live now</div>
+              </div>
             </div>
-            <div class="text-green-200">
-              <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-              </svg>
-            </div>
+            <h3 class="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-2">Active Visitors</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Currently browsing your site</p>
           </div>
         </div>
 
         <!-- 24h Page Views -->
-        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-4 text-white">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-blue-100 text-sm">24h Page Views</p>
-              <p class="text-2xl font-bold">{{ formatNumber(stats.page_views_last_24h) }}</p>
+        <div class="glass dark:glass-dark rounded-xl p-6 hover-lift interactive-card group overflow-hidden relative">
+          <div class="absolute inset-0 gradient-primary opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-3 bg-blue-500/10 dark:bg-blue-400/10 rounded-xl group-hover:shadow-glow-blue transition-all duration-300">
+                <EyeIcon class="h-8 w-8 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform duration-200" />
+              </div>
+              <div class="text-right">
+                <div class="text-3xl font-bold text-slate-900 dark:text-white mb-1 group-hover:scale-105 transition-transform duration-200">
+                  {{ formatNumber(stats.page_views_last_24h) }}
+                </div>
+                <div class="text-sm text-blue-600 dark:text-blue-400 font-medium">Last 24 hours</div>
+              </div>
             </div>
-            <div class="text-blue-200">
-              <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            </div>
+            <h3 class="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-2">Page Views</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Total page views today</p>
           </div>
         </div>
       </div>
 
       <!-- Top Pages -->
-      <div v-if="stats.top_pages?.length" class="bg-gray-50 rounded-lg p-4">
-        <h4 class="text-md font-medium text-gray-900 mb-3">Top Pages (Last 30 minutes)</h4>
-        <div class="space-y-2">
-          <div 
-            v-for="page in stats.top_pages.slice(0, 5)" 
+      <div v-if="stats.top_pages?.length" class="glass dark:glass-dark rounded-xl p-6">
+        <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Top Pages (Last 30 minutes)</h4>
+        <div class="space-y-3">
+          <div
+            v-for="page in stats.top_pages.slice(0, 5)"
             :key="page.url"
-            class="flex items-center justify-between py-2"
+            class="flex items-center justify-between py-3 px-4 bg-white/50 dark:bg-slate-800/50 rounded-lg hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200 hover-lift"
           >
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-gray-900 truncate">
+              <p class="text-sm font-medium text-slate-900 dark:text-white truncate">
                 {{ formatURL(page.url) }}
               </p>
             </div>
             <div class="ml-4 flex items-center">
-              <span class="text-sm text-gray-500">{{ formatNumber(page.page_views) }} views</span>
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ formatNumber(page.page_views) }} views</span>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Top Countries and Referrers -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Top Countries -->
-        <div v-if="stats.top_countries?.length" class="bg-gray-50 rounded-lg p-4">
-          <h4 class="text-md font-medium text-gray-900 mb-3">Top Countries</h4>
-          <div class="space-y-2">
-            <div 
-              v-for="country in stats.top_countries.slice(0, 5)" 
+        <div v-if="stats.top_countries?.length" class="glass dark:glass-dark rounded-xl p-6">
+          <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Top Countries</h4>
+          <div class="space-y-3">
+            <div
+              v-for="country in stats.top_countries.slice(0, 5)"
               :key="country.country"
-              class="flex items-center justify-between"
+              class="flex items-center justify-between py-3 px-4 bg-white/50 dark:bg-slate-800/50 rounded-lg hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200 hover-lift"
             >
-              <span class="text-sm text-gray-700">{{ country.country || 'Unknown' }}</span>
-              <span class="text-sm text-gray-500">{{ formatNumber(country.visitors) }}</span>
+              <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ country.country || 'Unknown' }}</span>
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">{{ formatNumber(country.visitors) }}</span>
             </div>
           </div>
         </div>
 
         <!-- Top Referrers -->
-        <div v-if="stats.top_referrers?.length" class="bg-gray-50 rounded-lg p-4">
-          <h4 class="text-md font-medium text-gray-900 mb-3">Top Referrers</h4>
-          <div class="space-y-2">
-            <div 
-              v-for="referrer in stats.top_referrers.slice(0, 5)" 
+        <div v-if="stats.top_referrers?.length" class="glass dark:glass-dark rounded-xl p-6">
+          <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Top Referrers</h4>
+          <div class="space-y-3">
+            <div
+              v-for="referrer in stats.top_referrers.slice(0, 5)"
               :key="referrer.referrer"
-              class="flex items-center justify-between"
+              class="flex items-center justify-between py-3 px-4 bg-white/50 dark:bg-slate-800/50 rounded-lg hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200 hover-lift"
             >
-              <span class="text-sm text-gray-700 truncate">
+              <span class="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">
                 {{ formatReferrer(referrer.referrer) }}
               </span>
-              <span class="text-sm text-gray-500">{{ formatNumber(referrer.visitors) }}</span>
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">{{ formatNumber(referrer.visitors) }}</span>
             </div>
           </div>
         </div>
@@ -143,15 +161,16 @@
     </div>
 
     <!-- No Data State -->
-    <div v-else class="text-center py-8">
-      <div class="text-gray-400 mb-2">
-        <svg class="h-12 w-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
+    <div v-else class="p-16 text-center">
+      <div class="relative mb-8">
+        <div class="w-24 h-24 gradient-secondary rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
+          <ChartBarIcon class="h-12 w-12 text-white" />
+        </div>
+        <div class="absolute inset-0 w-24 h-24 gradient-secondary rounded-full opacity-20 blur-xl mx-auto"></div>
       </div>
-      <p class="text-gray-600">No real-time data available</p>
-      <p class="text-sm text-gray-500 mt-1">Make sure the tracking script is installed</p>
+      <h4 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">No real-time data available</h4>
+      <p class="text-lg text-slate-600 dark:text-slate-400 mb-6">Make sure the tracking script is installed on your website</p>
+      <p class="text-sm text-slate-500 dark:text-slate-500">The data will appear here once visitors start browsing your site</p>
     </div>
   </div>
 </template>
@@ -159,6 +178,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRealtimeAnalytics } from '@/composables/useWebSocket'
+import { UsersIcon, EyeIcon, ChartBarIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline'
 
 interface Props {
   websiteId: string
@@ -190,7 +210,7 @@ const formatTime = (timestamp: string): string => {
   const now = new Date()
   const time = new Date(timestamp)
   const diff = Math.floor((now.getTime() - time.getTime()) / 1000)
-  
+
   if (diff < 60) return `${diff}s ago`
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
@@ -208,7 +228,7 @@ const formatURL = (url: string): string => {
 
 const formatReferrer = (referrer: string): string => {
   if (!referrer) return 'Direct'
-  
+
   try {
     const urlObj = new URL(referrer)
     return urlObj.hostname
