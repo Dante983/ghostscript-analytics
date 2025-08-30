@@ -8,8 +8,10 @@ echo "🚀 Ghostscript Analytics Deployment"
 if [ "$1" = "production" ]; then
     echo "📦 Deploying to PRODUCTION (HTTPS enforced)"
     export PRODUCTION=true
+    export WEB_PORT=80
     export VITE_API_URL=https://api.ghostscript.xyz
     export VITE_WS_URL=wss://api.ghostscript.xyz
+    export SSL_CERT_PATH=./ssl
     
     # Check if SSL certificates exist
     if [ ! -d "./ssl" ] || [ ! -f "./ssl/cert.pem" ] || [ ! -f "./ssl/key.pem" ]; then
@@ -22,13 +24,16 @@ if [ "$1" = "production" ]; then
 else
     echo "🔧 Deploying to DEVELOPMENT (HTTP allowed)"
     export PRODUCTION=false
+    export WEB_PORT=8081
     export VITE_API_URL=http://localhost:8000
     export VITE_WS_URL=ws://localhost:8000
+    export SSL_CERT_PATH=/dev/null
 fi
 
 echo "🌐 API URL: $VITE_API_URL"
 echo "🔌 WebSocket URL: $VITE_WS_URL"
 echo "🏗️  Build Environment: $PRODUCTION"
+echo "🌐 Web Port: $WEB_PORT"
 
 # Build and start services
 echo "🔨 Building and starting services..."

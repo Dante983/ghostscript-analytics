@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   api:
     build:
@@ -49,19 +47,15 @@ services:
     depends_on:
       - api
     ports:
-      # Development: 8081:80, Production: 80:80, 443:443
-      - "${PRODUCTION:-8081}:80"
-      - "${PRODUCTION:+443}:${PRODUCTION:+443}"
+      # Development: 8081:80, Production: 80:80
+      - "${WEB_PORT:-8081}:80"
     volumes:
-      # Mount SSL certificates in production
-      - ${PRODUCTION:+./ssl}:/etc/nginx/ssl:ro
+      # Mount SSL certificates in production (empty in development)
+      - ${SSL_CERT_PATH:-/dev/null}:/etc/nginx/ssl:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.web.rule=Host(`ghostscript.xyz`)"
       - "traefik.http.services.web.loadbalancer.server.port=80"
-      - "traefik.http.routers.web-https.rule=Host(`ghostscript.xyz`)"
-      - "traefik.http.routers.web-https.tls=${PRODUCTION:-false}"
-      - "traefik.http.services.web-https.loadbalancer.server.port=443"
 
   mysql:
     image: mysql:8.0

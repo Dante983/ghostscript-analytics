@@ -29,12 +29,16 @@ FROM nginx:alpine
 # Copy built assets from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration based on environment
+# Copy both nginx configuration files
+COPY nginx.conf.template /etc/nginx/conf.d/default.conf.template
+COPY nginx.conf.production /etc/nginx/conf.d/default.conf.production
+
+# Choose nginx configuration based on environment
 ARG BUILD_ENV=false
 RUN if [ "$BUILD_ENV" = "true" ]; then \
-        cp nginx.conf.production /etc/nginx/conf.d/default.conf; \
+        cp /etc/nginx/conf.d/default.conf.production /etc/nginx/conf.d/default.conf; \
     else \
-        cp nginx.conf.template /etc/nginx/conf.d/default.conf; \
+        cp /etc/nginx/conf.d/default.conf.template /etc/nginx/conf.d/default.conf; \
     fi
 
 # Expose ports
