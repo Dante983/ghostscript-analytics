@@ -6,8 +6,10 @@ WORKDIR /app
 # Accept build arguments
 ARG VITE_API_URL=http://localhost:8000
 ARG VITE_WS_URL=ws://localhost:8000
+ARG BUILD_ENV=false
 ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_WS_URL=${VITE_WS_URL}
+ENV BUILD_ENV=${BUILD_ENV}
 
 # Copy package files
 COPY package*.json ./
@@ -24,23 +26,20 @@ RUN npm run build
 # Production stage
 FROM nginx:alpine
 
-# Install gettext for envsubst and bash for scripting
-RUN apk add --no-cache bash gettext
-
 # Copy built assets from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration template
-COPY nginx.conf.template /etc/nginx/conf.d/default.conf.template
+# Copy nginx configuration based on environment
+ARG BUILD_ENV=false
+RUN if [ "$BUILD_ENV" = "true" ]; then \
+        cp nginx.conf.production /etc/nginx/conf.d/default.conf; \
+    else \
+        cp nginx.conf.template /etc/nginx/conf.d/default.conf; \
+    fi
 
-# Create startup script to process template
-RUN echo '#!/bin/bash' > /docker-entrypoint.sh && \
-    echo 'envsubst < /etc/nginx/conf.d/default.conf.template > /etc/nginx/conf.d/default.conf' >> /docker-entrypoint.sh && \
-    echo 'nginx -g "daemon off;"' >> /docker-entrypoint.sh && \
-    chmod +x /docker-entrypoint.sh
-
-# Expose port
+# Expose ports
 EXPOSE 80
+EXPOSE 443
 
-# Start nginx with template processing
-CMD ["/docker-entrypoint.sh"]
+# Start nginx
+CMD ["nginx", "-g", "daemon off;"]

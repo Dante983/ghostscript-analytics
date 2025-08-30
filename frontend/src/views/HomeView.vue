@@ -58,12 +58,6 @@ const handleUpgradePlan = () => {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </button>
-          <button
-            @click="$router.push('/about')"
-            class="px-10 py-5 text-lg font-semibold text-slate-700 dark:text-slate-300 glass rounded-2xl hover:shadow-medium transition-all duration-300 hover-lift"
-          >
-            View Demo
-          </button>
         </div>
 
         <!-- Trust Badges -->
@@ -178,7 +172,7 @@ const handleUpgradePlan = () => {
             <!-- Pricing Preview -->
       <div class="glass rounded-3xl p-12 text-center space-y-8 fade-in-up border-0">
         <h2 class="text-4xl font-bold gradient-text mb-6">Simple, Transparent Pricing</h2>
-        
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           <!-- Free Plan -->
           <div class="glass rounded-2xl p-8 border-2 border-green-500/20 relative overflow-hidden">
