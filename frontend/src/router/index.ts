@@ -75,6 +75,18 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
     {
+      path: '/terms',
+      name: 'terms-and-conditions',
+      component: () => import('../views/TermsAndConditionsView.vue'),
+      meta: { title: 'Terms & Conditions' }
+    },
+    {
+      path: '/privacy',
+      name: 'privacy-policy',
+      component: () => import('../views/PrivacyPolicyView.vue'),
+      meta: { title: 'Privacy Policy' }
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('../views/NotFoundView.vue'),
