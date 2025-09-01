@@ -207,6 +207,19 @@
             </ul>
           </div>
 
+          <!-- Refund Policy -->
+          <div class="mb-6 sm:mb-8 p-4 sm:p-6 bg-gradient-to-r from-cyan-50/50 to-blue-50/50 dark:from-slate-800/50 dark:to-slate-700/50 rounded-xl border border-cyan-200/50 dark:border-cyan-800/50">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 sm:mb-4 flex items-center">
+              <div class="w-6 h-6 sm:w-8 sm:h-8 bg-cyan-500/20 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                <span class="text-cyan-600 dark:text-cyan-400 text-base sm:text-lg">💵</span>
+              </div>
+              Refund Policy
+            </h2>
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+              We offer a 14-day money-back guarantee on all our paid plans. If you are not satisfied with our service, you can request a full refund within 14 days of your purchase. To request a refund, please contact our support team at support@ghostscript.com.
+            </p>
+          </div>
+
           <!-- Intellectual Property -->
           <div class="mb-6 sm:mb-8 p-4 sm:p-6 bg-gradient-to-r from-rose-50/50 to-pink-50/50 dark:from-slate-800/50 dark:to-slate-700/50 rounded-xl border border-rose-200/50 dark:border-rose-800/50">
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 sm:mb-4 flex items-center">
