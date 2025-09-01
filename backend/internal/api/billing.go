@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"strconv"
@@ -9,13 +10,13 @@ import (
 	"ghostscript-analytics/internal/models"
 	"ghostscript-analytics/internal/services"
 
+	paddle "github.com/PaddleHQ/paddle-go-sdk/v4"
 	"github.com/gin-gonic/gin"
-	"github.com/stripe/stripe-go/v81/webhook"
 )
 
 type BillingHandlers struct {
 	subscriptionService     *services.SubscriptionService
-	stripeService           *services.StripeService
+	paddleService           *services.PaddleService
 	usageEnforcementService *services.UsageEnforcementService
 	cfg                     *config.Config
 }
@@ -23,7 +24,7 @@ type BillingHandlers struct {
 func NewBillingHandlers(cfg *config.Config) *BillingHandlers {
 	return &BillingHandlers{
 		subscriptionService:     services.NewSubscriptionService(),
-		stripeService:           services.NewStripeService(cfg),
+		paddleService:           services.NewPaddleService(cfg),
 		usageEnforcementService: services.NewUsageEnforcementService(),
 		cfg:                     cfg,
 	}
@@ -278,7 +279,7 @@ func (h *BillingHandlers) CreateCheckoutSession(c *gin.Context) {
 		return
 	}
 
-	session, err := h.stripeService.CreateCheckoutSession(
+	session, err := h.paddleService.CreateCheckoutSession(
 		userID.(uint),
 		req.PlanType,
 		req.SuccessURL,
@@ -290,7 +291,7 @@ func (h *BillingHandlers) CreateCheckoutSession(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"checkout_url": session.URL,
+		"checkout_url": session.Checkout.URL,
 		"session_id":   session.ID,
 	})
 }
@@ -313,14 +314,14 @@ func (h *BillingHandlers) CreateBillingPortalSession(c *gin.Context) {
 		return
 	}
 
-	session, err := h.stripeService.CreateBillingPortalSession(userID.(uint), req.ReturnURL)
+	session, err := h.paddleService.CreateBillingPortalSession(userID.(uint), req.ReturnURL)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"billing_portal_url": session.URL,
+		"billing_portal_url": session.URLs.General.Overview,
 	})
 }
 
@@ -332,7 +333,7 @@ func (h *BillingHandlers) HandleCheckoutSuccess(c *gin.Context) {
 		return
 	}
 
-	err := h.stripeService.ProcessSuccessfulCheckout(sessionID)
+	err := h.paddleService.ProcessSuccessfulCheckout(sessionID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process checkout"})
 		return
@@ -343,15 +344,15 @@ func (h *BillingHandlers) HandleCheckoutSuccess(c *gin.Context) {
 	})
 }
 
-// GET /api/v1/stripe/config
-func (h *BillingHandlers) GetStripeConfig(c *gin.Context) {
+// GET /api/v1/paddle/config
+func (h *BillingHandlers) GetPaddleConfig(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
-		"publishable_key": h.cfg.Stripe.PublishableKey,
+		"publishable_key": h.cfg.Paddle.PublishableKey,
 	})
 }
 
-// POST /api/v1/stripe/webhook
-func (h *BillingHandlers) HandleStripeWebhook(c *gin.Context) {
+// POST /api/v1/paddle/webhook
+func (h *BillingHandlers) HandlePaddleWebhook(c *gin.Context) {
 	payload, err := io.ReadAll(c.Request.Body)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to read request body"})
@@ -359,14 +360,27 @@ func (h *BillingHandlers) HandleStripeWebhook(c *gin.Context) {
 	}
 
 	// Verify webhook signature
-	event, err := webhook.ConstructEvent(payload, c.GetHeader("Stripe-Signature"), h.cfg.Stripe.WebhookSecret)
+	// Parse Paddle webhook event
+	var event paddle.GenericEvent
+	if err := json.Unmarshal(payload, &event); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid webhook payload"})
+		return
+	}
+
+	// Verify webhook signature using Paddle SDK
+	verifier := paddle.NewWebhookVerifier(h.cfg.Paddle.WebhookSecret)
+	ok, err := verifier.Verify(c.Request)
 	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to verify webhook signature"})
+		return
+	}
+	if !ok {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid webhook signature"})
 		return
 	}
 
 	// Handle the event
-	if err := h.stripeService.HandleWebhookEvent(event); err != nil {
+	if err := h.paddleService.HandleWebhookEvent(&event); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process webhook"})
 		return
 	}
@@ -374,16 +388,16 @@ func (h *BillingHandlers) HandleStripeWebhook(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"received": true})
 }
 
-// POST /api/v1/stripe/sync (Admin endpoint)
-func (h *BillingHandlers) SyncStripeProductsAndPrices(c *gin.Context) {
-	err := h.stripeService.SyncProductsAndPrices()
+// POST /api/v1/paddle/sync (Admin endpoint)
+func (h *BillingHandlers) SyncPaddleProductsAndPrices(c *gin.Context) {
+	err := h.paddleService.SyncProductsAndPrices()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to sync Stripe products"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to sync Paddle products"})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Stripe products and prices synced successfully",
+		"message": "Paddle products and prices synced successfully",
 	})
 }
 

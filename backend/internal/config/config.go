@@ -15,7 +15,7 @@ type Config struct {
 	Database    DatabaseConfig
 	ClickHouse  ClickHouseConfig
 	Redis       RedisConfig
-	Stripe      StripeConfig
+	Paddle      PaddleConfig
 	CORSOrigins []string
 	// Tracking configuration
 	AllowedOrigins []string
@@ -43,7 +43,7 @@ type RedisConfig struct {
 	Password string
 }
 
-type StripeConfig struct {
+type PaddleConfig struct {
 	SecretKey         string
 	PublishableKey    string
 	WebhookSecret     string
@@ -53,8 +53,24 @@ type StripeConfig struct {
 }
 
 func Load() *Config {
-	// Load .env file
-	if err := godotenv.Load(); err != nil {
+	// Load .env file - try multiple possible paths
+	envPaths := []string{
+		".env",           // Current directory
+		"../.env",        // Parent directory
+		"../../.env",     // Grandparent directory
+		"./backend/.env", // Backend subdirectory
+	}
+
+	loaded := false
+	for _, path := range envPaths {
+		if err := godotenv.Load(path); err == nil {
+			log.Printf("Loaded .env file from: %s", path)
+			loaded = true
+			break
+		}
+	}
+
+	if !loaded {
 		log.Println("No .env file found, using environment variables")
 	}
 
@@ -81,13 +97,13 @@ func Load() *Config {
 			Port:     getEnv("REDIS_PORT", "6379"),
 			Password: getEnv("REDIS_PASSWORD", ""),
 		},
-		Stripe: StripeConfig{
-			SecretKey:         getEnv("STRIPE_SECRET_KEY", ""),
-			PublishableKey:    getEnv("STRIPE_PUBLISHABLE_KEY", ""),
-			WebhookSecret:     getEnv("STRIPE_WEBHOOK_SECRET", ""),
-			PriceIDFree:       getEnv("STRIPE_PRICE_ID_FREE", ""),
-			PriceIDPro:        getEnv("STRIPE_PRICE_ID_PRO", ""),
-			PriceIDEnterprise: getEnv("STRIPE_PRICE_ID_ENTERPRISE", ""),
+		Paddle: PaddleConfig{
+			SecretKey:         getEnv("PADDLE_SECRET_KEY", ""),
+			PublishableKey:    getEnv("PADDLE_PUBLISHABLE_KEY", ""),
+			WebhookSecret:     getEnv("PADDLE_WEBHOOK_SECRET", ""),
+			PriceIDFree:       getEnv("PADDLE_PRICE_ID_FREE", ""),
+			PriceIDPro:        getEnv("PADDLE_PRICE_ID_PRO", ""),
+			PriceIDEnterprise: getEnv("PADDLE_PRICE_ID_ENTERPRISE", ""),
 		},
 		CORSOrigins: strings.Split(getEnv("CORS_ORIGINS", "http://localhost:3000"), ","),
 	}

@@ -52,7 +52,7 @@ func (suite *IntegrationTestSuite) SetupSuite() {
 			Password: "",
 		},
 		JWTSecret: "test-jwt-secret-key-for-testing",
-		Stripe: config.StripeConfig{
+		Paddle: config.PaddleConfig{
 			SecretKey:      "sk_test_...",
 			PublishableKey: "pk_test_...",
 			WebhookSecret:  "whsec_test_...",

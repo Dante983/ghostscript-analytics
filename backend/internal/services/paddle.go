@@ -1,0 +1,518 @@
+package services
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+
+	"ghostscript-analytics/internal/config"
+	"ghostscript-analytics/internal/database"
+	"ghostscript-analytics/internal/models"
+
+	paddle "github.com/PaddleHQ/paddle-go-sdk/v4"
+	"gorm.io/gorm"
+)
+
+type PaddleService struct {
+	cfg                 *config.Config
+	db                  *gorm.DB
+	subscriptionService *SubscriptionService
+	client              *paddle.SDK
+}
+
+func NewPaddleService(cfg *config.Config) *PaddleService {
+	// Initialize Paddle client
+	client, err := paddle.New(
+		cfg.Paddle.SecretKey,
+		paddle.WithBaseURL(paddle.SandboxBaseURL), // Use sandbox for local development
+	)
+	if err != nil {
+		log.Printf("Warning: Failed to initialize Paddle client: %v", err)
+		// Return service without client for now
+		return &PaddleService{
+			cfg:                 cfg,
+			db:                  database.GetDB(),
+			subscriptionService: NewSubscriptionService(),
+			client:              nil,
+		}
+	}
+
+	return &PaddleService{
+		cfg:                 cfg,
+		db:                  database.GetDB(),
+		subscriptionService: NewSubscriptionService(),
+		client:              client,
+	}
+}
+
+// Create Paddle customer for user
+func (s *PaddleService) CreateCustomer(user *models.User) (*paddle.Customer, error) {
+	if s.client == nil {
+		return nil, errors.New("paddle client not initialized")
+	}
+
+	ctx := context.Background()
+	name := fmt.Sprintf("%s %s", user.FirstName, user.LastName)
+	customer, err := s.client.CreateCustomer(ctx, &paddle.CreateCustomerRequest{
+		Email: user.Email,
+		Name:  &name,
+		CustomData: map[string]any{
+			"user_id": fmt.Sprintf("%d", user.ID),
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create Paddle customer: %v", err)
+	}
+
+	return customer, nil
+}
+
+// Create checkout session for subscription
+func (s *PaddleService) CreateCheckoutSession(userID uint, planType string, successURL, cancelURL string) (*paddle.Transaction, error) {
+	if s.client == nil {
+		return nil, errors.New("paddle client not initialized")
+	}
+
+	// Get the plan
+	plan, err := s.subscriptionService.GetPlanByType(planType)
+	if err != nil {
+		return nil, err
+	}
+
+	// Get user
+	var user models.User
+	if err := s.db.First(&user, userID).Error; err != nil {
+		return nil, fmt.Errorf("user not found: %v", err)
+	}
+
+	// Get or create Paddle customer
+	var paddleCustomerID string
+	if subscription, _ := s.subscriptionService.GetUserSubscription(userID); subscription != nil && subscription.PaddleCustomerID != "" {
+		paddleCustomerID = subscription.PaddleCustomerID
+	} else {
+		paddleCustomer, err := s.CreateCustomer(&user)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create Paddle customer: %v", err)
+		}
+		paddleCustomerID = paddleCustomer.ID
+	}
+
+	// Validate plan type and get Paddle Price ID
+	if planType == models.PlanTypeFree {
+		return nil, errors.New("free plan does not require checkout")
+	}
+
+	paddlePriceID := plan.PaddlePriceID
+	if paddlePriceID == "" {
+		return nil, fmt.Errorf("paddle price ID not configured for plan: %s", planType)
+	}
+
+	// Create transaction with checkout
+	ctx := context.Background()
+
+	// Create price for this transaction
+	price := paddle.TransactionPriceCreateWithProductID{
+		ProductID: paddlePriceID,
+		UnitPrice: paddle.Money{
+			Amount:       fmt.Sprintf("%d", plan.Price),
+			CurrencyCode: paddle.CurrencyCode(plan.Currency),
+		},
+		BillingCycle: &paddle.Duration{
+			Frequency: 1,
+			Interval:  getPaddleInterval(plan.BillingInterval),
+		},
+	}
+
+	collectionMode := paddle.CollectionModeAutomatic
+	transaction, err := s.client.CreateTransaction(ctx, &paddle.CreateTransactionRequest{
+		CustomerID: &paddleCustomerID,
+		Items: []paddle.CreateTransactionItems{
+			*paddle.NewCreateTransactionItemsTransactionItemCreateWithPrice(&paddle.TransactionItemCreateWithPrice{
+				Quantity: 1,
+				Price:    price,
+			}),
+		},
+		CustomData: map[string]any{
+			"user_id": fmt.Sprintf("%d", userID),
+		},
+		CollectionMode: &collectionMode,
+		Checkout: &paddle.TransactionCheckout{
+			URL: &successURL,
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create transaction: %v", err)
+	}
+
+	return transaction, nil
+}
+
+// Helper function to convert billing interval to Paddle interval
+func getPaddleInterval(billingInterval string) paddle.Interval {
+	switch billingInterval {
+	case "monthly":
+		return paddle.IntervalMonth
+	case "yearly":
+		return paddle.IntervalYear
+	default:
+		return paddle.IntervalMonth
+	}
+}
+
+// Create billing portal session
+func (s *PaddleService) CreateBillingPortalSession(userID uint, returnURL string) (*paddle.CustomerPortalSession, error) {
+	if s.client == nil {
+		return nil, errors.New("paddle client not initialized")
+	}
+
+	// Get user subscription
+	subscription, err := s.subscriptionService.GetUserSubscription(userID)
+	if err != nil {
+		return nil, err
+	}
+	if subscription == nil || subscription.PaddleCustomerID == "" {
+		return nil, errors.New("no Paddle customer found")
+	}
+
+	ctx := context.Background()
+	session, err := s.client.CreateCustomerPortalSession(ctx, &paddle.CreateCustomerPortalSessionRequest{
+		CustomerID: subscription.PaddleCustomerID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create customer portal session: %v", err)
+	}
+
+	return session, nil
+}
+
+// Process successful checkout
+func (s *PaddleService) ProcessSuccessfulCheckout(transactionID string) error {
+	if s.client == nil {
+		return errors.New("paddle client not initialized")
+	}
+
+	ctx := context.Background()
+
+	// Retrieve the transaction
+	transaction, err := s.client.GetTransaction(ctx, &paddle.GetTransactionRequest{
+		TransactionID: transactionID,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to retrieve transaction: %v", err)
+	}
+
+	userID := ""
+	planType := ""
+
+	// Extract custom data
+	if transaction.CustomData != nil {
+		if uid, ok := transaction.CustomData["user_id"].(string); ok {
+			userID = uid
+		}
+		if pt, ok := transaction.CustomData["plan_type"].(string); ok {
+			planType = pt
+		}
+	}
+
+	if userID == "" || planType == "" {
+		return errors.New("missing user_id or plan_type in transaction metadata")
+	}
+
+	// Convert userID to uint
+	var uid uint
+	if _, err := fmt.Sscanf(userID, "%d", &uid); err != nil {
+		return fmt.Errorf("invalid user_id: %v", err)
+	}
+
+	// Update or create subscription in our database
+	dbSubscription, err := s.subscriptionService.GetUserSubscription(uid)
+	if err != nil {
+		return err
+	}
+
+	if dbSubscription == nil {
+		// Create new subscription
+		dbSubscription, err = s.subscriptionService.CreateSubscription(uid, planType)
+		if err != nil {
+			return err
+		}
+	}
+
+	// Update with Paddle information
+	updates := map[string]interface{}{
+		"paddle_customer_id":     transaction.CustomerID,
+		"paddle_subscription_id": transaction.ID, // Use transaction ID as subscription ID for now
+		"status":                 models.SubscriptionStatusActive,
+	}
+
+	if err := s.db.Model(dbSubscription).Updates(updates).Error; err != nil {
+		return fmt.Errorf("failed to update subscription: %v", err)
+	}
+
+	log.Printf("Successfully processed checkout for user %s, plan %s", userID, planType)
+	return nil
+}
+
+// Handle Paddle webhook events
+func (s *PaddleService) HandleWebhookEvent(event *paddle.GenericEvent) error {
+	if s.client == nil {
+		return errors.New("paddle client not initialized")
+	}
+
+	switch event.EventType {
+	case "subscription.created":
+		return s.handleSubscriptionCreated(event)
+	case "subscription.updated":
+		return s.handleSubscriptionUpdated(event)
+	case "subscription.cancelled":
+		return s.handleSubscriptionCancelled(event)
+	case "transaction.completed":
+		return s.handleTransactionCompleted(event)
+	case "transaction.failed":
+		return s.handleTransactionFailed(event)
+	default:
+		log.Printf("Unhandled webhook event type: %s", event.EventType)
+		return nil
+	}
+}
+
+func (s *PaddleService) handleSubscriptionCreated(event *paddle.GenericEvent) error {
+	var subscription paddle.Subscription
+	if data, ok := event.Data.([]byte); ok {
+		if err := json.Unmarshal(data, &subscription); err != nil {
+			return fmt.Errorf("failed to parse subscription: %v", err)
+		}
+	} else {
+		return fmt.Errorf("invalid event data type")
+	}
+
+	// Find subscription in our database and update status
+	var dbSubscription models.Subscription
+	if err := s.db.Where("paddle_subscription_id = ?", subscription.ID).First(&dbSubscription).Error; err != nil {
+		log.Printf("Subscription not found in database: %s", subscription.ID)
+		return nil
+	}
+
+	return s.db.Model(&dbSubscription).Update("status", models.SubscriptionStatusActive).Error
+}
+
+func (s *PaddleService) handleSubscriptionUpdated(event *paddle.GenericEvent) error {
+	var subscription paddle.Subscription
+	if data, ok := event.Data.([]byte); ok {
+		if err := json.Unmarshal(data, &subscription); err != nil {
+			return fmt.Errorf("failed to parse subscription: %v", err)
+		}
+	} else {
+		return fmt.Errorf("invalid event data type")
+	}
+
+	// Find subscription in our database
+	var dbSubscription models.Subscription
+	if err := s.db.Where("paddle_subscription_id = ?", subscription.ID).First(&dbSubscription).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			log.Printf("Subscription not found in database: %s", subscription.ID)
+			return nil
+		}
+		return err
+	}
+
+	// Update status based on Paddle status
+	var status string
+	switch subscription.Status {
+	case "active":
+		status = models.SubscriptionStatusActive
+	case "cancelled":
+		status = models.SubscriptionStatusCanceled
+	case "past_due":
+		status = models.SubscriptionStatusPastDue
+	case "unpaid":
+		status = models.SubscriptionStatusUnpaid
+	default:
+		status = string(subscription.Status)
+	}
+
+	return s.db.Model(&dbSubscription).Update("status", status).Error
+}
+
+func (s *PaddleService) handleSubscriptionCancelled(event *paddle.GenericEvent) error {
+	var subscription paddle.Subscription
+	if data, ok := event.Data.([]byte); ok {
+		if err := json.Unmarshal(data, &subscription); err != nil {
+			return fmt.Errorf("failed to parse subscription: %v", err)
+		}
+	} else {
+		return fmt.Errorf("invalid event data type")
+	}
+
+	// Find and cancel subscription in our database
+	var dbSubscription models.Subscription
+	if err := s.db.Where("paddle_subscription_id = ?", subscription.ID).First(&dbSubscription).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			log.Printf("Subscription not found in database: %s", subscription.ID)
+			return nil
+		}
+		return err
+	}
+
+	return s.db.Model(&dbSubscription).Update("status", models.SubscriptionStatusCanceled).Error
+}
+
+func (s *PaddleService) handleTransactionCompleted(event *paddle.GenericEvent) error {
+	var transaction paddle.Transaction
+	if data, ok := event.Data.([]byte); ok {
+		if err := json.Unmarshal(data, &transaction); err != nil {
+			return fmt.Errorf("failed to parse transaction: %v", err)
+		}
+	} else {
+		return fmt.Errorf("invalid event data type")
+	}
+
+	// Find subscription
+	var dbSubscription models.Subscription
+	if err := s.db.Where("paddle_subscription_id = ?", transaction.ID).First(&dbSubscription).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			log.Printf("Subscription not found for transaction: %s", transaction.ID)
+			return nil
+		}
+		return err
+	}
+
+	// Create payment record
+	payment := &models.Payment{
+		SubscriptionID:        dbSubscription.ID,
+		UserID:                dbSubscription.UserID,
+		Amount:                parseAmount(transaction.Details.Totals.Total),
+		Currency:              string(transaction.CurrencyCode),
+		Status:                models.PaymentStatusSucceeded,
+		PaymentMethod:         "paddle",
+		Description:           fmt.Sprintf("Subscription payment for transaction %s", transaction.ID),
+		PaddlePaymentIntentID: transaction.ID,
+	}
+
+	return s.db.Create(payment).Error
+}
+
+func (s *PaddleService) handleTransactionFailed(event *paddle.GenericEvent) error {
+	var transaction paddle.Transaction
+	if data, ok := event.Data.([]byte); ok {
+		if err := json.Unmarshal(data, &transaction); err != nil {
+			return fmt.Errorf("failed to parse transaction: %v", err)
+		}
+	} else {
+		return fmt.Errorf("invalid event data type")
+	}
+
+	// Find subscription and update status
+	var dbSubscription models.Subscription
+	if err := s.db.Where("paddle_subscription_id = ?", transaction.ID).First(&dbSubscription).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			log.Printf("Subscription not found for failed transaction: %s", transaction.ID)
+			return nil
+		}
+		return err
+	}
+
+	// Update subscription status
+	return s.db.Model(&dbSubscription).Update("status", models.SubscriptionStatusPastDue).Error
+}
+
+// Sync Paddle products and prices with our database
+func (s *PaddleService) SyncProductsAndPrices() error {
+	if s.client == nil {
+		return errors.New("paddle client not initialized")
+	}
+
+	// Get all plans from database
+	plans, err := s.subscriptionService.GetAllPlans()
+	if err != nil {
+		return err
+	}
+
+	ctx := context.Background()
+
+	for _, currentPlan := range plans {
+		if currentPlan.PlanType == models.PlanTypeFree {
+			continue // Skip free plan
+		}
+
+		// Create or update Paddle product
+		if currentPlan.PaddleProductID == "" {
+			paddleProduct, err := s.createPaddleProduct(ctx, &currentPlan)
+			if err != nil {
+				log.Printf("Failed to create Paddle product for plan %s: %v", currentPlan.Name, err)
+				continue
+			}
+			currentPlan.PaddleProductID = paddleProduct.ID
+		}
+
+		// Create or update Paddle price
+		if currentPlan.PaddlePriceID == "" {
+			paddlePrice, err := s.createPaddlePrice(ctx, &currentPlan)
+			if err != nil {
+				log.Printf("Failed to create Paddle price for plan %s: %v", currentPlan.Name, err)
+				continue
+			}
+			currentPlan.PaddlePriceID = paddlePrice.ID
+		}
+
+		// Update plan in database
+		s.db.Save(&currentPlan)
+	}
+
+	return nil
+}
+
+func (s *PaddleService) createPaddleProduct(ctx context.Context, plan *models.Plan) (*paddle.Product, error) {
+	product, err := s.client.CreateProduct(ctx, &paddle.CreateProductRequest{
+		Name:        plan.Name,
+		Description: &plan.Description,
+		CustomData: map[string]any{
+			"plan_id":   fmt.Sprintf("%d", plan.ID),
+			"plan_type": plan.PlanType,
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create Paddle product: %v", err)
+	}
+
+	log.Printf("Created Paddle product: %s", product.ID)
+	return product, nil
+}
+
+func (s *PaddleService) createPaddlePrice(ctx context.Context, plan *models.Plan) (*paddle.Price, error) {
+
+	price, err := s.client.CreatePrice(ctx, &paddle.CreatePriceRequest{
+		ProductID: plan.PaddleProductID,
+		UnitPrice: paddle.Money{
+			Amount:       fmt.Sprintf("%d", plan.Price),
+			CurrencyCode: paddle.CurrencyCode(plan.Currency),
+		},
+		BillingCycle: &paddle.Duration{
+			Frequency: 1,
+			Interval:  getPaddleInterval(plan.BillingInterval),
+		},
+		CustomData: map[string]any{
+			"plan_id":   fmt.Sprintf("%d", plan.ID),
+			"plan_type": plan.PlanType,
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create Paddle price: %v", err)
+	}
+
+	log.Printf("Created Paddle price: %s", price.ID)
+	return price, nil
+}
+
+// Helper function to parse amount string to int64
+func parseAmount(amountStr string) int64 {
+	if amountStr == "" {
+		return 0
+	}
+	// Remove any non-numeric characters and parse
+	var amount int64
+	fmt.Sscanf(amountStr, "%d", &amount)
+	return amount
+}

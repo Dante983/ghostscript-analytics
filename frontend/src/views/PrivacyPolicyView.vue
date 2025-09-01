@@ -61,7 +61,7 @@
               </li>
               <li class="flex items-start">
                 <span class="w-2 h-2 bg-green-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                <strong>Billing Information:</strong> For paid plans, we collect payment details through our secure payment processor (Stripe).
+                <strong>Billing Information:</strong> For paid plans, we collect payment details through our secure payment processor (Paddle).
               </li>
             </ul>
             <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mt-4">Data We Collect Automatically:</h3>

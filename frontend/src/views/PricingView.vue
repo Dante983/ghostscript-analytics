@@ -322,9 +322,9 @@ const handlePlanSelection = async (plan: any) => {
       alert(`Successfully subscribed to ${plan.name} plan!`)
       router.push('/dashboard')
     } else {
-      // For paid plans, redirect to Stripe Checkout
-      await billingStore.createCheckoutSession(plan.plan_type)
-      // Note: User will be redirected to Stripe Checkout automatically
+      		// For paid plans, redirect to Paddle Checkout
+		await billingStore.createCheckoutSession(plan.plan_type)
+		// Note: User will be redirected to Paddle Checkout automatically
     }
   } catch (error: any) {
     alert(error.response?.data?.error || 'Failed to update subscription')
@@ -337,7 +337,7 @@ const handlePlanSelection = async (plan: any) => {
 const loadPlans = async () => {
   await Promise.all([
     billingStore.fetchPlans(),
-    billingStore.fetchStripeConfig()
+    		billingStore.fetchPaddleConfig()
   ])
   
   if (authStore.isAuthenticated) {

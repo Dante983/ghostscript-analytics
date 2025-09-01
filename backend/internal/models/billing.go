@@ -35,8 +35,8 @@ type Plan struct {
 	DeletedAt gorm.DeletedAt `json:"-" gorm:"index"`
 
 	// External IDs
-	StripeProductID string `json:"stripe_product_id,omitempty" gorm:"type:varchar(255)"`
-	StripePriceID   string `json:"stripe_price_id,omitempty" gorm:"type:varchar(255)"`
+	PaddleProductID string `json:"paddle_product_id,omitempty" gorm:"type:varchar(255)"`
+	PaddlePriceID   string `json:"paddle_price_id,omitempty" gorm:"type:varchar(255)"`
 }
 
 // Subscription represents a user's subscription to a plan
@@ -61,9 +61,9 @@ type Subscription struct {
 	UpdatedAt time.Time      `json:"updated_at"`
 	DeletedAt gorm.DeletedAt `json:"-" gorm:"index"`
 
-	// Stripe IDs
-	StripeCustomerID     string `json:"stripe_customer_id,omitempty" gorm:"type:varchar(255)"`
-	StripeSubscriptionID string `json:"stripe_subscription_id,omitempty" gorm:"type:varchar(255)"`
+	// Paddle IDs
+	PaddleCustomerID     string `json:"paddle_customer_id,omitempty" gorm:"type:varchar(255)"`
+	PaddleSubscriptionID string `json:"paddle_subscription_id,omitempty" gorm:"type:varchar(255)"`
 
 	// Relationships
 	User     User      `json:"user,omitempty"`
@@ -85,9 +85,9 @@ type Payment struct {
 	PaymentMethod string `json:"payment_method" gorm:"type:varchar(50)"` // card, bank_transfer
 	Description   string `json:"description" gorm:"type:varchar(255)"`
 
-	// Stripe details
-	StripePaymentIntentID string `json:"stripe_payment_intent_id,omitempty" gorm:"type:varchar(255)"`
-	StripeChargeID        string `json:"stripe_charge_id,omitempty" gorm:"type:varchar(255)"`
+	// Paddle details
+	PaddlePaymentIntentID string `json:"paddle_payment_intent_id,omitempty" gorm:"type:varchar(255)"`
+	PaddleChargeID        string `json:"paddle_charge_id,omitempty" gorm:"type:varchar(255)"`
 
 	CreatedAt time.Time      `json:"created_at"`
 	UpdatedAt time.Time      `json:"updated_at"`

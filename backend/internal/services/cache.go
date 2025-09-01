@@ -47,7 +47,7 @@ const (
 
 	// Config cache keys
 	CacheKeyPlans        = "plans"
-	CacheKeyStripeConfig = "stripe_config"
+	CacheKeyPaddleConfig = "paddle_config"
 )
 
 // Cache TTL constants

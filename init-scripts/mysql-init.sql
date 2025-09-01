@@ -76,8 +76,8 @@ CREATE TABLE IF NOT EXISTS plans (
     websites_limit INT DEFAULT -1, -- -1 for unlimited
     data_retention_days INT DEFAULT 365,
     features JSON,
-    stripe_price_id_monthly VARCHAR(255),
-    stripe_price_id_yearly VARCHAR(255),
+    	paddle_price_id_monthly VARCHAR(255),
+	paddle_price_id_yearly VARCHAR(255),
     is_active BOOLEAN DEFAULT TRUE,
     sort_order INT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -92,8 +92,8 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     plan_id INT NOT NULL,
-    stripe_subscription_id VARCHAR(255) UNIQUE,
-    stripe_customer_id VARCHAR(255),
+    	paddle_subscription_id VARCHAR(255) UNIQUE,
+	paddle_customer_id VARCHAR(255),
     status VARCHAR(50) NOT NULL DEFAULT 'inactive',
     billing_cycle VARCHAR(20) DEFAULT 'monthly', -- monthly, yearly
     current_period_start TIMESTAMP NULL,
@@ -108,8 +108,8 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     FOREIGN KEY (plan_id) REFERENCES plans(id),
     INDEX idx_user_id (user_id),
     INDEX idx_plan_id (plan_id),
-    INDEX idx_stripe_subscription_id (stripe_subscription_id),
-    INDEX idx_stripe_customer_id (stripe_customer_id),
+    	INDEX idx_paddle_subscription_id (paddle_subscription_id),
+	INDEX idx_paddle_customer_id (paddle_customer_id),
     INDEX idx_status (status)
 );
 
@@ -118,8 +118,8 @@ CREATE TABLE IF NOT EXISTS payments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     subscription_id INT,
-    stripe_payment_intent_id VARCHAR(255) UNIQUE,
-    stripe_invoice_id VARCHAR(255),
+    	paddle_payment_intent_id VARCHAR(255) UNIQUE,
+	paddle_invoice_id VARCHAR(255),
     amount DECIMAL(10,2) NOT NULL,
     currency VARCHAR(3) DEFAULT 'USD',
     status VARCHAR(50) NOT NULL,
@@ -131,8 +131,8 @@ CREATE TABLE IF NOT EXISTS payments (
     FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON DELETE SET NULL,
     INDEX idx_user_id (user_id),
     INDEX idx_subscription_id (subscription_id),
-    INDEX idx_stripe_payment_intent_id (stripe_payment_intent_id),
-    INDEX idx_stripe_invoice_id (stripe_invoice_id),
+    	INDEX idx_paddle_payment_intent_id (paddle_payment_intent_id),
+	INDEX idx_paddle_invoice_id (paddle_invoice_id),
     INDEX idx_status (status),
     INDEX idx_paid_at (paid_at)
 );

@@ -66,7 +66,7 @@ interface BillingState {
   usageHistory: UsageHistory[]
   loading: boolean
   error: string | null
-  stripePublishableKey: string | null
+  	paddlePublishableKey: string | null
 }
 
 export const useBillingStore = defineStore('billing', {
@@ -77,7 +77,7 @@ export const useBillingStore = defineStore('billing', {
     usageHistory: [],
     loading: false,
     error: null,
-    stripePublishableKey: null
+    		paddlePublishableKey: null
   }),
 
   getters: {
@@ -277,7 +277,7 @@ export const useBillingStore = defineStore('billing', {
       return new Intl.NumberFormat('en-US').format(num)
     },
 
-    async fetchStripeConfig() {
+    	async fetchPaddleConfig() {
       try {
         // Make public request without auth headers
         const response = await axios.get('/api/v1/stripe/config', {
@@ -285,9 +285,9 @@ export const useBillingStore = defineStore('billing', {
             'Authorization': undefined  // Explicitly remove auth header for public endpoint
           }
         })
-        this.stripePublishableKey = response.data.publishable_key
+        			this.paddlePublishableKey = response.data.publishable_key
       } catch (error: any) {
-        console.error('Error fetching Stripe config:', error)
+        		console.error('Error fetching Paddle config:', error)
       }
     },
 
@@ -302,7 +302,7 @@ export const useBillingStore = defineStore('billing', {
           cancel_url: `${window.location.origin}/pricing`
         })
         
-        // Redirect to Stripe Checkout
+        		// Redirect to Paddle Checkout
         window.location.href = response.data.checkout_url
         return response.data
       } catch (error: any) {
@@ -323,7 +323,7 @@ export const useBillingStore = defineStore('billing', {
           return_url: window.location.origin + '/pricing'
         })
         
-        // Redirect to Stripe Billing Portal
+        		// Redirect to Paddle Billing Portal
         window.location.href = response.data.billing_portal_url
         return response.data
       } catch (error: any) {

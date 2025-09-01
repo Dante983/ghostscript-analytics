@@ -57,14 +57,14 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Database not available"})
 			return
 		}
-		
+
 		migrationService := database.NewMigrationService(db)
 		status, err := migrationService.GetMigrationStatus()
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get migration status"})
 			return
 		}
-		
+
 		c.JSON(http.StatusOK, status)
 	})
 
@@ -106,9 +106,9 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			public.GET("/plans", billingHandlers.GetPlans)
 			public.POST("/plans/initialize", billingHandlers.InitializePlans) // Should be admin-protected in production
 
-			// Stripe public endpoints
-			public.GET("/stripe/config", billingHandlers.GetStripeConfig)
-			public.POST("/stripe/webhook", billingHandlers.HandleStripeWebhook)
+			// Paddle public endpoints
+			public.GET("/paddle/config", billingHandlers.GetPaddleConfig)
+			public.POST("/paddle/webhook", billingHandlers.HandlePaddleWebhook)
 			public.GET("/checkout/success", billingHandlers.HandleCheckoutSuccess)
 
 			// Temporary: Real-time analytics (public for Phase 5 demo)
@@ -151,10 +151,10 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			protected.GET("/subscription/usage/status", billingHandlers.GetUsageStatus)
 			protected.GET("/subscription/billing", billingHandlers.GetBillingInfo)
 
-			// Stripe protected endpoints
+			// Paddle protected endpoints
 			protected.POST("/checkout/session", billingHandlers.CreateCheckoutSession)
 			protected.POST("/billing/portal", billingHandlers.CreateBillingPortalSession)
-			protected.POST("/stripe/sync", billingHandlers.SyncStripeProductsAndPrices) // Admin endpoint
+			protected.POST("/paddle/sync", billingHandlers.SyncPaddleProductsAndPrices) // Admin endpoint
 
 			// Privacy management (protected)
 			protected.PUT("/privacy/settings/:websiteId", privacyHandlers.UpdatePrivacySettings)
