@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import axios from 'axios'
+import { apiConfig } from '@/config/api'
 
 interface Plan {
   id: number
@@ -127,7 +128,7 @@ export const useBillingStore = defineStore('billing', {
       
       try {
         // Make public request without auth headers
-        const response = await axios.get('/api/v1/plans', {
+        const response = await axios.get(`${apiConfig.baseURL}${apiConfig.version}/plans`, {
           headers: {
             'Authorization': undefined  // Explicitly remove auth header for public endpoint
           }
@@ -146,7 +147,7 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        const response = await axios.get('/api/v1/subscription')
+        const response = await axios.get(`${apiConfig.baseURL}${apiConfig.version}/subscription`)
         this.subscription = response.data.subscription
       } catch (error: any) {
         // For new users, subscription might not exist yet - this is normal
@@ -167,7 +168,7 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        const response = await axios.post('/api/v1/subscription', 
+        const response = await axios.post(`${apiConfig.baseURL}${apiConfig.version}/subscription`, 
           { plan_type: planType }
         )
         this.subscription = response.data.subscription
@@ -187,7 +188,7 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        const response = await axios.put('/api/v1/subscription/upgrade',
+        const response = await axios.put(`${apiConfig.baseURL}${apiConfig.version}/subscription/upgrade`,
           { plan_type: planType }
         )
         this.subscription = response.data.subscription
@@ -207,7 +208,7 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        await axios.delete('/api/v1/subscription')
+        await axios.delete(`${apiConfig.baseURL}${apiConfig.version}/subscription`)
         await this.fetchSubscription() // Refresh subscription
         return true
       } catch (error: any) {
@@ -221,7 +222,7 @@ export const useBillingStore = defineStore('billing', {
 
     async fetchUsageLimits() {
       try {
-        const response = await axios.get('/api/v1/subscription/usage')
+        const response = await axios.get(`${apiConfig.baseURL}${apiConfig.version}/subscription/usage`)
         this.usageLimits = response.data.usage_limits
       } catch (error: any) {
         console.error('Error fetching usage limits:', error)
@@ -232,7 +233,7 @@ export const useBillingStore = defineStore('billing', {
       this.loading = true
       
       try {
-        const response = await axios.get(`/api/v1/subscription/usage/history?months=${months}`)
+        const response = await axios.get(`${apiConfig.baseURL}${apiConfig.version}/subscription/usage/history?months=${months}`)
         this.usageHistory = response.data.usage_history || []
       } catch (error: any) {
         console.error('Error fetching usage history:', error)
@@ -243,7 +244,7 @@ export const useBillingStore = defineStore('billing', {
 
     async fetchBillingInfo() {
       try {
-        const response = await axios.get('/api/v1/subscription/billing')
+        const response = await axios.get(`${apiConfig.baseURL}${apiConfig.version}/subscription/billing`)
         return response.data
       } catch (error: any) {
         console.error('Error fetching billing info:', error)
@@ -253,7 +254,7 @@ export const useBillingStore = defineStore('billing', {
 
     async initializePlans() {
       try {
-        await axios.post('/api/v1/plans/initialize')
+        await axios.post(`${apiConfig.baseURL}${apiConfig.version}/plans/initialize`)
         await this.fetchPlans()
       } catch (error: any) {
         console.error('Error initializing plans:', error)
@@ -277,17 +278,17 @@ export const useBillingStore = defineStore('billing', {
       return new Intl.NumberFormat('en-US').format(num)
     },
 
-    	async fetchPaddleConfig() {
+    async fetchPaddleConfig() {
       try {
         // Make public request without auth headers
-        const response = await axios.get('/api/v1/stripe/config', {
+        const response = await axios.get(`${apiConfig.baseURL}${apiConfig.version}/paddle/config`, {
           headers: {
             'Authorization': undefined  // Explicitly remove auth header for public endpoint
           }
         })
-        			this.paddlePublishableKey = response.data.publishable_key
+        this.paddlePublishableKey = response.data.publishable_key
       } catch (error: any) {
-        		console.error('Error fetching Paddle config:', error)
+        console.error('Error fetching Paddle config:', error)
       }
     },
 
@@ -296,13 +297,13 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        const response = await axios.post('/api/v1/checkout/session', {
+        const response = await axios.post(`${apiConfig.baseURL}${apiConfig.version}/checkout/session`, {
           plan_type: planType,
-          success_url: `${window.location.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+          success_url: `${window.location.origin}/checkout/success`,
           cancel_url: `${window.location.origin}/pricing`
         })
         
-        		// Redirect to Paddle Checkout
+        // Redirect to Paddle Checkout
         window.location.href = response.data.checkout_url
         return response.data
       } catch (error: any) {
@@ -319,7 +320,7 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        const response = await axios.post('/api/v1/billing/portal', {
+        const response = await axios.post(`${apiConfig.baseURL}${apiConfig.version}/billing/portal`, {
           return_url: window.location.origin + '/pricing'
         })
         
@@ -335,9 +336,9 @@ export const useBillingStore = defineStore('billing', {
       }
     },
 
-    async handleCheckoutSuccess(sessionId: string) {
+    async handleCheckoutSuccess(transactionId: string) {
       try {
-        const response = await axios.get(`/api/v1/checkout/success?session_id=${sessionId}`)
+        const response = await axios.get(`${apiConfig.baseURL}${apiConfig.version}/checkout/success?transaction_id=${transactionId}`)
         await this.fetchSubscription() // Refresh subscription
         return response.data
       } catch (error: any) {
@@ -348,7 +349,7 @@ export const useBillingStore = defineStore('billing', {
 
     async fetchUsageStatus() {
       try {
-        const response = await axios.get('/api/v1/subscription/usage/status')
+        const response = await axios.get(`${apiConfig.baseURL}${apiConfig.version}/subscription/usage/status`)
         return response.data.usage_status
       } catch (error: any) {
         console.error('Error fetching usage status:', error)

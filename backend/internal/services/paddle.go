@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 
 	"ghostscript-analytics/internal/config"
 	"ghostscript-analytics/internal/database"
@@ -23,10 +24,18 @@ type PaddleService struct {
 }
 
 func NewPaddleService(cfg *config.Config) *PaddleService {
+	// Determine Paddle base URL based on environment
+	var baseURL string
+	if cfg.Paddle.Environment == "production" {
+		baseURL = paddle.ProductionBaseURL
+	} else {
+		baseURL = paddle.SandboxBaseURL
+	}
+
 	// Initialize Paddle client
 	client, err := paddle.New(
 		cfg.Paddle.SecretKey,
-		paddle.WithBaseURL(paddle.SandboxBaseURL), // Use sandbox for local development
+		paddle.WithBaseURL(baseURL),
 	)
 	if err != nil {
 		log.Printf("Warning: Failed to initialize Paddle client: %v", err)
@@ -63,10 +72,77 @@ func (s *PaddleService) CreateCustomer(user *models.User) (*paddle.Customer, err
 		},
 	})
 	if err != nil {
+		// Log the error for debugging
+		log.Printf("Paddle customer creation error: %v", err)
+
+		// Check if the error is "customer already exists"
+		if strings.Contains(err.Error(), "customer_already_exists") || strings.Contains(err.Error(), "customer email conflicts") {
+			log.Printf("Detected customer already exists error, looking up existing customer by email")
+
+			// Try to get the existing customer by email
+			existingCustomer, lookupErr := s.getCustomerByEmail(user.Email)
+			if lookupErr != nil {
+				log.Printf("Failed to lookup existing customer: %v", lookupErr)
+				return nil, fmt.Errorf("failed to create Paddle customer and lookup existing customer failed: %v (lookup error: %v)", err, lookupErr)
+			}
+
+			if existingCustomer != nil {
+				log.Printf("Found existing customer with ID: %s", existingCustomer.ID)
+				return existingCustomer, nil
+			}
+
+			// If we can't find the customer by email, try to extract ID from error message as fallback
+			log.Printf("Customer not found by email, attempting to extract ID from error message")
+			if strings.Contains(err.Error(), "customer of id") {
+				parts := strings.Split(err.Error(), "customer of id ")
+				if len(parts) > 1 {
+					customerID := strings.TrimSpace(parts[1])
+					log.Printf("Extracted customer ID: %s", customerID)
+					// Return a customer object with the existing ID
+					name := fmt.Sprintf("%s %s", user.FirstName, user.LastName)
+					return &paddle.Customer{
+						ID:    customerID,
+						Email: user.Email,
+						Name:  &name,
+					}, nil
+				}
+			}
+
+			return nil, fmt.Errorf("failed to create Paddle customer and could not retrieve existing customer: %v", err)
+		}
 		return nil, fmt.Errorf("failed to create Paddle customer: %v", err)
 	}
 
 	return customer, nil
+}
+
+// Get existing Paddle customer by email
+func (s *PaddleService) getCustomerByEmail(email string) (*paddle.Customer, error) {
+	if s.client == nil {
+		return nil, errors.New("paddle client not initialized")
+	}
+
+	ctx := context.Background()
+
+	// List customers with the specific email
+	customers, err := s.client.ListCustomers(ctx, &paddle.ListCustomersRequest{
+		Email: []string{email},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to list customers: %v", err)
+	}
+
+	// Get the first customer from the collection
+	firstResult := customers.Next(ctx)
+	if !firstResult.Ok() {
+		if err := firstResult.Err(); err != nil {
+			return nil, fmt.Errorf("failed to get customer from collection: %v", err)
+		}
+		return nil, nil // No customer found with this email
+	}
+
+	// Return the first customer found (should be only one due to email uniqueness)
+	return firstResult.Value(), nil
 }
 
 // Create checkout session for subscription
@@ -89,14 +165,34 @@ func (s *PaddleService) CreateCheckoutSession(userID uint, planType string, succ
 
 	// Get or create Paddle customer
 	var paddleCustomerID string
-	if subscription, _ := s.subscriptionService.GetUserSubscription(userID); subscription != nil && subscription.PaddleCustomerID != "" {
+
+	// First check if user already has a Paddle customer ID
+	if user.PaddleCustomerID != "" {
+		paddleCustomerID = user.PaddleCustomerID
+	} else if subscription, _ := s.subscriptionService.GetUserSubscription(userID); subscription != nil && subscription.PaddleCustomerID != "" {
 		paddleCustomerID = subscription.PaddleCustomerID
+		// Update user record with the customer ID
+		s.db.Model(&user).Update("paddle_customer_id", paddleCustomerID)
 	} else {
-		paddleCustomer, err := s.CreateCustomer(&user)
-		if err != nil {
-			return nil, fmt.Errorf("failed to create Paddle customer: %v", err)
+		// Check if user already has a Paddle customer by email
+		existingCustomer, err := s.getCustomerByEmail(user.Email)
+		if err == nil && existingCustomer != nil {
+			paddleCustomerID = existingCustomer.ID
+			// Update user and subscription with the existing customer ID
+			s.db.Model(&user).Update("paddle_customer_id", paddleCustomerID)
+			if subscription != nil {
+				s.db.Model(subscription).Update("paddle_customer_id", paddleCustomerID)
+			}
+		} else {
+			// Create new customer only if one doesn't exist
+			paddleCustomer, err := s.CreateCustomer(&user)
+			if err != nil {
+				return nil, fmt.Errorf("failed to create Paddle customer: %v", err)
+			}
+			paddleCustomerID = paddleCustomer.ID
+			// Store the customer ID in the user record
+			s.db.Model(&user).Update("paddle_customer_id", paddleCustomerID)
 		}
-		paddleCustomerID = paddleCustomer.ID
 	}
 
 	// Validate plan type and get Paddle Price ID
@@ -112,35 +208,20 @@ func (s *PaddleService) CreateCheckoutSession(userID uint, planType string, succ
 	// Create transaction with checkout
 	ctx := context.Background()
 
-	// Create price for this transaction
-	price := paddle.TransactionPriceCreateWithProductID{
-		ProductID: paddlePriceID,
-		UnitPrice: paddle.Money{
-			Amount:       fmt.Sprintf("%d", plan.Price),
-			CurrencyCode: paddle.CurrencyCode(plan.Currency),
-		},
-		BillingCycle: &paddle.Duration{
-			Frequency: 1,
-			Interval:  getPaddleInterval(plan.BillingInterval),
-		},
-	}
-
 	collectionMode := paddle.CollectionModeAutomatic
 	transaction, err := s.client.CreateTransaction(ctx, &paddle.CreateTransactionRequest{
 		CustomerID: &paddleCustomerID,
 		Items: []paddle.CreateTransactionItems{
-			*paddle.NewCreateTransactionItemsTransactionItemCreateWithPrice(&paddle.TransactionItemCreateWithPrice{
+			*paddle.NewCreateTransactionItemsTransactionItemFromCatalog(&paddle.TransactionItemFromCatalog{
+				PriceID:  paddlePriceID,
 				Quantity: 1,
-				Price:    price,
 			}),
 		},
 		CustomData: map[string]any{
-			"user_id": fmt.Sprintf("%d", userID),
+			"user_id":   fmt.Sprintf("%d", userID),
+			"plan_type": planType,
 		},
 		CollectionMode: &collectionMode,
-		Checkout: &paddle.TransactionCheckout{
-			URL: &successURL,
-		},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create transaction: %v", err)
@@ -468,6 +549,7 @@ func (s *PaddleService) createPaddleProduct(ctx context.Context, plan *models.Pl
 	product, err := s.client.CreateProduct(ctx, &paddle.CreateProductRequest{
 		Name:        plan.Name,
 		Description: &plan.Description,
+		TaxCategory: paddle.TaxCategoryStandard,
 		CustomData: map[string]any{
 			"plan_id":   fmt.Sprintf("%d", plan.ID),
 			"plan_type": plan.PlanType,
@@ -484,7 +566,8 @@ func (s *PaddleService) createPaddleProduct(ctx context.Context, plan *models.Pl
 func (s *PaddleService) createPaddlePrice(ctx context.Context, plan *models.Plan) (*paddle.Price, error) {
 
 	price, err := s.client.CreatePrice(ctx, &paddle.CreatePriceRequest{
-		ProductID: plan.PaddleProductID,
+		ProductID:   plan.PaddleProductID,
+		Description: plan.Description,
 		UnitPrice: paddle.Money{
 			Amount:       fmt.Sprintf("%d", plan.Price),
 			CurrencyCode: paddle.CurrencyCode(plan.Currency),

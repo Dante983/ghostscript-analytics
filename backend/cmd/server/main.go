@@ -12,7 +12,12 @@ import (
 func main() {
 	// Load configuration
 	cfg := config.Load()
-	
+
+	// Validate configuration
+	if err := cfg.Validate(); err != nil {
+		log.Fatalf("Configuration validation failed: %v", err)
+	}
+
 	// Initialize MySQL
 	if err := database.InitMySQL(cfg); err != nil {
 		log.Fatalf("Failed to initialize MySQL: %v", err)
@@ -43,7 +48,7 @@ func main() {
 	// Start server
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	log.Printf("Starting server on %s", addr)
-	
+
 	if err := router.Run(addr); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}

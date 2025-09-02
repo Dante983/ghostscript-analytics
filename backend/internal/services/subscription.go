@@ -334,6 +334,7 @@ func (s *SubscriptionService) InitializeDefaultPlans() error {
 	plans := []models.Plan{
 		{
 			Name:                "Free",
+			DisplayName:         "Free Plan",
 			Description:         "Perfect for personal projects and small websites",
 			PlanType:            models.PlanTypeFree,
 			Price:               0,
@@ -352,6 +353,7 @@ func (s *SubscriptionService) InitializeDefaultPlans() error {
 		},
 		{
 			Name:                "Pro",
+			DisplayName:         "Pro Plan",
 			Description:         "For growing businesses and professional websites",
 			PlanType:            models.PlanTypePro,
 			Price:               999, // $9.99
@@ -370,6 +372,7 @@ func (s *SubscriptionService) InitializeDefaultPlans() error {
 		},
 		{
 			Name:                "Enterprise",
+			DisplayName:         "Enterprise Plan",
 			Description:         "For large organizations with advanced needs",
 			PlanType:            models.PlanTypeEnterprise,
 			Price:               4999, // $49.99

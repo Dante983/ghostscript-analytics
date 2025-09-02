@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -50,6 +51,7 @@ type PaddleConfig struct {
 	PriceIDFree       string
 	PriceIDPro        string
 	PriceIDEnterprise string
+	Environment       string // "sandbox" or "production"
 }
 
 func Load() *Config {
@@ -104,6 +106,7 @@ func Load() *Config {
 			PriceIDFree:       getEnv("PADDLE_PRICE_ID_FREE", ""),
 			PriceIDPro:        getEnv("PADDLE_PRICE_ID_PRO", ""),
 			PriceIDEnterprise: getEnv("PADDLE_PRICE_ID_ENTERPRISE", ""),
+			Environment:       getEnv("PADDLE_ENVIRONMENT", "sandbox"),
 		},
 		CORSOrigins: strings.Split(getEnv("CORS_ORIGINS", "http://localhost:3000"), ","),
 	}
@@ -114,4 +117,47 @@ func getEnv(key, defaultValue string) string {
 		return value
 	}
 	return defaultValue
+}
+
+// Validate checks if all required configuration is present
+func (c *Config) Validate() error {
+	var errors []string
+
+	// Check critical environment variables
+	if c.JWTSecret == "default-secret-change-me" {
+		errors = append(errors, "JWT_SECRET must be set to a secure value")
+	}
+
+	// Check Paddle configuration
+	if c.Paddle.SecretKey == "" {
+		errors = append(errors, "PADDLE_SECRET_KEY is required")
+	}
+	if c.Paddle.PublishableKey == "" {
+		errors = append(errors, "PADDLE_PUBLISHABLE_KEY is required")
+	}
+	if c.Paddle.WebhookSecret == "" {
+		errors = append(errors, "PADDLE_WEBHOOK_SECRET is required")
+	}
+
+	// Validate Paddle environment
+	if c.Paddle.Environment != "sandbox" && c.Paddle.Environment != "production" {
+		errors = append(errors, "PADDLE_ENVIRONMENT must be either 'sandbox' or 'production'")
+	}
+
+	// Check if we're in production mode
+	if c.Paddle.Environment == "production" {
+		// Additional production checks
+		if c.GinMode == "debug" {
+			errors = append(errors, "GIN_MODE should be 'release' in production")
+		}
+		if c.JWTSecret == "default-secret-change-me" {
+			errors = append(errors, "JWT_SECRET must be changed from default in production")
+		}
+	}
+
+	if len(errors) > 0 {
+		return fmt.Errorf("configuration validation failed:\n- %s", strings.Join(errors, "\n- "))
+	}
+
+	return nil
 }

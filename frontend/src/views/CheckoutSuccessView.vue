@@ -111,17 +111,18 @@ const goToPricing = () => {
 }
 
 onMounted(async () => {
-  const sessionId = route.query.session_id as string
+  // Paddle redirects with _ptxn (transaction ID) parameter, not session_id
+  const transactionId = route.query._ptxn as string
   
-  if (!sessionId) {
-    error.value = 'Missing session ID'
+  if (!transactionId) {
+    error.value = 'Missing transaction ID'
     loading.value = false
     return
   }
 
   try {
     // Process the successful checkout
-    await billingStore.handleCheckoutSuccess(sessionId)
+    await billingStore.handleCheckoutSuccess(transactionId)
     success.value = true
   } catch (err: any) {
     error.value = err.response?.data?.error || 'Failed to process checkout'

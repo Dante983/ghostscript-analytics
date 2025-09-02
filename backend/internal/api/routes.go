@@ -109,6 +109,7 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			// Paddle public endpoints
 			public.GET("/paddle/config", billingHandlers.GetPaddleConfig)
 			public.POST("/paddle/webhook", billingHandlers.HandlePaddleWebhook)
+			public.POST("/paddle/sync", billingHandlers.SyncPaddleProductsAndPrices) // Admin endpoint
 			public.GET("/checkout/success", billingHandlers.HandleCheckoutSuccess)
 
 			// Temporary: Real-time analytics (public for Phase 5 demo)
@@ -154,7 +155,6 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			// Paddle protected endpoints
 			protected.POST("/checkout/session", billingHandlers.CreateCheckoutSession)
 			protected.POST("/billing/portal", billingHandlers.CreateBillingPortalSession)
-			protected.POST("/paddle/sync", billingHandlers.SyncPaddleProductsAndPrices) // Admin endpoint
 
 			// Privacy management (protected)
 			protected.PUT("/privacy/settings/:websiteId", privacyHandlers.UpdatePrivacySettings)

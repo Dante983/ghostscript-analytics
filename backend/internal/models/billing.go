@@ -10,6 +10,7 @@ import (
 type Plan struct {
 	ID              uint   `json:"id" gorm:"primarykey"`
 	Name            string `json:"name" gorm:"type:varchar(100);not null"`
+	DisplayName     string `json:"display_name" gorm:"type:varchar(255);not null"`
 	Description     string `json:"description" gorm:"type:text"`
 	PlanType        string `json:"plan_type" gorm:"type:varchar(50);uniqueIndex;not null"` // free, pro, enterprise
 	Price           int64  `json:"price"`                                                  // in cents (e.g., $9.99 = 999)

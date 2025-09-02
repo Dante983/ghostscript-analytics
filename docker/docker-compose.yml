@@ -26,6 +26,19 @@ services:
       CLICKHOUSE_DATABASE: ${CLICKHOUSE_DB:-analytics}
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
+      # Paddle Configuration
+      PADDLE_ENVIRONMENT: ${PADDLE_ENVIRONMENT:-sandbox}
+      PADDLE_SECRET_KEY: ${PADDLE_SECRET_KEY}
+      PADDLE_PUBLISHABLE_KEY: ${PADDLE_PUBLISHABLE_KEY}
+      PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET}
+      PADDLE_PRICE_ID_FREE: ${PADDLE_PRICE_ID_FREE}
+      PADDLE_PRICE_ID_PRO: ${PADDLE_PRICE_ID_PRO}
+      PADDLE_PRICE_ID_ENTERPRISE: ${PADDLE_PRICE_ID_ENTERPRISE}
+      # Server Configuration
+      PORT: ${PORT:-8000}
+      GIN_MODE: ${GIN_MODE:-debug}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS}
     ports:
       - "8000:8000"
     labels:
@@ -38,8 +51,8 @@ services:
       context: ../frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
-        VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:8000}
+        VITE_API_URL: ${VITE_API_URL:-http://api:8000}
+        VITE_WS_URL: ${VITE_WS_URL:-ws://api:8000}
         BUILD_ENV: ${PRODUCTION:-false}
     container_name: ghostscript_web
     networks:

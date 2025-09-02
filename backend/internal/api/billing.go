@@ -325,15 +325,15 @@ func (h *BillingHandlers) CreateBillingPortalSession(c *gin.Context) {
 	})
 }
 
-// GET /api/v1/checkout/success?session_id=xxx
+// GET /api/v1/checkout/success?transaction_id=xxx
 func (h *BillingHandlers) HandleCheckoutSuccess(c *gin.Context) {
-	sessionID := c.Query("session_id")
-	if sessionID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Missing session_id"})
+	transactionID := c.Query("transaction_id")
+	if transactionID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Missing transaction_id"})
 		return
 	}
 
-	err := h.paddleService.ProcessSuccessfulCheckout(sessionID)
+	err := h.paddleService.ProcessSuccessfulCheckout(transactionID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process checkout"})
 		return

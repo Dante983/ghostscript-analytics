@@ -42,7 +42,7 @@
           <div class="flex-1">
             <h3 class="text-lg font-semibold text-red-800 dark:text-red-300 mb-1">Error loading plans</h3>
             <p class="text-red-700 dark:text-red-400 mb-4">{{ billingStore.error }}</p>
-            <button 
+            <button
               @click="loadPlans"
               class="btn-modern px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-all duration-200 text-sm font-semibold hover-lift"
             >
@@ -59,8 +59,8 @@
           :key="plan.id"
           :class="[
             'relative glass rounded-2xl p-8 transition-all duration-300 hover-lift group overflow-hidden',
-            plan.plan_type === 'pro' 
-              ? 'border-2 border-blue-500/50 shadow-glow scale-105' 
+            plan.plan_type === 'pro'
+              ? 'border-2 border-blue-500/50 shadow-glow scale-105'
               : 'hover:shadow-large',
             isCurrentPlan(plan.plan_type) && 'border-2 border-green-500/50 shadow-glow-green'
           ]"
@@ -68,11 +68,11 @@
           <!-- Background Gradient -->
           <div class="absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-300"
                :class="plan.plan_type === 'pro' ? 'gradient-primary' : 'gradient-success'"></div>
-          
+
           <!-- Popular Badge -->
-          <div 
+          <div
             v-if="plan.plan_type === 'pro'"
-            class="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10"
+            class="absolute left-1/2 transform -translate-x-1/2 z-10"
           >
             <span class="btn-modern gradient-primary text-white px-6 py-2 rounded-full text-sm font-bold shadow-glow">
               Most Popular
@@ -80,9 +80,9 @@
           </div>
 
           <!-- Current Plan Badge -->
-          <div 
+          <div
             v-if="isCurrentPlan(plan.plan_type)"
-            class="absolute -top-4 right-4 z-10"
+            class="absolute -top-5 right-4 z-10"
           >
             <span class="gradient-success text-white px-4 py-2 rounded-full text-sm font-bold flex items-center shadow-glow-green">
               <CheckIcon class="h-4 w-4 mr-1" />
@@ -116,21 +116,21 @@
                   {{ billingStore.formatNumber(plan.max_page_views) }} page views/month
                 </span>
               </div>
-              
+
               <div class="flex items-center">
                 <GlobeAltIcon class="h-5 w-5 text-blue-500 dark:text-blue-400 mr-3" />
                 <span class="text-slate-700 dark:text-slate-300">
                   {{ plan.max_websites }} {{ plan.max_websites === 1 ? 'website' : 'websites' }}
                 </span>
               </div>
-              
+
               <div class="flex items-center">
                 <UsersIcon class="h-5 w-5 text-blue-500 dark:text-blue-400 mr-3" />
                 <span class="text-slate-700 dark:text-slate-300">
                   {{ plan.max_users }} team {{ plan.max_users === 1 ? 'member' : 'members' }}
                 </span>
               </div>
-              
+
               <div class="flex items-center">
                 <ClockIcon class="h-5 w-5 text-blue-500 dark:text-blue-400 mr-3" />
                 <span class="text-slate-700 dark:text-slate-300">
@@ -144,7 +144,7 @@
                   <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
                   <span class="text-slate-700 dark:text-slate-300">Real-time analytics</span>
                 </div>
-                
+
                 <div v-if="plan.feature_api" class="flex items-center mb-2">
                   <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
                   <span class="text-slate-700 dark:text-slate-300">API access</span>
@@ -153,7 +153,7 @@
                   <XMarkIcon class="h-5 w-5 text-slate-400 dark:text-slate-500 mr-3" />
                   <span class="text-slate-400 dark:text-slate-500">API access</span>
                 </div>
-                
+
                 <div v-if="plan.feature_custom_domain" class="flex items-center mb-2">
                   <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
                   <span class="text-slate-700 dark:text-slate-300">Custom domain</span>
@@ -162,7 +162,7 @@
                   <XMarkIcon class="h-5 w-5 text-slate-400 dark:text-slate-500 mr-3" />
                   <span class="text-slate-400 dark:text-slate-500">Custom domain</span>
                 </div>
-                
+
                 <div v-if="plan.feature_white_label" class="flex items-center mb-2">
                   <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
                   <span class="text-slate-700 dark:text-slate-300">White-label solution</span>
@@ -171,7 +171,7 @@
                   <XMarkIcon class="h-5 w-5 text-slate-400 dark:text-slate-500 mr-3" />
                   <span class="text-slate-400 dark:text-slate-500">White-label solution</span>
                 </div>
-                
+
                 <div v-if="plan.feature_priority" class="flex items-center mb-2">
                   <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
                   <span class="text-slate-700 dark:text-slate-300">Priority support</span>
@@ -314,7 +314,7 @@ const handlePlanSelection = async (plan: any) => {
   }
 
   loading.value = true
-  
+
   try {
     if (plan.plan_type === 'free') {
       // For free plan, just create subscription directly
@@ -339,7 +339,7 @@ const loadPlans = async () => {
     billingStore.fetchPlans(),
     		billingStore.fetchPaddleConfig()
   ])
-  
+
   if (authStore.isAuthenticated) {
     try {
       await Promise.all([
@@ -355,7 +355,7 @@ const loadPlans = async () => {
 
 onMounted(async () => {
   await loadPlans()
-  
+
   // Handle intended plan after login
   const intendedPlan = localStorage.getItem('intended_plan')
   if (intendedPlan && authStore.isAuthenticated) {

@@ -19,6 +19,9 @@ type User struct {
 	UpdatedAt  time.Time      `json:"updated_at"`
 	DeletedAt  gorm.DeletedAt `json:"-" gorm:"index"`
 
+	// Paddle integration
+	PaddleCustomerID string `json:"paddle_customer_id,omitempty" gorm:"type:varchar(255)"`
+
 	// Relationships
 	Websites []Website `json:"websites,omitempty"`
 	APIKeys  []APIKey  `json:"api_keys,omitempty"`
