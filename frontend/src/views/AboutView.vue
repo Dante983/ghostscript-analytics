@@ -130,7 +130,7 @@
             </ul>
           </div>
 
-          <!-- What We Don't Do -->
+          <!-- What We Don't Do! -->
           <div class="space-y-6">
             <h3 class="text-2xl font-bold text-red-600 dark:text-red-400 flex items-center">
               <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
