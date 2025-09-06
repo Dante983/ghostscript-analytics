@@ -6,6 +6,7 @@ services:
     container_name: ghostscript_api
     networks:
       - ghostscript_network
+      - dokploy-network
     depends_on:
       mysql:
         condition: service_healthy
@@ -43,10 +44,10 @@ services:
       - "8000:8000"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ghostscript-api-2025.rule=Host(`api.ghostscript.xyz`)"
-      - "traefik.http.routers.ghostscript-api-2025.tls=true"
-      - "traefik.http.routers.ghostscript-api-2025.tls.certresolver=letsencrypt"
-      - "traefik.http.services.ghostscript-api-2025.loadbalancer.server.port=8000" 
+      - "traefik.http.routers.ghostscript-api.rule=Host(`api.ghostscript.xyz`)"
+      - "traefik.http.routers.ghostscript-api.tls=true"
+      - "traefik.http.routers.ghostscript-api.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ghostscript-api.loadbalancer.server.port=8000" 
 
   web:
     build:
@@ -59,6 +60,7 @@ services:
     container_name: ghostscript_web
     networks:
       - ghostscript_network
+      - dokploy-network
     depends_on:
       - api
     ports:
@@ -66,10 +68,10 @@ services:
       - "${WEB_PORT:-8081}:80"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ghostscript-web-2025.rule=Host(`ghostscript.xyz`)"
-      - "traefik.http.routers.ghostscript-web-2025.tls=true"
-      - "traefik.http.routers.ghostscript-web-2025.tls.certresolver=letsencrypt"
-      - "traefik.http.services.ghostscript-web-2025.loadbalancer.server.port=80" 
+      - "traefik.http.routers.ghostscript-web.rule=Host(`ghostscript.xyz`)"
+      - "traefik.http.routers.ghostscript-web.tls=true"
+      - "traefik.http.routers.ghostscript-web.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ghostscript-web.loadbalancer.server.port=80" 
 
   mysql:
     image: mysql:8.0
@@ -142,4 +144,6 @@ volumes:
 networks:
   ghostscript_network:
     driver: bridge
+  dokploy-network:
+    external: true
 
