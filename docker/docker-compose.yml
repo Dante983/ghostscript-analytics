@@ -6,6 +6,7 @@ services:
     container_name: ghostscript_api
     networks:
       - ghostscript_network
+      - traefik
     depends_on:
       mysql:
         condition: service_healthy
@@ -39,37 +40,44 @@ services:
       GIN_MODE: ${GIN_MODE:-debug}
       JWT_SECRET: ${JWT_SECRET}
       CORS_ORIGINS: ${CORS_ORIGINS}
-    ports:
-      - "8000:8000"
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
       - "traefik.http.routers.ghostscript-api.rule=Host(`api.ghostscript.xyz`)"
+      - "traefik.http.routers.ghostscript-api.entrypoints=websecure"
       - "traefik.http.routers.ghostscript-api.tls=true"
       - "traefik.http.routers.ghostscript-api.tls.certresolver=letsencrypt"
-      - "traefik.http.services.ghostscript-api.loadbalancer.server.port=8000" 
+      - "traefik.http.services.ghostscript-api.loadbalancer.server.port=8000"
+      - "traefik.http.routers.ghostscript-api.service=ghostscript-api" 
 
   web:
     build:
       context: ../frontend
-      dockerfile: Dockerfile
+      dockerfile: ${FRONTEND_DOCKERFILE:-Dockerfile}
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://api:8000}
-        VITE_WS_URL: ${VITE_WS_URL:-ws://api:8000}
-        BUILD_ENV: ${PRODUCTION:-false}
+        VITE_API_URL: ${VITE_API_URL:-https://api.ghostscript.xyz}
+        VITE_WS_URL: ${VITE_WS_URL:-wss://api.ghostscript.xyz}
+        BUILD_ENV: ${PRODUCTION:-true}
     container_name: ghostscript_web
     networks:
       - ghostscript_network
+      - traefik
     depends_on:
       - api
-    ports:
-      # Development: 8081:80, Production: 80:80
-      - "${WEB_PORT:-8081}:80"
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
       - "traefik.http.routers.ghostscript-web.rule=Host(`ghostscript.xyz`)"
+      - "traefik.http.routers.ghostscript-web.entrypoints=websecure"
       - "traefik.http.routers.ghostscript-web.tls=true"
       - "traefik.http.routers.ghostscript-web.tls.certresolver=letsencrypt"
-      - "traefik.http.services.ghostscript-web.loadbalancer.server.port=80" 
+      - "traefik.http.services.ghostscript-web.loadbalancer.server.port=80"
+      - "traefik.http.routers.ghostscript-web.service=ghostscript-web"
+      # Redirect HTTP to HTTPS
+      - "traefik.http.routers.ghostscript-web-http.rule=Host(`ghostscript.xyz`)"
+      - "traefik.http.routers.ghostscript-web-http.entrypoints=web"
+      - "traefik.http.routers.ghostscript-web-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https" 
 
   mysql:
     image: mysql:8.0
@@ -142,4 +150,6 @@ volumes:
 networks:
   ghostscript_network:
     driver: bridge
+  traefik:
+    external: true
 
