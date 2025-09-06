@@ -53,7 +53,7 @@ services:
   web:
     build:
       context: ../frontend
-      dockerfile: ${FRONTEND_DOCKERFILE:-Dockerfile}
+      dockerfile: Dockerfile 
       args:
         VITE_API_URL: ${VITE_API_URL:-https://api.ghostscript.xyz}
         VITE_WS_URL: ${VITE_WS_URL:-wss://api.ghostscript.xyz}
