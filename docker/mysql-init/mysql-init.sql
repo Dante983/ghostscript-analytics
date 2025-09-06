@@ -9,7 +9,7 @@ USE ghostscript;
 
 -- Users table
 CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     first_name VARCHAR(100),
@@ -27,8 +27,8 @@ CREATE TABLE IF NOT EXISTS users (
 
 -- Websites table
 CREATE TABLE IF NOT EXISTS websites (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(255) NOT NULL,
     domain VARCHAR(255) NOT NULL,
     tracking_id VARCHAR(100) NOT NULL UNIQUE,
@@ -45,8 +45,8 @@ CREATE TABLE IF NOT EXISTS websites (
 
 -- API Keys table
 CREATE TABLE IF NOT EXISTS api_keys (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(255) NOT NULL,
     key_hash VARCHAR(255) NOT NULL UNIQUE,
     key_prefix VARCHAR(20) NOT NULL,
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS api_keys (
 
 -- Plans table
 CREATE TABLE IF NOT EXISTS plans (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     display_name VARCHAR(255) NOT NULL,
     description TEXT,
@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS plans (
     stripe_price_id_yearly VARCHAR(255),
     is_active BOOLEAN DEFAULT TRUE,
     sort_order INT DEFAULT 0,
+    plan_type VARCHAR(50) DEFAULT 'free',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_name (name),
@@ -89,9 +90,9 @@ CREATE TABLE IF NOT EXISTS plans (
 
 -- Subscriptions table
 CREATE TABLE IF NOT EXISTS subscriptions (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    plan_id INT NOT NULL,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    plan_id BIGINT UNSIGNED NOT NULL,
     stripe_subscription_id VARCHAR(255) UNIQUE,
     stripe_customer_id VARCHAR(255),
     status VARCHAR(50) NOT NULL DEFAULT 'inactive',
@@ -115,9 +116,9 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 
 -- Payments table
 CREATE TABLE IF NOT EXISTS payments (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    subscription_id INT,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    subscription_id BIGINT UNSIGNED,
     stripe_payment_intent_id VARCHAR(255) UNIQUE,
     stripe_invoice_id VARCHAR(255),
     amount DECIMAL(10,2) NOT NULL,
@@ -139,9 +140,9 @@ CREATE TABLE IF NOT EXISTS payments (
 
 -- Usage History table
 CREATE TABLE IF NOT EXISTS usage_histories (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    website_id INT,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    website_id BIGINT UNSIGNED,
     date DATE NOT NULL,
     page_views INT DEFAULT 0,
     unique_visitors INT DEFAULT 0,
@@ -157,15 +158,15 @@ CREATE TABLE IF NOT EXISTS usage_histories (
 );
 
 -- Insert default plans
-INSERT IGNORE INTO plans (name, display_name, description, price_monthly, price_yearly, page_views_limit, websites_limit, features, sort_order) VALUES
-('free', 'Free Plan', 'Perfect for personal projects and small websites', 0.00, 0.00, 10000, 3, JSON_ARRAY('Basic Analytics', 'Real-time Stats', '30-day Data Retention'), 1),
-('pro', 'Pro Plan', 'Great for growing businesses and professional websites', 29.00, 290.00, 500000, 20, JSON_ARRAY('Advanced Analytics', 'Custom Dashboards', '1-year Data Retention', 'Email Reports', 'API Access'), 2),
-('enterprise', 'Enterprise Plan', 'For large organizations with high-volume websites', 99.00, 990.00, -1, -1, JSON_ARRAY('Unlimited Everything', '2-year Data Retention', 'Priority Support', 'Custom Integrations', 'White-label Option'), 3);
+INSERT IGNORE INTO plans (name, display_name, description, price_monthly, price_yearly, page_views_limit, websites_limit, features, sort_order, plan_type) VALUES
+('free', 'Free Plan', 'Perfect for personal projects and small websites', 0.00, 0.00, 10000, 3, JSON_ARRAY('Basic Analytics', 'Real-time Stats', '30-day Data Retention'), 1, 'free'),
+('pro', 'Pro Plan', 'Great for growing businesses and professional websites', 29.00, 290.00, 500000, 20, JSON_ARRAY('Advanced Analytics', 'Custom Dashboards', '1-year Data Retention', 'Email Reports', 'API Access'), 2, 'pro'),
+('enterprise', 'Enterprise Plan', 'For large organizations with high-volume websites', 99.00, 990.00, -1, -1, JSON_ARRAY('Unlimited Everything', '2-year Data Retention', 'Priority Support', 'Custom Integrations', 'White-label Option'), 3, 'enterprise');
 
 -- Create admin user (password: admin123 - please change this immediately)
 INSERT IGNORE INTO users (email, password, first_name, last_name, is_active, is_verified, plan_type) VALUES 
 ('admin@ghostscript.local', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'User', TRUE, TRUE, 'enterprise');
 
 -- Grant privileges
-GRANT ALL PRIVILEGES ON ghostscript.* TO 'mysql'@'%';
+GRANT ALL PRIVILEGES ON ghostscript.* TO 'ghostscript'@'%';
 FLUSH PRIVILEGES;
