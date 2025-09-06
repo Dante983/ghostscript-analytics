@@ -25,7 +25,7 @@
       <!-- Privacy Policy Content -->
       <div class="glass dark:glass-dark rounded-2xl p-8 shadow-large fade-in-up">
         <div class="prose prose-slate dark:prose-invert max-w-none">
-          
+
           <!-- Introduction -->
           <div class="mb-8 p-6 bg-gradient-to-r from-blue-50/50 to-indigo-50/50 dark:from-slate-800/50 dark:to-slate-700/50 rounded-xl border border-blue-200/50 dark:border-blue-800/50">
             <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center">
@@ -209,7 +209,7 @@
             </p>
             <div class="p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
               <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Email Support</h3>
-              <p class="text-blue-600 dark:text-blue-400">privacy@ghostscript.com</p>
+              <p class="text-blue-600 dark:text-blue-400">savicn209@gmail.com</p>
             </div>
           </div>
 
@@ -292,7 +292,7 @@ const lastUpdated = ref('August 31, 2025')
   .prose h2 {
     font-size: 1.5rem;
   }
-  
+
   .prose p {
     font-size: 0.95rem;
   }

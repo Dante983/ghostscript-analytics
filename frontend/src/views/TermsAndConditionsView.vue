@@ -25,7 +25,7 @@
       <!-- Terms Content -->
       <div class="glass dark:glass-dark rounded-2xl p-4 sm:p-6 lg:p-8 shadow-large fade-in-up">
         <div class="prose prose-slate dark:prose-invert max-w-none">
-          
+
           <!-- Introduction -->
           <div class="mb-6 sm:mb-8 p-4 sm:p-6 bg-gradient-to-r from-blue-50/50 to-indigo-50/50 dark:from-slate-800/50 dark:to-slate-700/50 rounded-xl border border-blue-200/50 dark:border-blue-800/50">
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 sm:mb-4 flex items-center">
@@ -216,7 +216,9 @@
               Refund Policy
             </h2>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              We offer a 14-day money-back guarantee on all our paid plans. If you are not satisfied with our service, you can request a full refund within 14 days of your purchase. To request a refund, please contact our support team at support@ghostscript.com.
+              We offer a 14-day money-back guarantee on all our paid plans. If you are not satisfied
+              with our service, you can request a full refund within 14 days of your purchase. To
+              request a refund, please contact our support team at savicn209@gmail.com.
             </p>
           </div>
 
@@ -362,11 +364,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               <div class="p-3 sm:p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
                 <h3 class="font-semibold text-slate-900 dark:text-white mb-2 text-sm sm:text-base">Email Support</h3>
-                <p class="text-blue-600 dark:text-blue-400 text-sm sm:text-base">support@ghostscript.com</p>
+                <p class="text-blue-600 dark:text-blue-400 text-sm sm:text-base">savicn209@gmail.com</p>
               </div>
               <div class="p-3 sm:p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
                 <h3 class="font-semibold text-slate-900 dark:text-white mb-2 text-sm sm:text-base">Business Inquiries</h3>
-                <p class="text-blue-600 dark:text-blue-400 text-sm sm:text-base">business@ghostscript.com</p>
+                <p class="text-blue-600 dark:text-blue-400 text-sm sm:text-base">savicn209@gmail.com</p>
               </div>
             </div>
           </div>
