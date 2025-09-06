@@ -43,10 +43,10 @@ services:
       - "8000:8000"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ghostscript-api.rule=Host(`api.ghostscript.xyz`)"
-      - "traefik.http.routers.ghostscript-api.tls=true"
-      - "traefik.http.routers.ghostscript-api.tls.certresolver=letsencrypt"
-      - "traefik.http.services.ghostscript-api.loadbalancer.server.port=8000" 
+      - "traefik.http.routers.ghostscript-api-v2.rule=Host(`api.ghostscript.xyz`)"
+      - "traefik.http.routers.ghostscript-api-v2.tls=true"
+      - "traefik.http.routers.ghostscript-api-v2.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ghostscript-api-v2.loadbalancer.server.port=8000" 
 
   web:
     build:
@@ -66,10 +66,10 @@ services:
       - "${WEB_PORT:-8081}:80"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ghostscript-web.rule=Host(`ghostscript.xyz`)"
-      - "traefik.http.routers.ghostscript-web.tls=true"
-      - "traefik.http.routers.ghostscript-web.tls.certresolver=letsencrypt"
-      - "traefik.http.services.ghostscript-web.loadbalancer.server.port=80" 
+      - "traefik.http.routers.ghostscript-web-v2.rule=Host(`ghostscript.xyz`)"
+      - "traefik.http.routers.ghostscript-web-v2.tls=true"
+      - "traefik.http.routers.ghostscript-web-v2.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ghostscript-web-v2.loadbalancer.server.port=80" 
 
   mysql:
     image: mysql:8.0
