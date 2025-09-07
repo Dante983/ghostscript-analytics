@@ -7,7 +7,7 @@
       </p>
     </div>
 
-    <!-- Loading State -->
+    <!-- Loading State NOW-->
     <div v-if="privacyStore.loading" class="p-16 text-center">
       <div class="relative mb-6">
         <div class="w-16 h-16 border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400 rounded-full animate-spin mx-auto"></div>
@@ -35,7 +35,7 @@
       <!-- Cookie Banner Settings -->
       <div class="glass dark:glass-dark rounded-xl p-6 border border-white/20 dark:border-white/10">
         <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Cookie Banner Settings</h4>
-        
+
         <div class="space-y-6">
           <div class="flex items-center justify-between p-4 bg-white/50 dark:bg-slate-800/50 rounded-xl hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200">
             <div>
@@ -105,7 +105,7 @@
       <!-- Data Collection Settings -->
       <div class="glass dark:glass-dark rounded-xl p-6 border border-white/20 dark:border-white/10">
         <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Data Collection Settings</h4>
-        
+
         <div class="space-y-6">
           <div class="flex items-center justify-between p-4 bg-white/50 dark:bg-slate-800/50 rounded-xl hover:bg-white/70 dark:hover:bg-slate-700/50 transition-all duration-200">
                           <div>
@@ -250,7 +250,7 @@ const saveSettings = async () => {
   try {
     saving.value = true
     await privacyStore.updatePrivacySettings(props.websiteId, form)
-    
+
     // Show success message (you could add a toast notification here)
     console.log('Privacy settings saved successfully')
   } catch (error) {
