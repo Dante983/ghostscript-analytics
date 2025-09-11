@@ -242,16 +242,21 @@ const isFormValid = computed(() => {
 const handleSubmit = async () => {
   if (!isFormValid.value) return
 
-  const success = await authStore.register(form.value)
-  if (success) {
-    // Check if user came from pricing page with intended plan
-    const intendedPlan = localStorage.getItem('intended_plan')
-    if (intendedPlan) {
-      // Keep the intended plan for pricing page to handle
-      router.push('/pricing')
+  const result = await authStore.register(form.value)
+  if (result.success) {
+    if (result.requiresConfirmation) {
+      // Redirect to email confirmation page
+      router.push('/email-confirmation')
     } else {
-      // Regular registration flow - go to dashboard
-      router.push('/dashboard')
+      // Check if user came from pricing page with intended plan
+      const intendedPlan = localStorage.getItem('intended_plan')
+      if (intendedPlan) {
+        // Keep the intended plan for pricing page to handle
+        router.push('/pricing')
+      } else {
+        // Regular registration flow - go to dashboard
+        router.push('/dashboard')
+      }
     }
   }
 }

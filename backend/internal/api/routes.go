@@ -90,6 +90,8 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			public.POST("/auth/register", auth.Register)
 			public.POST("/auth/login", auth.Login)
 			public.POST("/auth/forgot-password", auth.ForgotPassword)
+			public.GET("/auth/confirm-email", auth.ConfirmEmail)
+			public.POST("/auth/resend-confirmation", auth.ResendConfirmationEmail)
 
 			// Tracking endpoints (public - for website tracking)
 			public.POST("/track/pageview", trackingHandlers.TrackPageView)

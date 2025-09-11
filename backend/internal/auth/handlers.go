@@ -1,12 +1,15 @@
 package auth
 
 import (
+	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"time"
 
 	"ghostscript-analytics/internal/database"
 	"ghostscript-analytics/internal/models"
+	"ghostscript-analytics/internal/services"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -74,15 +77,21 @@ func Register(c *gin.Context) {
 		return
 	}
 
+	// Generate email confirmation token
+	confirmationToken := strings.ReplaceAll(uuid.New().String(), "-", "")
+	confirmationExpires := time.Now().Add(24 * time.Hour) // Token expires in 24 hours
+
 	// Create user
 	user := models.User{
-		Email:      req.Email,
-		Password:   hashedPassword,
-		FirstName:  req.FirstName,
-		LastName:   req.LastName,
-		IsActive:   true,
-		IsVerified: false, // TODO: Implement email verification
-		PlanType:   models.PlanTypeFree,
+		Email:                    req.Email,
+		Password:                 hashedPassword,
+		FirstName:                req.FirstName,
+		LastName:                 req.LastName,
+		IsActive:                 true,
+		IsVerified:               false,
+		PlanType:                 models.PlanTypeFree,
+		EmailConfirmationToken:   confirmationToken,
+		EmailConfirmationExpires: &confirmationExpires,
 	}
 
 	if err := db.Create(&user).Error; err != nil {
@@ -90,19 +99,31 @@ func Register(c *gin.Context) {
 		return
 	}
 
-	// Generate JWT token
-	token, err := GenerateToken(user.ID, user.Email)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
-		return
+	// Send confirmation email
+	emailService := services.GetEmailService()
+	if emailService != nil {
+		// Try to send the actual email
+		if err := emailService.SendConfirmationEmail(user.Email, user.FirstName, confirmationToken); err != nil {
+			log.Printf("Failed to send confirmation email to %s: %v", user.Email, err)
+			// Fall back to logging the URL for development
+			confirmationURL := fmt.Sprintf("%s/confirm-email?token=%s", "http://localhost:3000", confirmationToken)
+			log.Printf("Email confirmation URL for %s: %s", user.Email, confirmationURL)
+		} else {
+			log.Printf("Confirmation email sent successfully to %s", user.Email)
+		}
+	} else {
+		// Email service not initialized, log the URL for development
+		confirmationURL := fmt.Sprintf("%s/confirm-email?token=%s", "http://localhost:3000", confirmationToken)
+		log.Printf("Email service not available. Confirmation URL for %s: %s", user.Email, confirmationURL)
 	}
 
 	// Remove password from response
 	user.Password = ""
 
-	c.JSON(http.StatusCreated, AuthResponse{
-		Token: token,
-		User:  user,
+	c.JSON(http.StatusCreated, gin.H{
+		"message":               "Registration successful! Please check your email to confirm your account.",
+		"user":                  user,
+		"requires_confirmation": true,
 	})
 }
 
@@ -125,6 +146,15 @@ func Login(c *gin.Context) {
 	// Check if user is active
 	if !user.IsActive {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Account is deactivated"})
+		return
+	}
+
+	// Check if email is verified
+	if !user.IsVerified {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error":                 "Please verify your email address before logging in",
+			"requires_verification": true,
+		})
 		return
 	}
 
@@ -236,6 +266,131 @@ func ForgotPassword(c *gin.Context) {
 	// TODO: Implement password reset logic with email
 	// For now, just return success to avoid revealing if email exists
 	c.JSON(http.StatusOK, gin.H{"message": "If the email exists, a password reset link has been sent"})
+}
+
+// ConfirmEmail handles email confirmation
+func ConfirmEmail(c *gin.Context) {
+	token := c.Query("token")
+	if token == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Confirmation token is required"})
+		return
+	}
+
+	db := database.GetDB()
+	if db == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Database not available"})
+		return
+	}
+
+	// Find user by confirmation token
+	var user models.User
+	if err := db.Where("email_confirmation_token = ?", token).First(&user).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Invalid or expired confirmation token"})
+		return
+	}
+
+	// Check if token is expired
+	if user.EmailConfirmationExpires != nil && time.Now().After(*user.EmailConfirmationExpires) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Confirmation token has expired"})
+		return
+	}
+
+	// Check if user is already verified
+	if user.IsVerified {
+		c.JSON(http.StatusOK, gin.H{"message": "Email already confirmed"})
+		return
+	}
+
+	// Update user to verified status
+	user.IsVerified = true
+	user.EmailConfirmationToken = "" // Clear the token
+	user.EmailConfirmationExpires = nil
+
+	if err := db.Save(&user).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to confirm email"})
+		return
+	}
+
+	// Generate JWT token for immediate login
+	token, err := GenerateToken(user.ID, user.Email)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
+		return
+	}
+
+	// Remove password from response
+	user.Password = ""
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Email confirmed successfully!",
+		"token":   token,
+		"user":    user,
+	})
+}
+
+// ResendConfirmationEmail handles resending confirmation email
+func ResendConfirmationEmail(c *gin.Context) {
+	var req struct {
+		Email string `json:"email" binding:"required,email"`
+	}
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request data"})
+		return
+	}
+
+	db := database.GetDB()
+	if db == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Database not available"})
+		return
+	}
+
+	// Find user by email
+	var user models.User
+	if err := db.Where("email = ?", req.Email).First(&user).Error; err != nil {
+		// Don't reveal if email exists or not
+		c.JSON(http.StatusOK, gin.H{"message": "If the email exists and is not confirmed, a new confirmation email has been sent"})
+		return
+	}
+
+	// Check if user is already verified
+	if user.IsVerified {
+		c.JSON(http.StatusOK, gin.H{"message": "Email already confirmed"})
+		return
+	}
+
+	// Generate new confirmation token
+	confirmationToken := strings.ReplaceAll(uuid.New().String(), "-", "")
+	confirmationExpires := time.Now().Add(24 * time.Hour)
+
+	// Update user with new token
+	user.EmailConfirmationToken = confirmationToken
+	user.EmailConfirmationExpires = &confirmationExpires
+
+	if err := db.Save(&user).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update confirmation token"})
+		return
+	}
+
+	// Send confirmation email
+	emailService := services.GetEmailService()
+	if emailService != nil {
+		// Try to send the actual email
+		if err := emailService.SendConfirmationEmail(user.Email, user.FirstName, confirmationToken); err != nil {
+			log.Printf("Failed to resend confirmation email to %s: %v", user.Email, err)
+			// Fall back to logging the URL for development
+			confirmationURL := fmt.Sprintf("%s/confirm-email?token=%s", "http://localhost:3000", confirmationToken)
+			log.Printf("Resent email confirmation URL for %s: %s", user.Email, confirmationURL)
+		} else {
+			log.Printf("Confirmation email resent successfully to %s", user.Email)
+		}
+	} else {
+		// Email service not initialized, log the URL for development
+		confirmationURL := fmt.Sprintf("%s/confirm-email?token=%s", "http://localhost:3000", confirmationToken)
+		log.Printf("Email service not available. Resent confirmation URL for %s: %s", user.Email, confirmationURL)
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "If the email exists and is not confirmed, a new confirmation email has been sent"})
 }
 
 // GenerateAPIKey creates a new API key for the user

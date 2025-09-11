@@ -3,6 +3,8 @@ import { useAuthStore } from '../stores/auth'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
+import EmailConfirmationView from '../views/EmailConfirmationView.vue'
+import EmailConfirmedView from '../views/EmailConfirmedView.vue'
 import DashboardView from '../views/DashboardView.vue'
 
 const router = createRouter({
@@ -32,6 +34,18 @@ const router = createRouter({
       path: '/register',
       name: 'register',
       component: RegisterView,
+      meta: { requiresGuest: true }
+    },
+    {
+      path: '/email-confirmation',
+      name: 'email-confirmation',
+      component: EmailConfirmationView,
+      meta: { requiresGuest: true }
+    },
+    {
+      path: '/confirm-email',
+      name: 'confirm-email',
+      component: EmailConfirmedView,
       meta: { requiresGuest: true }
     },
     {

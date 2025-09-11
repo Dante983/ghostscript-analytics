@@ -74,7 +74,17 @@
               <div class="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg mr-3">
                 <ExclamationTriangleIcon class="h-5 w-5 text-red-600 dark:text-red-400" />
               </div>
-              <p class="text-red-700 dark:text-red-300 text-sm font-medium">{{ authStore.error }}</p>
+              <div class="flex-1">
+                <p class="text-red-700 dark:text-red-300 text-sm font-medium">{{ authStore.error }}</p>
+                <div v-if="showEmailVerificationPrompt" class="mt-3">
+                  <button
+                    @click="goToEmailConfirmation"
+                    class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold transition-colors hover:underline"
+                  >
+                    Resend confirmation email
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -142,6 +152,7 @@ const form = ref<LoginCredentials>({
 })
 
 const showPassword = ref(false)
+const showEmailVerificationPrompt = ref(false)
 
 const isFormValid = computed(() => {
   return form.value.email.trim() !== '' && form.value.password.trim() !== ''
@@ -161,7 +172,29 @@ const handleSubmit = async () => {
       // Regular login flow - go to dashboard
       router.push('/dashboard')
     }
+  } else {
+    // Check if the error is about email verification
+    showEmailVerificationPrompt.value = authStore.error?.includes('verify your email') || false
   }
+}
+
+const goToEmailConfirmation = () => {
+  // Store the email for the confirmation page
+  if (form.value.email) {
+    // We'll need to create a user object with the email for the confirmation page
+    authStore.setUser({
+      id: 0,
+      email: form.value.email,
+      first_name: '',
+      last_name: '',
+      is_active: true,
+      is_verified: false,
+      plan_type: 'free',
+      created_at: '',
+      updated_at: ''
+    })
+  }
+  router.push('/email-confirmation')
 }
 
 // Clear any existing errors on mount

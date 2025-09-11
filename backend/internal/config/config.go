@@ -17,6 +17,7 @@ type Config struct {
 	ClickHouse  ClickHouseConfig
 	Redis       RedisConfig
 	Paddle      PaddleConfig
+	Email       EmailConfig
 	CORSOrigins []string
 	// Tracking configuration
 	AllowedOrigins []string
@@ -52,6 +53,16 @@ type PaddleConfig struct {
 	PriceIDPro        string
 	PriceIDEnterprise string
 	Environment       string // "sandbox" or "production"
+}
+
+type EmailConfig struct {
+	SMTPHost     string
+	SMTPPort     string
+	SMTPUsername string
+	SMTPPassword string
+	FromEmail    string
+	FromName     string
+	BaseURL      string
 }
 
 func Load() *Config {
@@ -107,6 +118,15 @@ func Load() *Config {
 			PriceIDPro:        getEnv("PADDLE_PRICE_ID_PRO", ""),
 			PriceIDEnterprise: getEnv("PADDLE_PRICE_ID_ENTERPRISE", ""),
 			Environment:       getEnv("PADDLE_ENVIRONMENT", "sandbox"),
+		},
+		Email: EmailConfig{
+			SMTPHost:     getEnv("SMTP_HOST", "smtp.gmail.com"),
+			SMTPPort:     getEnv("SMTP_PORT", "587"),
+			SMTPUsername: getEnv("SMTP_USERNAME", ""),
+			SMTPPassword: getEnv("SMTP_PASSWORD", ""),
+			FromEmail:    getEnv("FROM_EMAIL", "noreply@ghostscript-analytics.com"),
+			FromName:     getEnv("FROM_NAME", "Ghostscript Analytics"),
+			BaseURL:      getEnv("BASE_URL", "http://localhost:3000"),
 		},
 		CORSOrigins: strings.Split(getEnv("CORS_ORIGINS", "http://localhost:3000"), ","),
 	}
