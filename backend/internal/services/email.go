@@ -2,6 +2,7 @@ package services
 
 import (
 	"bytes"
+	"crypto/tls"
 	"fmt"
 	"html/template"
 	"net/smtp"
@@ -47,9 +48,72 @@ func (es *EmailService) SendEmail(to, subject, body string) error {
 
 	// Send the email
 	addr := fmt.Sprintf("%s:%d", es.config.SMTPHost, port)
-	err = smtp.SendMail(addr, auth, es.config.FromEmail, []string{to}, []byte(message))
+
+	// Use different methods based on port
+	if port == 465 {
+		// SSL connection for port 465
+		return es.sendEmailSSL(addr, auth, es.config.FromEmail, []string{to}, []byte(message))
+	} else {
+		// TLS connection for port 587
+		err = smtp.SendMail(addr, auth, es.config.FromEmail, []string{to}, []byte(message))
+		if err != nil {
+			return fmt.Errorf("failed to send email: %v", err)
+		}
+	}
+
+	return nil
+}
+
+// sendEmailSSL sends email using SSL connection (port 465)
+func (es *EmailService) sendEmailSSL(addr string, auth smtp.Auth, from string, to []string, msg []byte) error {
+	// Connect to the server with SSL
+	conn, err := tls.Dial("tcp", addr, &tls.Config{
+		ServerName:         es.config.SMTPHost,
+		InsecureSkipVerify: false,
+	})
 	if err != nil {
-		return fmt.Errorf("failed to send email: %v", err)
+		return fmt.Errorf("failed to connect to SMTP server: %v", err)
+	}
+	defer conn.Close()
+
+	// Create SMTP client
+	client, err := smtp.NewClient(conn, es.config.SMTPHost)
+	if err != nil {
+		return fmt.Errorf("failed to create SMTP client: %v", err)
+	}
+	defer client.Quit()
+
+	// Authenticate
+	if err = client.Auth(auth); err != nil {
+		return fmt.Errorf("SMTP authentication failed: %v", err)
+	}
+
+	// Set sender
+	if err = client.Mail(from); err != nil {
+		return fmt.Errorf("failed to set sender: %v", err)
+	}
+
+	// Set recipients
+	for _, addr := range to {
+		if err = client.Rcpt(addr); err != nil {
+			return fmt.Errorf("failed to set recipient %s: %v", addr, err)
+		}
+	}
+
+	// Send email data
+	writer, err := client.Data()
+	if err != nil {
+		return fmt.Errorf("failed to get data writer: %v", err)
+	}
+
+	_, err = writer.Write(msg)
+	if err != nil {
+		return fmt.Errorf("failed to write email data: %v", err)
+	}
+
+	err = writer.Close()
+	if err != nil {
+		return fmt.Errorf("failed to close data writer: %v", err)
 	}
 
 	return nil
