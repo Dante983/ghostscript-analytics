@@ -209,7 +209,7 @@
             </p>
             <div class="p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
               <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Email Support</h3>
-              <p class="text-blue-600 dark:text-blue-400">savicn209@gmail.com</p>
+              <p class="text-blue-600 dark:text-blue-400">support@ghostscript.xyz</p>
             </div>
           </div>
 

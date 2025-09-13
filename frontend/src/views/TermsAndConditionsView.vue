@@ -218,7 +218,7 @@
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
               We offer a 14-day money-back guarantee on all our paid plans. If you are not satisfied
               with our service, you can request a full refund within 14 days of your purchase. To
-              request a refund, please contact our support team at savicn209@gmail.com.
+              request a refund, please contact our support team at billing@ghostscript.com.
             </p>
           </div>
 
@@ -364,11 +364,13 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               <div class="p-3 sm:p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
                 <h3 class="font-semibold text-slate-900 dark:text-white mb-2 text-sm sm:text-base">Email Support</h3>
-                <p class="text-blue-600 dark:text-blue-400 text-sm sm:text-base">savicn209@gmail.com</p>
+                <p class="text-blue-600 dark:text-blue-400 text-sm
+                  sm:text-base">support@ghostscript.xyz</p>
               </div>
               <div class="p-3 sm:p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
                 <h3 class="font-semibold text-slate-900 dark:text-white mb-2 text-sm sm:text-base">Business Inquiries</h3>
-                <p class="text-blue-600 dark:text-blue-400 text-sm sm:text-base">savicn209@gmail.com</p>
+                <p class="text-blue-600 dark:text-blue-400 text-sm
+                  sm:text-base">nikola@ghostscript.xyz</p>
               </div>
             </div>
           </div>
