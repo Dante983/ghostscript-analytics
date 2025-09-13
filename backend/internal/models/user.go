@@ -19,6 +19,10 @@ type User struct {
 	UpdatedAt  time.Time      `json:"updated_at"`
 	DeletedAt  gorm.DeletedAt `json:"-" gorm:"index"`
 
+	// Email confirmation
+	EmailConfirmationToken   string     `json:"-" gorm:"type:varchar(255);uniqueIndex"`
+	EmailConfirmationExpires *time.Time `json:"-"`
+
 	// Paddle integration
 	PaddleCustomerID string `json:"paddle_customer_id,omitempty" gorm:"type:varchar(255)"`
 

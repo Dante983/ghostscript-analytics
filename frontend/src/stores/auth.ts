@@ -32,6 +32,13 @@ export interface AuthResponse {
   user: User
 }
 
+export interface RegisterResponse {
+  message: string
+  user: User
+  requires_confirmation?: boolean
+  token?: string
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
   const token = ref<string | null>(localStorage.getItem('auth_token'))
@@ -83,24 +90,33 @@ export const useAuthStore = defineStore('auth', () => {
     setAuthHeader(null)
   }
 
-  const register = async (credentials: RegisterCredentials): Promise<boolean> => {
+  const register = async (credentials: RegisterCredentials): Promise<{ success: boolean; requiresConfirmation?: boolean }> => {
     try {
       isLoading.value = true
       error.value = null
 
-      const response = await axios.post<AuthResponse>(
+      const response = await axios.post<RegisterResponse>(
         getApiUrl('/auth/register'),
         credentials
       )
 
-      setToken(response.data.token)
+      // Check if email confirmation is required
+      if (response.data.requires_confirmation) {
+        setUser(response.data.user)
+        return { success: true, requiresConfirmation: true }
+      }
+
+      // If no confirmation required, set token and user
+      if (response.data.token) {
+        setToken(response.data.token)
+      }
       setUser(response.data.user)
       
-      return true
+      return { success: true, requiresConfirmation: false }
     } catch (err: any) {
       const message = err.response?.data?.error || 'Registration failed'
       setError(message)
-      return false
+      return { success: false, requiresConfirmation: false }
     } finally {
       isLoading.value = false
     }
@@ -167,6 +183,26 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  const resendConfirmationEmail = async (email: string): Promise<boolean> => {
+    try {
+      isLoading.value = true
+      error.value = null
+
+      await axios.post(
+        getApiUrl('/auth/resend-confirmation'),
+        { email }
+      )
+
+      return true
+    } catch (err: any) {
+      const message = err.response?.data?.error || 'Failed to resend confirmation email'
+      setError(message)
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   // Initialize user if token exists
   const initialize = async () => {
     if (token.value && !user.value) {
@@ -191,8 +227,11 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     fetchProfile,
     updateProfile,
+    resendConfirmationEmail,
     initialize,
     setError,
+    setUser,
+    setToken,
     clearAuth
   }
 })

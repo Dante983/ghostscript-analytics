@@ -7,6 +7,7 @@ import (
 	"ghostscript-analytics/internal/api"
 	"ghostscript-analytics/internal/config"
 	"ghostscript-analytics/internal/database"
+	"ghostscript-analytics/internal/services"
 )
 
 func main() {
@@ -41,6 +42,10 @@ func main() {
 	if err := database.InitRedis(cfg); err != nil {
 		log.Fatalf("Failed to initialize Redis: %v", err)
 	}
+
+	// Initialize Email Service
+	services.InitEmailService(cfg)
+	log.Println("✅ Email service initialized")
 
 	// Setup routes
 	router := api.SetupRoutes(cfg)
