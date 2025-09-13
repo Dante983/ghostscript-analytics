@@ -20,7 +20,7 @@ type User struct {
 	DeletedAt  gorm.DeletedAt `json:"-" gorm:"index"`
 
 	// Email confirmation
-	EmailConfirmationToken   string     `json:"-" gorm:"type:varchar(255);uniqueIndex"`
+	EmailConfirmationToken   *string    `json:"-" gorm:"type:varchar(255);uniqueIndex"`
 	EmailConfirmationExpires *time.Time `json:"-"`
 
 	// Paddle integration
