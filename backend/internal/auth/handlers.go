@@ -90,7 +90,7 @@ func Register(c *gin.Context) {
 		IsActive:                 true,
 		IsVerified:               false,
 		PlanType:                 models.PlanTypeFree,
-		EmailConfirmationToken:   confirmationToken,
+		EmailConfirmationToken:   &confirmationToken,
 		EmailConfirmationExpires: &confirmationExpires,
 	}
 
@@ -303,7 +303,7 @@ func ConfirmEmail(c *gin.Context) {
 
 	// Update user to verified status
 	user.IsVerified = true
-	user.EmailConfirmationToken = "" // Clear the token
+	user.EmailConfirmationToken = nil // Clear the token (use NULL to avoid unique constraint issues)
 	user.EmailConfirmationExpires = nil
 
 	if err := db.Save(&user).Error; err != nil {
@@ -364,7 +364,7 @@ func ResendConfirmationEmail(c *gin.Context) {
 	confirmationExpires := time.Now().Add(24 * time.Hour)
 
 	// Update user with new token
-	user.EmailConfirmationToken = confirmationToken
+	user.EmailConfirmationToken = &confirmationToken
 	user.EmailConfirmationExpires = &confirmationExpires
 
 	if err := db.Save(&user).Error; err != nil {
