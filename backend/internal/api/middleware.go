@@ -97,13 +97,22 @@ func init() {
 func SetupCORS(cfg *config.Config) gin.HandlerFunc {
 	return cors.New(cors.Config{
 		AllowOriginFunc: func(origin string) bool {
-			// Allow all origins for tracking endpoints
-			return true
+			// Allow configured origins
+			for _, allowedOrigin := range cfg.CORSOrigins {
+				if allowedOrigin == "*" || allowedOrigin == origin {
+					return true
+				}
+			}
+			// Allow all origins for tracking endpoints in development
+			if cfg.GinMode == "debug" {
+				return true
+			}
+			return false
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization", "DNT", "X-Requested-With"},
 		ExposeHeaders:    []string{"Content-Length", "X-RateLimit-Limit", "X-RateLimit-Remaining"},
-		AllowCredentials: false, // Don't need credentials for tracking
+		AllowCredentials: true, // Allow credentials for authenticated requests
 		MaxAge:           12 * time.Hour,
 	})
 }
