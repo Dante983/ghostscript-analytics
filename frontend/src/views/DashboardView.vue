@@ -183,6 +183,13 @@
                   View Analytics
                 </button>
                 <button
+                  @click="showTrackingScriptModal(website)"
+                  class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-all duration-200 hover-lift text-center flex items-center justify-center space-x-1"
+                >
+                  <CodeBracketIcon class="h-4 w-4" />
+                  <span>Get Script</span>
+                </button>
+                <button
                   @click="editWebsite(website)"
                   class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all duration-200 hover-lift text-center"
                 >
@@ -216,7 +223,7 @@
 
     <!-- Create Website Modal -->
     <Transition name="modal" appear>
-      <div v-if="showCreateModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div v-if="showCreateModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 99999 !important;">
         <div class="glass dark:glass-dark rounded-2xl shadow-2xl max-w-lg w-full border border-white/20 dark:border-white/10 overflow-hidden max-h-[90vh] overflow-y-auto">
           <!-- Modal Header -->
           <div class="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-gradient-to-r from-blue-50/80 to-indigo-50/80 dark:from-slate-800/80 dark:to-slate-700/80 border-b border-slate-200/50 dark:border-slate-700/50">
@@ -280,7 +287,7 @@
 
     <!-- Edit Website Modal -->
     <Transition name="modal" appear>
-      <div v-if="showEditModal && editingWebsite" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div v-if="showEditModal && editingWebsite" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 99999 !important;">
         <div class="glass dark:glass-dark rounded-2xl shadow-2xl max-w-lg w-full border border-white/20 dark:border-white/10 overflow-hidden max-h-[90vh] overflow-y-auto">
           <!-- Modal Header -->
           <div class="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 bg-gradient-to-r from-purple-50/80 to-pink-50/80 dark:from-slate-800/80 dark:to-slate-700/80 border-b border-slate-200/50 dark:border-slate-700/50">
@@ -339,6 +346,57 @@
         </div>
       </div>
     </Transition>
+
+    <!-- Setup Wizard -->
+    <Transition name="modal" appear>
+      <div v-if="showSetupWizard && newlyCreatedWebsite" style="z-index: 99999 !important;">
+        <SetupWizard
+          :website="newlyCreatedWebsite"
+          @close="closeSetupWizard"
+          @finish="finishSetupWizard"
+        />
+      </div>
+    </Transition>
+
+    <!-- Tracking Script Modal -->
+    <Transition name="modal" appear>
+      <div v-if="showTrackingScript && selectedWebsite" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 99999 !important;">
+        <div class="glass dark:glass-dark rounded-2xl shadow-2xl max-w-4xl w-full border border-white/20 dark:border-white/10 overflow-hidden max-h-[95vh] overflow-y-auto">
+          <!-- Modal Header -->
+          <div class="px-6 lg:px-8 py-6 bg-gradient-to-r from-green-50/80 to-emerald-50/80 dark:from-slate-800/80 dark:to-slate-700/80 border-b border-slate-200/50 dark:border-slate-700/50">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                  Tracking Script for {{ selectedWebsite.name }}
+                </h3>
+                <p class="text-slate-600 dark:text-slate-400">
+                  Copy and install this script on your website to start collecting analytics.
+                </p>
+              </div>
+              <button
+                @click="closeTrackingScript"
+                class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200"
+              >
+                <XMarkIcon class="h-6 w-6" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Modal Content -->
+          <div class="p-6 lg:p-8">
+            <TrackingScriptDisplay
+              :tracking-id="selectedWebsite.tracking_id"
+              title=""
+              description=""
+              :show-view-analytics="true"
+              close-button-text="Close"
+              @view-analytics="viewAnalytics(selectedWebsite)"
+              @close="closeTrackingScript"
+            />
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -347,12 +405,16 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useWebsiteStore, type Website, type CreateWebsiteRequest, type UpdateWebsiteRequest } from '../stores/website'
+import SetupWizard from '../components/SetupWizard.vue'
+import TrackingScriptDisplay from '../components/TrackingScriptDisplay.vue'
 import {
   GlobeAltIcon,
   CheckCircleIcon,
   UserIcon,
   PlusIcon,
-  ExclamationTriangleIcon
+  ExclamationTriangleIcon,
+  CodeBracketIcon,
+  XMarkIcon
 } from '@heroicons/vue/24/outline'
 
 const router = useRouter()
@@ -362,7 +424,11 @@ const websiteStore = useWebsiteStore()
 // Modal states
 const showCreateModal = ref(false)
 const showEditModal = ref(false)
+const showSetupWizard = ref(false)
+const showTrackingScript = ref(false)
 const editingWebsite = ref<Website | null>(null)
+const selectedWebsite = ref<Website | null>(null)
+const newlyCreatedWebsite = ref<Website | null>(null)
 
 // Form data
 const createForm = ref<CreateWebsiteRequest>({
@@ -386,6 +452,12 @@ const handleCreateWebsite = async () => {
   if (website) {
     showCreateModal.value = false
     createForm.value = { name: '', domain: '' }
+    
+    // Show setup wizard for first-time users or if this is their first website
+    if (websiteStore.websites.length === 1) {
+      newlyCreatedWebsite.value = website
+      showSetupWizard.value = true
+    }
   }
 }
 
@@ -417,6 +489,26 @@ const deleteWebsite = async (website: Website) => {
 const viewAnalytics = (website: Website) => {
   websiteStore.setCurrentWebsite(website)
   router.push(`/analytics/${website.tracking_id}`)
+}
+
+const showTrackingScriptModal = (website: Website) => {
+  selectedWebsite.value = website
+  showTrackingScript.value = true
+}
+
+const closeSetupWizard = () => {
+  showSetupWizard.value = false
+  newlyCreatedWebsite.value = null
+}
+
+const finishSetupWizard = () => {
+  showSetupWizard.value = false
+  newlyCreatedWebsite.value = null
+}
+
+const closeTrackingScript = () => {
+  showTrackingScript.value = false
+  selectedWebsite.value = null
 }
 
 // Initialize

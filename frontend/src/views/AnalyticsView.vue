@@ -5,6 +5,39 @@
       <div class="absolute -top-40 -right-40 w-96 h-96 gradient-secondary rounded-full opacity-10 blur-3xl animate-pulse"></div>
     </div>
 
+    <!-- Header -->
+    <header v-if="currentWebsite" class="relative z-10 glass dark:glass-dark shadow-large border-b border-white/20 dark:border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+          <div class="flex items-center">
+            <button
+              @click="$router.push('/dashboard')"
+              class="p-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 mr-4 rounded-xl hover:bg-white/50 dark:hover:bg-slate-800/50 transition-all duration-200 hover-lift"
+            >
+              <ArrowLeftIcon class="h-6 w-6" />
+            </button>
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
+                {{ currentWebsite.name }}
+              </h1>
+              <p class="text-slate-600 dark:text-slate-400">{{ currentWebsite.domain }}</p>
+            </div>
+          </div>
+          
+          <!-- Header Actions -->
+          <div class="flex items-center space-x-4">
+            <button
+              @click="showTrackingScript = true"
+              class="btn-modern px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl hover:shadow-glow-green transition-all duration-300 text-sm font-semibold hover-lift flex items-center space-x-2"
+            >
+              <CodeBracketIcon class="h-5 w-5" />
+              <span>Get Script</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
     <!-- Main Content -->
     <main class="relative z-10 space-y-6 sm:space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <!-- Navigation Tabs -->
@@ -68,6 +101,45 @@
         </button>
       </div>
     </main>
+
+    <!-- Tracking Script Modal -->
+    <Transition name="modal" appear>
+      <div v-if="showTrackingScript && currentWebsite" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 99999 !important;">
+        <div class="glass dark:glass-dark rounded-2xl shadow-2xl max-w-4xl w-full border border-white/20 dark:border-white/10 overflow-hidden max-h-[95vh] overflow-y-auto">
+          <!-- Modal Header -->
+          <div class="px-6 lg:px-8 py-6 bg-gradient-to-r from-green-50/80 to-emerald-50/80 dark:from-slate-800/80 dark:to-slate-700/80 border-b border-slate-200/50 dark:border-slate-700/50">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                  Tracking Script for {{ currentWebsite.name }}
+                </h3>
+                <p class="text-slate-600 dark:text-slate-400">
+                  Copy and install this script on your website to start collecting analytics.
+                </p>
+              </div>
+              <button
+                @click="showTrackingScript = false"
+                class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200"
+              >
+                <XMarkIcon class="h-6 w-6" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Modal Content -->
+          <div class="p-6 lg:p-8">
+            <TrackingScriptDisplay
+              :tracking-id="currentWebsite.tracking_id"
+              title=""
+              description=""
+              :show-view-analytics="false"
+              close-button-text="Close"
+              @close="showTrackingScript = false"
+            />
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -78,7 +150,8 @@ import { useAuthStore } from '../stores/auth'
 import { useWebsiteStore } from '../stores/website'
 import RealtimeStats from '../components/RealtimeStats.vue'
 import AnalyticsDetailView from './AnalyticsDetailView.vue'
-import { ArrowLeftIcon, GlobeAltIcon } from '@heroicons/vue/24/outline'
+import TrackingScriptDisplay from '../components/TrackingScriptDisplay.vue'
+import { ArrowLeftIcon, GlobeAltIcon, CodeBracketIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
 const router = useRouter()
@@ -86,6 +159,7 @@ const authStore = useAuthStore()
 const websiteStore = useWebsiteStore()
 
 const activeTab = ref('realtime')
+const showTrackingScript = ref(false)
 const websiteId = computed(() => route.params.websiteId as string)
 
 const currentWebsite = computed(() => {

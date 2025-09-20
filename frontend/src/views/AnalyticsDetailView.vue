@@ -38,6 +38,15 @@
             </select>
             
             <button
+              v-if="currentWebsite"
+              @click="showTrackingScript = true"
+              class="btn-modern px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl hover:shadow-glow-green transition-all duration-300 text-sm font-semibold hover-lift flex items-center space-x-2"
+            >
+              <CodeBracketIcon class="h-5 w-5" />
+              <span>Get Script</span>
+            </button>
+            
+            <button
               @click="refreshData"
               :disabled="analyticsStore.isLoading"
               class="btn-modern px-4 py-3 gradient-secondary text-white rounded-xl hover:shadow-glow-purple transition-all duration-300 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover-lift flex items-center space-x-2"
@@ -336,6 +345,45 @@
         </button>
       </div>
     </main>
+
+    <!-- Tracking Script Modal -->
+    <Transition name="modal" appear>
+      <div v-if="showTrackingScript && currentWebsite" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" style="z-index: 99999 !important;">
+        <div class="glass dark:glass-dark rounded-2xl shadow-2xl max-w-4xl w-full border border-white/20 dark:border-white/10 overflow-hidden max-h-[95vh] overflow-y-auto">
+          <!-- Modal Header -->
+          <div class="px-6 lg:px-8 py-6 bg-gradient-to-r from-green-50/80 to-emerald-50/80 dark:from-slate-800/80 dark:to-slate-700/80 border-b border-slate-200/50 dark:border-slate-700/50">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                  Tracking Script for {{ currentWebsite.name }}
+                </h3>
+                <p class="text-slate-600 dark:text-slate-400">
+                  Copy and install this script on your website to start collecting analytics.
+                </p>
+              </div>
+              <button
+                @click="showTrackingScript = false"
+                class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200"
+              >
+                <XMarkIcon class="h-6 w-6" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Modal Content -->
+          <div class="p-6 lg:p-8">
+            <TrackingScriptDisplay
+              :tracking-id="currentWebsite.tracking_id"
+              title=""
+              description=""
+              :show-view-analytics="false"
+              close-button-text="Close"
+              @close="showTrackingScript = false"
+            />
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -348,6 +396,7 @@ import { useAnalyticsStore } from '../stores/analytics'
 import LineChart from '../components/charts/LineChart.vue'
 import BarChart from '../components/charts/BarChart.vue'
 import DoughnutChart from '../components/charts/DoughnutChart.vue'
+import TrackingScriptDisplay from '../components/TrackingScriptDisplay.vue'
 
 import {
   ArrowLeftIcon,
@@ -356,7 +405,9 @@ import {
   UsersIcon,
   ClockIcon,
   ChartBarIcon,
-  ExclamationTriangleIcon
+  ExclamationTriangleIcon,
+  CodeBracketIcon,
+  XMarkIcon
 } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
@@ -365,6 +416,7 @@ const websiteStore = useWebsiteStore()
 const analyticsStore = useAnalyticsStore()
 
 const websiteId = computed(() => route.params.websiteId as string)
+const showTrackingScript = ref(false)
 
 const currentWebsite = computed(() => {
   return websiteStore.websites.find(w => w.tracking_id === websiteId.value)
