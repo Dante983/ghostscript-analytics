@@ -122,6 +122,13 @@
                 Manage Billing
               </button>
               <button
+                v-if="!billingStore.isFreePlan && billingStore.subscription?.status === 'active'"
+                @click="showCancelModal = true"
+                class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+              >
+                Cancel Subscription
+              </button>
+              <button
                 v-if="billingStore.isFreePlan"
                 @click="redirectToPricing"
                 class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
@@ -336,6 +343,53 @@
         </div>
       </div>
     </div>
+
+    <!-- Cancellation Confirmation Modal -->
+    <div v-if="showCancelModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+        <div class="flex items-center mb-4">
+          <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mr-4">
+            <ExclamationTriangleIcon class="w-6 h-6 text-red-600" />
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Cancel Subscription</h3>
+            <p class="text-sm text-gray-600">This action cannot be undone</p>
+          </div>
+        </div>
+        
+        <div class="mb-6">
+          <p class="text-gray-700 mb-4">
+            Are you sure you want to cancel your <strong>{{ billingStore.currentPlan?.name }}</strong> subscription?
+          </p>
+          
+          <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+            <h4 class="font-medium text-yellow-800 mb-2">What happens when you cancel:</h4>
+            <ul class="text-sm text-yellow-700 space-y-1">
+              <li>• Your subscription will remain active until the end of your billing period</li>
+              <li>• You'll be automatically downgraded to the Free plan</li>
+              <li>• Your data will be retained according to the Free plan limits</li>
+              <li>• You can resubscribe at any time</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex space-x-3">
+          <button
+            @click="showCancelModal = false"
+            class="flex-1 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+          >
+            Keep Subscription
+          </button>
+          <button
+            @click="confirmCancellation"
+            :disabled="loading"
+            class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium disabled:opacity-50"
+          >
+            {{ loading ? 'Canceling...' : 'Cancel Subscription' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -358,6 +412,7 @@ const billingStore = useBillingStore()
 const authStore = useAuthStore()
 
 const loading = ref(false)
+const showCancelModal = ref(false)
 
 // Computed properties
 const subscriptionStatusClass = computed(() => {
@@ -438,27 +493,39 @@ const handlePlanChange = async (plan: any) => {
     // Check if this is a free plan (either by plan_type or price)
     const isFree = plan.plan_type === 'free' || plan.price === 0
     
-    console.log('Plan change:', { 
-      name: plan.name, 
-      plan_type: plan.plan_type, 
-      price: plan.price, 
-      isFree 
-    })
-    
     if (isFree) {
       // Downgrade to free
-      console.log('Creating free subscription...')
       await billingStore.createSubscription('free')
       alert(`Successfully changed to ${plan.name} plan!`)
       await billingStore.fetchSubscription() // Refresh subscription data
     } else {
       // Upgrade to paid plan
-      console.log('Creating checkout session for paid plan...')
       await billingStore.createCheckoutSession(plan.plan_type)
     }
   } catch (error: any) {
     console.error('Plan change error:', error)
     alert(error.response?.data?.error || 'Failed to change plan')
+  } finally {
+    loading.value = false
+  }
+}
+
+const confirmCancellation = async () => {
+  if (loading.value) return
+  
+  loading.value = true
+  try {
+    await billingStore.cancelSubscription()
+    showCancelModal.value = false
+    
+    // Show success message
+    alert('Subscription canceled successfully. You will retain access until the end of your billing period.')
+    
+    // Refresh billing data
+    await loadBillingData()
+  } catch (error: any) {
+    console.error('Cancellation error:', error)
+    alert(error.response?.data?.error || 'Failed to cancel subscription. Please try again.')
   } finally {
     loading.value = false
   }

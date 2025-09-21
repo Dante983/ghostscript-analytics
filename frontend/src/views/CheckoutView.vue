@@ -117,12 +117,9 @@ const initializePaddle = async () => {
     
     if (!transactionId) {
       // No transaction ID, redirect to pricing
-      console.log('No transaction ID found, redirecting to pricing')
       router.push('/pricing')
       return
     }
-
-    console.log('Opening checkout for transaction:', transactionId)
 
     // Wait a bit for DOM to be ready
     await new Promise(resolve => setTimeout(resolve, 100))

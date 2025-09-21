@@ -319,22 +319,13 @@ const handlePlanSelection = async (plan: any) => {
     // Check if this is a free plan (either by plan_type or price)
     const isFree = plan.plan_type === 'free' || plan.price === 0
     
-    console.log('Plan selection:', { 
-      name: plan.name, 
-      plan_type: plan.plan_type, 
-      price: plan.price, 
-      isFree 
-    })
-    
     if (isFree) {
       // For free plan, just create subscription directly
-      console.log('Creating free subscription...')
       await billingStore.createSubscription('free')
       alert(`Successfully subscribed to ${plan.name} plan!`)
       router.push('/dashboard')
     } else {
       // For paid plans, redirect to Paddle Checkout
-      console.log('Creating checkout session for paid plan...')
       await billingStore.createCheckoutSession(plan.plan_type)
       // Note: User will be redirected to Paddle Checkout automatically
     }
@@ -361,7 +352,6 @@ const loadPlans = async () => {
       ])
     } catch (error) {
       // Silently handle errors for new users who don't have subscriptions yet
-      console.log('Note: Subscription data not available yet (new user)')
     }
   }
 }

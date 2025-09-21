@@ -155,7 +155,6 @@ export const useBillingStore = defineStore('billing', {
         // For new users, subscription might not exist yet - this is normal
         if (error.response?.status === 401 || error.response?.status === 404) {
           this.subscription = null
-          console.log('No subscription found (new user or no active subscription)')
         } else {
           this.error = error.response?.data?.error || 'Failed to fetch subscription'
           console.error('Error fetching subscription:', error)
@@ -300,20 +299,15 @@ export const useBillingStore = defineStore('billing', {
       this.error = null
       
       try {
-        console.log('Creating checkout session for plan:', planType)
         const response = await axios.post(`${apiConfig.baseURL}${apiConfig.version}/checkout/session`, {
           plan_type: planType,
           success_url: `${window.location.origin}/checkout/success`,
           cancel_url: `${window.location.origin}/pricing`
         })
         
-        console.log('Checkout session response:', response.data)
-        
         if (!response.data.checkout_url) {
           throw new Error('No checkout URL received from server')
         }
-        
-        console.log('Redirecting to Paddle checkout:', response.data.checkout_url)
         
         // Redirect to Paddle Checkout
         window.location.href = response.data.checkout_url
