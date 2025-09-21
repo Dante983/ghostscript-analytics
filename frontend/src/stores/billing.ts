@@ -67,7 +67,8 @@ interface BillingState {
   usageHistory: UsageHistory[]
   loading: boolean
   error: string | null
-  	paddlePublishableKey: string | null
+  paddlePublishableKey: string | null
+  paddleConfig: { publishable_key: string } | null
 }
 
 export const useBillingStore = defineStore('billing', {
@@ -78,7 +79,8 @@ export const useBillingStore = defineStore('billing', {
     usageHistory: [],
     loading: false,
     error: null,
-    		paddlePublishableKey: null
+    paddlePublishableKey: null,
+    paddleConfig: null
   }),
 
   getters: {
@@ -287,6 +289,7 @@ export const useBillingStore = defineStore('billing', {
           }
         })
         this.paddlePublishableKey = response.data.publishable_key
+        this.paddleConfig = { publishable_key: response.data.publishable_key }
       } catch (error: any) {
         console.error('Error fetching Paddle config:', error)
       }
