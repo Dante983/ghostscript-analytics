@@ -154,8 +154,10 @@ func (s *PaddleService) CreateCheckoutSession(userID uint, planType string, succ
 	// Get the plan
 	plan, err := s.subscriptionService.GetPlanByType(planType)
 	if err != nil {
+		log.Printf("Error getting plan %s: %v", planType, err)
 		return nil, err
 	}
+	log.Printf("Retrieved plan %s: ID=%d, PaddlePriceID='%s', PaddleProductID='%s'", planType, plan.ID, plan.PaddlePriceID, plan.PaddleProductID)
 
 	// Get user
 	var user models.User
