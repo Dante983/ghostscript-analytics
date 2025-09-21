@@ -201,6 +201,8 @@ func (s *PaddleService) CreateCheckoutSession(userID uint, planType string, succ
 	}
 
 	paddlePriceID := plan.PaddlePriceID
+	log.Printf("Plan %s - Paddle Price ID: '%s', Product ID: '%s'", planType, paddlePriceID, plan.PaddleProductID)
+
 	if paddlePriceID == "" {
 		return nil, fmt.Errorf("paddle price ID not configured for plan: %s", planType)
 	}
@@ -229,6 +231,13 @@ func (s *PaddleService) CreateCheckoutSession(userID uint, planType string, succ
 	if err != nil {
 		return nil, fmt.Errorf("failed to create transaction: %v", err)
 	}
+
+	// Log what Paddle returned
+	checkoutURL := "nil"
+	if transaction.Checkout != nil && transaction.Checkout.URL != nil {
+		checkoutURL = *transaction.Checkout.URL
+	}
+	log.Printf("Paddle transaction created - ID: %s, Checkout URL: %s", transaction.ID, checkoutURL)
 
 	// Ensure the checkout URL is present
 	if transaction.Checkout == nil || (transaction.Checkout.URL != nil && *transaction.Checkout.URL == "") {
@@ -315,6 +324,12 @@ func (s *PaddleService) ProcessSuccessfulCheckout(transactionID string) error {
 		return fmt.Errorf("invalid user_id: %v", err)
 	}
 
+	// Get the plan for the purchased plan type
+	plan, err := s.subscriptionService.GetPlanByType(planType)
+	if err != nil {
+		return fmt.Errorf("failed to get plan %s: %v", planType, err)
+	}
+
 	// Update or create subscription in our database
 	dbSubscription, err := s.subscriptionService.GetUserSubscription(uid)
 	if err != nil {
@@ -329,10 +344,11 @@ func (s *PaddleService) ProcessSuccessfulCheckout(transactionID string) error {
 		}
 	}
 
-	// Update with Paddle information
+	// Update with Paddle information AND correct plan
 	updates := map[string]interface{}{
 		"paddle_customer_id":     transaction.CustomerID,
 		"paddle_subscription_id": transaction.ID, // Use transaction ID as subscription ID for now
+		"plan_id":                plan.ID,        // Update to the correct plan
 		"status":                 models.SubscriptionStatusActive,
 	}
 
@@ -340,7 +356,12 @@ func (s *PaddleService) ProcessSuccessfulCheckout(transactionID string) error {
 		return fmt.Errorf("failed to update subscription: %v", err)
 	}
 
-	log.Printf("Successfully processed checkout for user %s, plan %s", userID, planType)
+	// Also update the user's plan type
+	if err := s.db.Model(&models.User{}).Where("id = ?", uid).Update("plan_type", planType).Error; err != nil {
+		return fmt.Errorf("failed to update user plan type: %v", err)
+	}
+
+	log.Printf("Successfully processed checkout for user %s, plan %s (plan_id: %d)", userID, planType, plan.ID)
 	return nil
 }
 
