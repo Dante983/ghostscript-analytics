@@ -147,6 +147,8 @@ func (s *PaddleService) getCustomerByEmail(email string) (*paddle.Customer, erro
 
 // Create checkout session for subscription
 func (s *PaddleService) CreateCheckoutSession(userID uint, planType string, successURL, cancelURL string) (*paddle.Transaction, error) {
+	log.Printf("=== CreateCheckoutSession called: userID=%d, planType=%s ===", userID, planType)
+
 	if s.client == nil {
 		return nil, errors.New("paddle client not initialized")
 	}
