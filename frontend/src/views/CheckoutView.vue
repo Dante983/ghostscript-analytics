@@ -34,15 +34,23 @@
         </div>
       </div>
 
-      <!-- Checkout Container -->
-      <div v-else class="max-w-4xl mx-auto">
-        <div id="checkout-container" class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-          <!-- Paddle.js will render the checkout here -->
-          <div class="text-center">
-            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p class="text-gray-600 dark:text-gray-300">Initializing secure checkout...</p>
-          </div>
+      <!-- Success Message -->
+      <div v-else class="max-w-md mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
+        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
         </div>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Checkout Ready</h2>
+        <p class="text-gray-600 dark:text-gray-300 mb-6">
+          Your secure checkout will open automatically. If it doesn't appear, please check your popup blocker.
+        </p>
+        <button 
+          @click="goToPricing"
+          class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 px-4 rounded-lg font-medium transition-colors"
+        >
+          Back to Pricing
+        </button>
       </div>
     </div>
   </div>
@@ -104,33 +112,35 @@ const initializePaddle = async () => {
       throw new Error('Paddle configuration not available')
     }
 
-    // Initialize Paddle
-    window.Paddle.Initialize({
-      token: billingStore.paddleConfig.publishable_key,
-      checkout: {
-        settings: {
-          displayMode: "inline",
-          theme: "light",
-          frameTarget: "checkout-container",
-          frameInitialHeight: "450",
-          frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;"
-        }
-      }
-    })
-
-    // Check for transaction ID in URL
+    // Check for transaction ID in URL first
     const transactionId = route.query._ptxn as string
     
-    if (transactionId) {
-      console.log('Opening checkout for transaction:', transactionId)
-      // Paddle.js will automatically open checkout for the transaction
-      // when _ptxn parameter is present - no need to call Paddle.Checkout.open()
-    } else {
+    if (!transactionId) {
       // No transaction ID, redirect to pricing
       console.log('No transaction ID found, redirecting to pricing')
       router.push('/pricing')
       return
     }
+
+    console.log('Opening checkout for transaction:', transactionId)
+
+    // Wait a bit for DOM to be ready
+    await new Promise(resolve => setTimeout(resolve, 100))
+
+    // Initialize Paddle with simpler settings
+    window.Paddle.Initialize({
+      token: billingStore.paddleConfig.publishable_key,
+      checkout: {
+        settings: {
+          displayMode: "overlay",
+          theme: "light",
+          locale: "en"
+        }
+      }
+    })
+
+    // Paddle.js will automatically open checkout for the transaction
+    // when _ptxn parameter is present in the URL
     
     loading.value = false
   } catch (err) {
@@ -149,11 +159,6 @@ declare global {
 </script>
 
 <style scoped>
-/* Custom styles for checkout */
-#checkout-container {
-  min-height: 450px;
-}
-
 .container {
   max-width: 1200px;
 }
