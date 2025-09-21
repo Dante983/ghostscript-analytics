@@ -316,17 +316,30 @@ const handlePlanSelection = async (plan: any) => {
   loading.value = true
 
   try {
-    if (plan.plan_type === 'free') {
+    // Check if this is a free plan (either by plan_type or price)
+    const isFree = plan.plan_type === 'free' || plan.price === 0
+    
+    console.log('Plan selection:', { 
+      name: plan.name, 
+      plan_type: plan.plan_type, 
+      price: plan.price, 
+      isFree 
+    })
+    
+    if (isFree) {
       // For free plan, just create subscription directly
-      await billingStore.createSubscription(plan.plan_type)
+      console.log('Creating free subscription...')
+      await billingStore.createSubscription('free')
       alert(`Successfully subscribed to ${plan.name} plan!`)
       router.push('/dashboard')
     } else {
-      		// For paid plans, redirect to Paddle Checkout
-		await billingStore.createCheckoutSession(plan.plan_type)
-		// Note: User will be redirected to Paddle Checkout automatically
+      // For paid plans, redirect to Paddle Checkout
+      console.log('Creating checkout session for paid plan...')
+      await billingStore.createCheckoutSession(plan.plan_type)
+      // Note: User will be redirected to Paddle Checkout automatically
     }
   } catch (error: any) {
+    console.error('Plan selection error:', error)
     alert(error.response?.data?.error || 'Failed to update subscription')
   } finally {
     loading.value = false

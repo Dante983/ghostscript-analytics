@@ -435,15 +435,29 @@ const handlePlanChange = async (plan: any) => {
   
   loading.value = true
   try {
-    if (plan.price === 0) {
+    // Check if this is a free plan (either by plan_type or price)
+    const isFree = plan.plan_type === 'free' || plan.price === 0
+    
+    console.log('Plan change:', { 
+      name: plan.name, 
+      plan_type: plan.plan_type, 
+      price: plan.price, 
+      isFree 
+    })
+    
+    if (isFree) {
       // Downgrade to free
+      console.log('Creating free subscription...')
       await billingStore.createSubscription('free')
-      alert(`Successfully downgraded to ${plan.name} plan!`)
+      alert(`Successfully changed to ${plan.name} plan!`)
+      await billingStore.fetchSubscription() // Refresh subscription data
     } else {
       // Upgrade to paid plan
+      console.log('Creating checkout session for paid plan...')
       await billingStore.createCheckoutSession(plan.plan_type)
     }
   } catch (error: any) {
+    console.error('Plan change error:', error)
     alert(error.response?.data?.error || 'Failed to change plan')
   } finally {
     loading.value = false
