@@ -17,10 +17,11 @@ import (
 
 // RegisterRequest represents the registration request payload
 type RegisterRequest struct {
-	Email     string `json:"email" binding:"required,email"`
-	Password  string `json:"password" binding:"required,min=8"`
-	FirstName string `json:"first_name" binding:"required"`
-	LastName  string `json:"last_name" binding:"required"`
+	Email        string  `json:"email" binding:"required,email"`
+	Password     string  `json:"password" binding:"required,min=8"`
+	FirstName    string  `json:"first_name" binding:"required"`
+	LastName     string  `json:"last_name" binding:"required"`
+	IntendedPlan *string `json:"intended_plan,omitempty"`
 }
 
 // LoginRequest represents the login request payload
@@ -97,6 +98,17 @@ func Register(c *gin.Context) {
 	if err := db.Create(&user).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
 		return
+	}
+
+	// Create free subscription by default if no intended plan specified
+	if req.IntendedPlan == nil || *req.IntendedPlan == "" || *req.IntendedPlan == models.PlanTypeFree {
+		subscriptionService := services.NewSubscriptionService()
+		if subscriptionService != nil {
+			_, err := subscriptionService.CreateSubscription(user.ID, models.PlanTypeFree)
+			if err != nil {
+				log.Printf("Failed to create free subscription for user %d: %v", user.ID, err)
+			}
+		}
 	}
 
 	// Send confirmation email
