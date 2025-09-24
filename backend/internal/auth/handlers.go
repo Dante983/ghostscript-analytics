@@ -102,6 +102,17 @@ func Register(c *gin.Context) {
 		return
 	}
 
+	// Create free subscription by default if no intended plan specified
+	if req.IntendedPlan == nil || *req.IntendedPlan == "" || *req.IntendedPlan == models.PlanTypeFree {
+		subscriptionService := services.NewSubscriptionService()
+		if subscriptionService != nil {
+			_, err := subscriptionService.CreateSubscription(user.ID, models.PlanTypeFree)
+			if err != nil {
+				log.Printf("Failed to create free subscription for user %d: %v", user.ID, err)
+			}
+		}
+	}
+
 	// Send confirmation email
 	emailService := services.GetEmailService()
 	if emailService != nil {
