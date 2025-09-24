@@ -38,7 +38,41 @@
           </p>
         </div>
 
-        <!-- Success State -->
+        <!-- Success State with Checkout -->
+        <div v-else-if="isSuccess && checkoutUrl" class="text-center">
+          <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">
+            Email Confirmed Successfully!
+          </h2>
+          
+          <p class="text-slate-600 dark:text-slate-400 mb-6">
+            Your account is now activated. Complete your subscription to the {{ intendedPlan }} plan to get started.
+          </p>
+
+          <button
+            @click="goToCheckout"
+            class="btn-modern w-full gradient-primary text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-glow hover:shadow-glow-purple transition-all duration-300 flex items-center justify-center hover-lift mb-4"
+          >
+            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+            Complete Subscription
+          </button>
+
+          <button
+            @click="goToDashboard"
+            class="w-full py-3 px-6 rounded-xl font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            Skip for now (use free plan)
+          </button>
+        </div>
+
+        <!-- Success State without Checkout -->
         <div v-else-if="isSuccess" class="text-center">
           <div class="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
             <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -126,6 +160,8 @@ const authStore = useAuthStore()
 const isLoading = ref(true)
 const isSuccess = ref(false)
 const errorMessage = ref('')
+const checkoutUrl = ref('')
+const intendedPlan = ref('')
 
 onMounted(async () => {
   const token = route.query.token as string
@@ -145,6 +181,13 @@ onMounted(async () => {
       // Store the auth data
       authStore.setToken(response.data.token)
       authStore.setUser(response.data.user)
+      
+      // Check if there's a checkout URL for payment portal
+      if (response.data.checkout_url) {
+        checkoutUrl.value = response.data.checkout_url
+        intendedPlan.value = response.data.intended_plan || ''
+      }
+      
       isSuccess.value = true
     } else {
       errorMessage.value = response.data.error || 'Confirmation failed.'
@@ -158,6 +201,13 @@ onMounted(async () => {
 
 const goToDashboard = () => {
   router.push('/dashboard')
+}
+
+const goToCheckout = () => {
+  if (checkoutUrl.value) {
+    // Redirect to Paddle checkout
+    window.location.href = checkoutUrl.value
+  }
 }
 
 const goToLogin = () => {

@@ -23,6 +23,9 @@ type User struct {
 	EmailConfirmationToken   *string    `json:"-" gorm:"type:varchar(255);uniqueIndex"`
 	EmailConfirmationExpires *time.Time `json:"-"`
 
+	// Intended plan selected during registration (cleared after subscription created)
+	IntendedPlan *string `json:"intended_plan,omitempty" gorm:"type:varchar(50)"`
+
 	// Paddle integration
 	PaddleCustomerID string `json:"paddle_customer_id,omitempty" gorm:"type:varchar(255)"`
 

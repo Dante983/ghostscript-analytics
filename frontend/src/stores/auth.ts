@@ -25,6 +25,7 @@ export interface RegisterCredentials {
   password: string
   first_name: string
   last_name: string
+  intended_plan?: string
 }
 
 export interface AuthResponse {
@@ -95,9 +96,15 @@ export const useAuthStore = defineStore('auth', () => {
       isLoading.value = true
       error.value = null
 
+      // Include intended plan from localStorage if not already provided
+      const registrationData = {
+        ...credentials,
+        intended_plan: credentials.intended_plan || localStorage.getItem('intended_plan') || undefined
+      }
+
       const response = await axios.post<RegisterResponse>(
         getApiUrl('/auth/register'),
-        credentials
+        registrationData
       )
 
       // Check if email confirmation is required

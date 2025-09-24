@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"ghostscript-analytics/internal/config"
 	"ghostscript-analytics/internal/database"
 	"ghostscript-analytics/internal/models"
 	"ghostscript-analytics/internal/services"
@@ -17,10 +18,11 @@ import (
 
 // RegisterRequest represents the registration request payload
 type RegisterRequest struct {
-	Email     string `json:"email" binding:"required,email"`
-	Password  string `json:"password" binding:"required,min=8"`
-	FirstName string `json:"first_name" binding:"required"`
-	LastName  string `json:"last_name" binding:"required"`
+	Email        string  `json:"email" binding:"required,email"`
+	Password     string  `json:"password" binding:"required,min=8"`
+	FirstName    string  `json:"first_name" binding:"required"`
+	LastName     string  `json:"last_name" binding:"required"`
+	IntendedPlan *string `json:"intended_plan,omitempty"`
 }
 
 // LoginRequest represents the login request payload
@@ -92,6 +94,7 @@ func Register(c *gin.Context) {
 		PlanType:                 models.PlanTypeFree,
 		EmailConfirmationToken:   &confirmationToken,
 		EmailConfirmationExpires: &confirmationExpires,
+		IntendedPlan:             req.IntendedPlan,
 	}
 
 	if err := db.Create(&user).Error; err != nil {
@@ -301,10 +304,14 @@ func ConfirmEmail(c *gin.Context) {
 		return
 	}
 
+	// Store intended plan before clearing it
+	intendedPlan := user.IntendedPlan
+
 	// Update user to verified status
 	user.IsVerified = true
 	user.EmailConfirmationToken = nil // Clear the token (use NULL to avoid unique constraint issues)
 	user.EmailConfirmationExpires = nil
+	user.IntendedPlan = nil // Clear intended plan after email confirmation
 
 	if err := db.Save(&user).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to confirm email"})
@@ -312,7 +319,7 @@ func ConfirmEmail(c *gin.Context) {
 	}
 
 	// Generate JWT token for immediate login
-	token, err := GenerateToken(user.ID, user.Email)
+	jwtToken, err := GenerateToken(user.ID, user.Email)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
 		return
@@ -321,11 +328,33 @@ func ConfirmEmail(c *gin.Context) {
 	// Remove password from response
 	user.Password = ""
 
-	c.JSON(http.StatusOK, gin.H{
+	response := gin.H{
 		"message": "Email confirmed successfully!",
-		"token":   token,
+		"token":   jwtToken,
 		"user":    user,
-	})
+	}
+
+	// If user had an intended plan, create checkout session for Paddle payment portal
+	if intendedPlan != nil && *intendedPlan != "" && *intendedPlan != models.PlanTypeFree {
+		// Load config and create Paddle service
+		cfg := config.Load()
+		paddleService := services.NewPaddleService(cfg)
+
+		successURL := "http://localhost:3000/checkout/success"
+		cancelURL := "http://localhost:3000/pricing"
+
+		checkoutSession, err := paddleService.CreateCheckoutSession(user.ID, *intendedPlan, successURL, cancelURL)
+		if err != nil {
+			log.Printf("Failed to create checkout session for user %d, plan %s: %v", user.ID, *intendedPlan, err)
+			// Don't fail the email confirmation, just log the error
+		} else if checkoutSession != nil && checkoutSession.Checkout != nil && checkoutSession.Checkout.URL != nil {
+			response["checkout_url"] = *checkoutSession.Checkout.URL
+			response["intended_plan"] = *intendedPlan
+			log.Printf("Created checkout session for user %d, plan %s: %s", user.ID, *intendedPlan, *checkoutSession.Checkout.URL)
+		}
+	}
+
+	c.JSON(http.StatusOK, response)
 }
 
 // ResendConfirmationEmail handles resending confirmation email
