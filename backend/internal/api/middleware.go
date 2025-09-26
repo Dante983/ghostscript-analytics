@@ -103,6 +103,10 @@ func SetupCORS(cfg *config.Config) gin.HandlerFunc {
 					return true
 				}
 			}
+			// Allow ngrok domains for testing (they all end with .ngrok.io or .ngrok-free.app)
+			if strings.HasSuffix(origin, ".ngrok.io") || strings.HasSuffix(origin, ".ngrok-free.app") {
+				return true
+			}
 			// Allow all origins for tracking endpoints in development
 			if cfg.GinMode == "debug" {
 				return true

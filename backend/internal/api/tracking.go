@@ -208,7 +208,7 @@ func (h *TrackingHandlers) getTrackingScript() string {
     
     // Configuration
     var config = {
-        endpoint: window.location.protocol + '//' + window.location.hostname + ':8000/api/v1/track',
+        endpoint: 'https://api.ghostscript.xyz/api/v1/track',
         trackingId: null,
         sessionId: null,
         visitorId: null,
