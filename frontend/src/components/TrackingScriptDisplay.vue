@@ -139,7 +139,7 @@ gs.track('download', 'whitepaper.pdf');</code></pre>
         <ChartBarIcon class="h-5 w-5" />
         <span>View Analytics</span>
       </button>
-      
+
       <button
         v-if="!showAdvanced"
         @click="showAdvanced = true"
@@ -193,7 +193,7 @@ const showAdvanced = ref(false)
 
 // Get API base URL (remove /api/v1 suffix for script URL)
 const apiBaseUrl = computed(() => {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+  const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:123'
   return baseUrl.replace('/api/v1', '')
 })
 
