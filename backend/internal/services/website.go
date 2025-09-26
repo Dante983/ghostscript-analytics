@@ -217,11 +217,11 @@ func (s *WebsiteService) validateDomain(domain string) error {
 	}
 
 	// Check for valid characters (basic check)
-	for _, char := range domain {
-		if !((char >= 'a' && char <= 'z') || (char >= '0' && char <= '9') || char == '.' || char == '-') {
-			return errors.New("domain contains invalid characters")
-		}
-	}
+	// for _, char := range domain {
+	// 	if !((char >= 'a' && char <= 'z') || (char >= '0' && char <= '9') || char == '.' || char == '-') {
+	// 		return errors.New("domain contains invalid characters")
+	// 	}
+	// }
 
 	return nil
 }
