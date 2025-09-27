@@ -12,12 +12,16 @@ import (
 // AnalyticsHandlers contains all analytics-related HTTP handlers
 type AnalyticsHandlers struct {
 	advancedAnalyticsService *services.AdvancedAnalyticsService
+	analyticsService         *services.AnalyticsService
+	subscriptionService      *services.SubscriptionService
 }
 
 // NewAnalyticsHandlers creates a new instance of analytics handlers
 func NewAnalyticsHandlers() *AnalyticsHandlers {
 	return &AnalyticsHandlers{
 		advancedAnalyticsService: services.NewAdvancedAnalyticsService(),
+		analyticsService:         services.NewAnalyticsService(),
+		subscriptionService:      services.NewSubscriptionService(),
 	}
 }
 
@@ -248,4 +252,55 @@ func (h *AnalyticsHandlers) parseTimeRange(c *gin.Context) (services.TimeRange, 
 	}
 
 	return defaultRange, nil
+}
+
+// GetEventsStats handles events analytics requests (Pro+ feature)
+func (h *AnalyticsHandlers) GetEventsStats(c *gin.Context) {
+	websiteID := c.Param("websiteId")
+	if websiteID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Website ID is required"})
+		return
+	}
+
+	// Check if user has Pro+ plan for events feature
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	subscription, err := h.subscriptionService.GetUserSubscription(userID.(uint))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to check subscription"})
+		return
+	}
+
+	// Check if user has events feature
+	if subscription == nil || !subscription.Plan.FeatureEvents {
+		c.JSON(http.StatusForbidden, gin.H{
+			"error":            "Events analytics requires Pro plan or higher",
+			"feature":          "events",
+			"upgrade_required": true,
+		})
+		return
+	}
+
+	// Parse days parameter (default 30 days)
+	days := 30
+	if daysStr := c.Query("days"); daysStr != "" {
+		if parsedDays, err := time.ParseDuration(daysStr + "h"); err == nil {
+			days = int(parsedDays.Hours() / 24)
+		}
+	}
+
+	// Get events stats
+	eventsStats, err := h.analyticsService.GetEventsStats(c.Request.Context(), websiteID, days)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve events data"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"events_stats": eventsStats,
+	})
 }

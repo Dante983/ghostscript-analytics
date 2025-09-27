@@ -65,6 +65,18 @@
           >
             Dashboard
           </button>
+          <button
+            @click="activeTab = 'events'"
+            :class="[
+              'py-3 px-4 sm:px-6 rounded-xl font-medium text-sm transition-all duration-300 hover-lift text-center relative',
+              activeTab === 'events'
+                ? 'gradient-accent text-white shadow-glow-green'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+            ]"
+          >
+            <span>Events</span>
+            <span v-if="!billingStore.hasEventsFeature" class="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full border-2 border-white dark:border-gray-900"></span>
+          </button>
         </nav>
       </div>
 
@@ -78,6 +90,14 @@
         <!-- Dashboard Tab -->
         <div v-if="activeTab === 'dashboard'" class="fade-in-up">
           <AnalyticsDetailView />
+        </div>
+
+        <!-- Events Tab -->
+        <div v-if="activeTab === 'events'" class="fade-in-up">
+          <EventsAnalytics 
+            :websiteId="currentWebsite.tracking_id" 
+            @upgrade-required="handleUpgradeRequired"
+          />
         </div>
       </div>
 
@@ -148,8 +168,10 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useWebsiteStore } from '../stores/website'
+import { useBillingStore } from '../stores/billing'
 import RealtimeStats from '../components/RealtimeStats.vue'
 import AnalyticsDetailView from './AnalyticsDetailView.vue'
+import EventsAnalytics from '../components/EventsAnalytics.vue'
 import TrackingScriptDisplay from '../components/TrackingScriptDisplay.vue'
 import { ArrowLeftIcon, GlobeAltIcon, CodeBracketIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 
@@ -157,6 +179,7 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const websiteStore = useWebsiteStore()
+const billingStore = useBillingStore()
 
 const activeTab = ref('realtime')
 const showTrackingScript = ref(false)
@@ -169,6 +192,10 @@ const currentWebsite = computed(() => {
 const handleLogout = () => {
   authStore.logout()
   router.push('/login')
+}
+
+const handleUpgradeRequired = () => {
+  router.push('/pricing')
 }
 
 onMounted(async () => {

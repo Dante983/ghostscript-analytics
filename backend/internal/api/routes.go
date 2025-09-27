@@ -143,6 +143,7 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			protected.GET("/analytics/:websiteId/pages", analyticsHandlers.GetPageAnalytics)
 			protected.GET("/analytics/:websiteId/traffic-sources", analyticsHandlers.GetTrafficSources)
 			protected.GET("/analytics/:websiteId/devices", analyticsHandlers.GetDeviceAnalytics)
+			protected.GET("/analytics/:websiteId/events", analyticsHandlers.GetEventsStats)
 
 			// Billing and subscription routes (protected)
 			protected.GET("/subscription", billingHandlers.GetSubscription)

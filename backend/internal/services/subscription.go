@@ -349,6 +349,10 @@ func (s *SubscriptionService) InitializeDefaultPlans() error {
 			FeatureCustomDomain: false,
 			FeatureWhiteLabel:   false,
 			FeaturePriority:     false,
+			FeatureEvents:       false,
+			FeatureUTMTracking:  false,
+			FeatureAdvancedGeo:  false,
+			FeatureDeviceStats:  false,
 			IsActive:            true,
 		},
 		{
@@ -368,6 +372,10 @@ func (s *SubscriptionService) InitializeDefaultPlans() error {
 			FeatureCustomDomain: true,
 			FeatureWhiteLabel:   false,
 			FeaturePriority:     true,
+			FeatureEvents:       true,
+			FeatureUTMTracking:  true,
+			FeatureAdvancedGeo:  true,
+			FeatureDeviceStats:  true,
 			IsActive:            true,
 		},
 		{
@@ -387,6 +395,10 @@ func (s *SubscriptionService) InitializeDefaultPlans() error {
 			FeatureCustomDomain: true,
 			FeatureWhiteLabel:   true,
 			FeaturePriority:     true,
+			FeatureEvents:       true,
+			FeatureUTMTracking:  true,
+			FeatureAdvancedGeo:  true,
+			FeatureDeviceStats:  true,
 			IsActive:            true,
 		},
 	}

@@ -176,6 +176,30 @@
                   <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
                   <span class="text-slate-700 dark:text-slate-300">Priority support</span>
                 </div>
+
+                <div v-if="plan.feature_events" class="flex items-center mb-2">
+                  <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
+                  <span class="text-slate-700 dark:text-slate-300">Custom events tracking</span>
+                  <span class="ml-2 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-medium rounded-full">New</span>
+                </div>
+
+                <div v-if="plan.feature_utm_tracking" class="flex items-center mb-2">
+                  <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
+                  <span class="text-slate-700 dark:text-slate-300">UTM campaign tracking</span>
+                  <span class="ml-2 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-medium rounded-full">New</span>
+                </div>
+
+                <div v-if="plan.feature_advanced_geo" class="flex items-center mb-2">
+                  <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
+                  <span class="text-slate-700 dark:text-slate-300">Advanced geo analytics</span>
+                  <span class="ml-2 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-medium rounded-full">New</span>
+                </div>
+
+                <div v-if="plan.feature_device_stats" class="flex items-center mb-2">
+                  <CheckIcon class="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
+                  <span class="text-slate-700 dark:text-slate-300">Device & browser analytics</span>
+                  <span class="ml-2 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-medium rounded-full">New</span>
+                </div>
                 <div v-else class="flex items-center mb-2">
                   <XMarkIcon class="h-5 w-5 text-slate-400 dark:text-slate-500 mr-3" />
                   <span class="text-slate-400 dark:text-slate-500">Priority support</span>

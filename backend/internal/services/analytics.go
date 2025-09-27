@@ -49,7 +49,7 @@ func (s *AnalyticsService) TrackPageView(ctx context.Context, event *models.Trac
 		// Default to allowing tracking if privacy check fails now
 		trackingAllowed = true
 	}
-	
+
 	if !trackingAllowed {
 		log.Printf("Tracking blocked for website %s, visitor %s due to privacy consent", event.WebsiteID, event.VisitorID)
 		return nil // Silently skip tracking
@@ -106,8 +106,6 @@ func (s *AnalyticsService) TrackPageView(ctx context.Context, event *models.Trac
 		return fmt.Errorf("failed to insert page view: %v", err)
 	}
 
-
-
 	// Update or create session
 	if err := s.updateSession(ctx, event, location, deviceInfo); err != nil {
 		return fmt.Errorf("failed to update session: %v", err)
@@ -132,6 +130,86 @@ func (s *AnalyticsService) TrackEvent(ctx context.Context, event *models.Trackin
 		time.Now(), event.EventType, event.EventName, event.URL,
 		string(metaDataJSON), time.Now(),
 	)
+}
+
+// GetEventsStats returns events analytics for a website (Pro+ feature)
+func (s *AnalyticsService) GetEventsStats(ctx context.Context, websiteID string, days int) (*models.EventsStats, error) {
+	ch := database.GetClickHouse()
+	if ch == nil {
+		return &models.EventsStats{}, nil
+	}
+
+	// Top events query
+	topEventsQuery := `
+		SELECT event_name, count() as event_count
+		FROM analytics.events 
+		WHERE website_id = ? 
+		AND timestamp >= now() - INTERVAL ? DAY
+		AND event_name != ''
+		GROUP BY event_name 
+		ORDER BY event_count DESC 
+		LIMIT 10
+	`
+
+	rows, err := ch.Query(ctx, topEventsQuery, websiteID, days)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get top events: %v", err)
+	}
+	defer rows.Close()
+
+	var topEvents []models.TopEvent
+	for rows.Next() {
+		var event models.TopEvent
+		if err := rows.Scan(&event.EventName, &event.Count); err != nil {
+			continue
+		}
+		topEvents = append(topEvents, event)
+	}
+
+	// Events over time (daily)
+	eventsTimelineQuery := `
+		SELECT toDate(timestamp) as date, count() as event_count
+		FROM analytics.events 
+		WHERE website_id = ? 
+		AND timestamp >= now() - INTERVAL ? DAY
+		GROUP BY date 
+		ORDER BY date ASC
+	`
+
+	timelineRows, err := ch.Query(ctx, eventsTimelineQuery, websiteID, days)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get events timeline: %v", err)
+	}
+	defer timelineRows.Close()
+
+	var timeline []models.EventTimelinePoint
+	for timelineRows.Next() {
+		var point models.EventTimelinePoint
+		if err := timelineRows.Scan(&point.Date, &point.Count); err != nil {
+			continue
+		}
+		timeline = append(timeline, point)
+	}
+
+	// Total events count
+	var totalEvents uint64
+	err = ch.QueryRow(ctx, `
+		SELECT count() 
+		FROM analytics.events 
+		WHERE website_id = ? AND timestamp >= now() - INTERVAL ? DAY
+	`, websiteID, days).Scan(&totalEvents)
+
+	if err != nil {
+		return nil, fmt.Errorf("failed to get total events: %v", err)
+	}
+
+	return &models.EventsStats{
+		WebsiteID:   websiteID,
+		TotalEvents: totalEvents,
+		TopEvents:   topEvents,
+		Timeline:    timeline,
+		LastUpdated: time.Now(),
+	}, nil
 }
 
 // GetRealtimeStats returns current real-time statistics with caching

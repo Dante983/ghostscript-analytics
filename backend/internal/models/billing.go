@@ -29,6 +29,10 @@ type Plan struct {
 	FeatureCustomDomain bool `json:"feature_custom_domain" gorm:"default:false"`
 	FeatureWhiteLabel   bool `json:"feature_white_label" gorm:"default:false"`
 	FeaturePriority     bool `json:"feature_priority" gorm:"default:false"`
+	FeatureEvents       bool `json:"feature_events" gorm:"default:false"`
+	FeatureUTMTracking  bool `json:"feature_utm_tracking" gorm:"default:false"`
+	FeatureAdvancedGeo  bool `json:"feature_advanced_geo" gorm:"default:false"`
+	FeatureDeviceStats  bool `json:"feature_device_stats" gorm:"default:false"`
 
 	IsActive  bool           `json:"is_active" gorm:"default:true"`
 	CreatedAt time.Time      `json:"created_at"`

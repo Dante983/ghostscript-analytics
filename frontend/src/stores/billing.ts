@@ -19,6 +19,10 @@ interface Plan {
   feature_custom_domain: boolean
   feature_white_label: boolean
   feature_priority: boolean
+  feature_events: boolean
+  feature_utm_tracking: boolean
+  feature_advanced_geo: boolean
+  feature_device_stats: boolean
   is_active: boolean
 }
 
@@ -120,6 +124,23 @@ export const useBillingStore = defineStore('billing', {
     isOverLimit: (state) => {
       if (!state.usageLimits) return false
       return state.usageLimits.current_page_views >= state.usageLimits.max_page_views
+    },
+
+    // Feature access getters
+    hasEventsFeature: (state) => {
+      return state.subscription?.plan?.feature_events || false
+    },
+
+    hasUTMTracking: (state) => {
+      return state.subscription?.plan?.feature_utm_tracking || false
+    },
+
+    hasAdvancedGeo: (state) => {
+      return state.subscription?.plan?.feature_advanced_geo || false
+    },
+
+    hasDeviceStats: (state) => {
+      return state.subscription?.plan?.feature_device_stats || false
     }
   },
 

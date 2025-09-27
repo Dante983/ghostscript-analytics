@@ -200,3 +200,22 @@ type TrackingEvent struct {
 	EventName    string            `json:"event_name,omitempty"`
 	MetaData     map[string]string `json:"meta_data,omitempty"`
 }
+
+// EventsStats represents events analytics data (Pro+ feature)
+type EventsStats struct {
+	WebsiteID   string               `json:"website_id"`
+	TotalEvents uint64               `json:"total_events"`
+	TopEvents   []TopEvent           `json:"top_events"`
+	Timeline    []EventTimelinePoint `json:"timeline"`
+	LastUpdated time.Time            `json:"last_updated"`
+}
+
+type TopEvent struct {
+	EventName string `json:"event_name"`
+	Count     uint64 `json:"count"`
+}
+
+type EventTimelinePoint struct {
+	Date  string `json:"date"`
+	Count uint64 `json:"count"`
+}
