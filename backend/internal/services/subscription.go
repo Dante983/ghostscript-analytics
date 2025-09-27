@@ -171,20 +171,22 @@ func (s *SubscriptionService) CancelSubscription(userID uint) error {
 			updatedSub.ID, updatedSub.PlanID, updatedSub.Status)
 	}
 
-	// Then update other fields
-	updates := map[string]interface{}{
-		"status":      models.SubscriptionStatusActive, // Keep active but on free plan
-		"canceled_at": &now,
-		"cancel_at":   &subscription.CurrentPeriodEnd, // Cancel at end of current period
-	}
-
-	if err := s.db.Model(subscription).Updates(updates).Error; err != nil {
+	// Then update other fields using raw SQL to avoid GORM overriding plan_id
+	if err := s.db.Exec("UPDATE subscriptions SET status = ?, canceled_at = ?, cancel_at = ?, updated_at = ? WHERE id = ?",
+		models.SubscriptionStatusActive, &now, &subscription.CurrentPeriodEnd, &now, subscription.ID).Error; err != nil {
 		return fmt.Errorf("failed to cancel subscription: %v", err)
 	}
 
 	// Update user plan type to free
 	if err := s.db.Model(&models.User{}).Where("id = ?", userID).Update("plan_type", models.PlanTypeFree).Error; err != nil {
 		return fmt.Errorf("failed to update user plan type: %v", err)
+	}
+
+	// Debug: Final check
+	var finalSub models.Subscription
+	if err := s.db.First(&finalSub, subscription.ID).Error; err == nil {
+		fmt.Printf("DEBUG: Final state - Subscription ID: %d, Plan ID: %d, Status: %s\n",
+			finalSub.ID, finalSub.PlanID, finalSub.Status)
 	}
 
 	return nil

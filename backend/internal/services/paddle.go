@@ -479,13 +479,9 @@ func (s *PaddleService) handleSubscriptionCancelled(event *paddle.GenericEvent) 
 		return fmt.Errorf("failed to update plan_id: %v", err)
 	}
 
-	// Then update other fields
-	updates := map[string]interface{}{
-		"status":      models.SubscriptionStatusActive, // Keep active but on free plan
-		"canceled_at": &now,
-	}
-
-	if err := s.db.Model(&dbSubscription).Updates(updates).Error; err != nil {
+	// Then update other fields using raw SQL to avoid GORM overriding plan_id
+	if err := s.db.Exec("UPDATE subscriptions SET status = ?, canceled_at = ?, updated_at = ? WHERE id = ?",
+		models.SubscriptionStatusActive, &now, &now, dbSubscription.ID).Error; err != nil {
 		return fmt.Errorf("failed to update subscription: %v", err)
 	}
 
