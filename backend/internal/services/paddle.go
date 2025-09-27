@@ -471,16 +471,10 @@ func (s *PaddleService) handleSubscriptionCancelled(event *paddle.GenericEvent) 
 		return err
 	}
 
-	// Get the free plan
-	var freePlan models.Plan
-	if err := s.db.Where("plan_type = ? AND is_active = ?", models.PlanTypeFree, true).First(&freePlan).Error; err != nil {
-		return fmt.Errorf("failed to get free plan: %v", err)
-	}
-
 	// Update subscription to free plan and keep it active
 	now := time.Now()
 	updates := map[string]interface{}{
-		"plan_id":     freePlan.ID,
+		"plan_id":     1,                               // Set to free plan (ID = 1)
 		"status":      models.SubscriptionStatusActive, // Keep active but on free plan
 		"canceled_at": &now,
 	}

@@ -153,15 +153,9 @@ func (s *SubscriptionService) CancelSubscription(userID uint) error {
 		return errors.New("no active subscription found")
 	}
 
-	// Get the free plan
-	freePlan, err := s.GetPlanByType(models.PlanTypeFree)
-	if err != nil {
-		return fmt.Errorf("failed to get free plan: %v", err)
-	}
-
 	now := time.Now()
 	updates := map[string]interface{}{
-		"plan_id":     freePlan.ID,                     // Set to free plan
+		"plan_id":     1,                               // Set to free plan (ID = 1)
 		"status":      models.SubscriptionStatusActive, // Keep active but on free plan
 		"canceled_at": &now,
 		"cancel_at":   &subscription.CurrentPeriodEnd, // Cancel at end of current period
