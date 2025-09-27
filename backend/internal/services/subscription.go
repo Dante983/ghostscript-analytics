@@ -154,8 +154,25 @@ func (s *SubscriptionService) CancelSubscription(userID uint) error {
 	}
 
 	now := time.Now()
+
+	// Debug: Log current subscription details
+	fmt.Printf("DEBUG: Before cancellation - Subscription ID: %d, Plan ID: %d, Status: %s\n",
+		subscription.ID, subscription.PlanID, subscription.Status)
+
+	// First update the plan_id explicitly using raw SQL to ensure it works
+	if err := s.db.Exec("UPDATE subscriptions SET plan_id = ? WHERE id = ?", 1, subscription.ID).Error; err != nil {
+		return fmt.Errorf("failed to update plan_id: %v", err)
+	}
+
+	// Debug: Check if plan_id was updated
+	var updatedSub models.Subscription
+	if err := s.db.First(&updatedSub, subscription.ID).Error; err == nil {
+		fmt.Printf("DEBUG: After plan_id update - Subscription ID: %d, Plan ID: %d, Status: %s\n",
+			updatedSub.ID, updatedSub.PlanID, updatedSub.Status)
+	}
+
+	// Then update other fields
 	updates := map[string]interface{}{
-		"plan_id":     1,                               // Set to free plan (ID = 1)
 		"status":      models.SubscriptionStatusActive, // Keep active but on free plan
 		"canceled_at": &now,
 		"cancel_at":   &subscription.CurrentPeriodEnd, // Cancel at end of current period

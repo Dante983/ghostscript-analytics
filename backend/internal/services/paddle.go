@@ -473,8 +473,14 @@ func (s *PaddleService) handleSubscriptionCancelled(event *paddle.GenericEvent) 
 
 	// Update subscription to free plan and keep it active
 	now := time.Now()
+
+	// First update the plan_id explicitly using raw SQL to ensure it works
+	if err := s.db.Exec("UPDATE subscriptions SET plan_id = ? WHERE id = ?", 1, dbSubscription.ID).Error; err != nil {
+		return fmt.Errorf("failed to update plan_id: %v", err)
+	}
+
+	// Then update other fields
 	updates := map[string]interface{}{
-		"plan_id":     1,                               // Set to free plan (ID = 1)
 		"status":      models.SubscriptionStatusActive, // Keep active but on free plan
 		"canceled_at": &now,
 	}
