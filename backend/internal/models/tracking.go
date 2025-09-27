@@ -59,22 +59,25 @@ type TrackingSession struct {
 
 // ProcessedPageView represents a processed page view for ClickHouse storage
 type ProcessedPageView struct {
-	ID         string    `json:"id"`
-	WebsiteID  string    `json:"website_id"`
-	SessionID  string    `json:"session_id"`
-	VisitorID  string    `json:"visitor_id"`
-	URL        string    `json:"url"`
-	Title      string    `json:"title"`
-	Referrer   string    `json:"referrer"`
-	UserAgent  string    `json:"user_agent"`
-	Language   string    `json:"language"`
-	Country    string    `json:"country"`
-	Region     string    `json:"region"`
-	City       string    `json:"city"`
-	DeviceType string    `json:"device_type"`
-	Browser    string    `json:"browser"`
-	OS         string    `json:"os"`
-	Timestamp  time.Time `json:"timestamp"`
+	ID           string    `json:"id"`
+	WebsiteID    string    `json:"website_id"`
+	SessionID    string    `json:"session_id"`
+	VisitorID    string    `json:"visitor_id"`
+	URL          string    `json:"url"`
+	Title        string    `json:"title"`
+	Referrer     string    `json:"referrer"`
+	UserAgent    string    `json:"user_agent"`
+	Language     string    `json:"language"`
+	IPAddress    string    `json:"ip_address"`
+	Country      string    `json:"country"`
+	Region       string    `json:"region"`
+	City         string    `json:"city"`
+	DeviceType   string    `json:"device_type"`
+	Browser      string    `json:"browser"`
+	OS           string    `json:"os"`
+	ScreenWidth  uint16    `json:"screen_width"`
+	ScreenHeight uint16    `json:"screen_height"`
+	Timestamp    time.Time `json:"timestamp"`
 }
 
 // ProcessedEvent represents a processed event for ClickHouse storage

@@ -70,22 +70,25 @@ func (s *TrackingService) ProcessPageView(req *models.PageViewRequest, clientIP 
 
 	// Create processed page view
 	pageView := models.ProcessedPageView{
-		ID:         uuid.New().String(),
-		WebsiteID:  website.TrackingID,
-		SessionID:  sessionID,
-		VisitorID:  visitorID,
-		URL:        req.URL,
-		Title:      req.Title,
-		Referrer:   req.Referrer,
-		UserAgent:  req.UserAgent,
-		Language:   req.Language,
-		Country:    geoData.Country,
-		Region:     geoData.Region,
-		City:       geoData.City,
-		DeviceType: s.getDeviceType(ua),
-		Browser:    fmt.Sprintf("%s %s", ua.Name, ua.Version),
-		OS:         fmt.Sprintf("%s %s", ua.OS, ua.OSVersion),
-		Timestamp:  time.Now().UTC(),
+		ID:           uuid.New().String(),
+		WebsiteID:    website.TrackingID,
+		SessionID:    sessionID,
+		VisitorID:    visitorID,
+		URL:          req.URL,
+		Title:        req.Title,
+		Referrer:     req.Referrer,
+		UserAgent:    req.UserAgent,
+		Language:     req.Language,
+		IPAddress:    clientIP,
+		Country:      geoData.Country,
+		Region:       geoData.Region,
+		City:         geoData.City,
+		DeviceType:   s.getDeviceType(ua),
+		Browser:      fmt.Sprintf("%s %s", ua.Name, ua.Version),
+		OS:           fmt.Sprintf("%s %s", ua.OS, ua.OSVersion),
+		ScreenWidth:  uint16(req.ScreenWidth),
+		ScreenHeight: uint16(req.ScreenHeight),
+		Timestamp:    time.Now().UTC(),
 	}
 
 	// Store in ClickHouse
@@ -280,12 +283,13 @@ func (s *TrackingService) storePageView(pageView *models.ProcessedPageView) erro
 
 	query := `
 		INSERT INTO analytics.page_views (
-			website_id, session_id, visitor_id, timestamp, url, referrer,
-			user_agent, country, region, city, device_type,
-			browser, os
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+			id, website_id, session_id, visitor_id, timestamp, url, referrer,
+			user_agent, ip_address, country, region, city, device_type,
+			browser, os, screen_width, screen_height, created_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	err := clickhouse.Exec(ctx, query,
+		pageView.ID,
 		pageView.WebsiteID,
 		pageView.SessionID,
 		pageView.VisitorID,
@@ -293,12 +297,16 @@ func (s *TrackingService) storePageView(pageView *models.ProcessedPageView) erro
 		pageView.URL,
 		pageView.Referrer,
 		pageView.UserAgent,
+		pageView.IPAddress,
 		pageView.Country,
 		pageView.Region,
 		pageView.City,
 		pageView.DeviceType,
 		pageView.Browser,
 		pageView.OS,
+		pageView.ScreenWidth,
+		pageView.ScreenHeight,
+		pageView.Timestamp, // created_at
 	)
 
 	return err
@@ -311,7 +319,7 @@ func (s *TrackingService) storeEvent(event *models.ProcessedEvent) error {
 	query := `
 		INSERT INTO analytics.events (
 			website_id, session_id, visitor_id, timestamp, event_type, event_name,
-			url, user_agent
+			url, meta_data
 		) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
 
 	err := clickhouse.Exec(ctx, query,
@@ -322,7 +330,7 @@ func (s *TrackingService) storeEvent(event *models.ProcessedEvent) error {
 		"custom", // event_type
 		event.EventName,
 		event.URL,
-		event.UserAgent,
+		"", // meta_data - empty for now, can be used for additional event data
 	)
 
 	return err
