@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"strings"
+	"time"
 
 	"ghostscript-analytics/internal/config"
 	"ghostscript-analytics/internal/database"
@@ -470,7 +471,30 @@ func (s *PaddleService) handleSubscriptionCancelled(event *paddle.GenericEvent) 
 		return err
 	}
 
-	return s.db.Model(&dbSubscription).Update("status", models.SubscriptionStatusCanceled).Error
+	// Get the free plan
+	var freePlan models.Plan
+	if err := s.db.Where("plan_type = ? AND is_active = ?", models.PlanTypeFree, true).First(&freePlan).Error; err != nil {
+		return fmt.Errorf("failed to get free plan: %v", err)
+	}
+
+	// Update subscription to free plan and keep it active
+	now := time.Now()
+	updates := map[string]interface{}{
+		"plan_id":     freePlan.ID,
+		"status":      models.SubscriptionStatusActive, // Keep active but on free plan
+		"canceled_at": &now,
+	}
+
+	if err := s.db.Model(&dbSubscription).Updates(updates).Error; err != nil {
+		return fmt.Errorf("failed to update subscription: %v", err)
+	}
+
+	// Update user plan type to free
+	if err := s.db.Model(&models.User{}).Where("id = ?", dbSubscription.UserID).Update("plan_type", models.PlanTypeFree).Error; err != nil {
+		return fmt.Errorf("failed to update user plan type: %v", err)
+	}
+
+	return nil
 }
 
 func (s *PaddleService) handleTransactionCompleted(event *paddle.GenericEvent) error {
