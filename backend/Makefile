@@ -6,10 +6,11 @@ help:
 	@echo "============================================="
 	@echo ""
 	@echo "Database Migrations:"
-	@echo "  make migrate          - Run all pending MySQL migrations"
-	@echo "  make migrate-status   - Show MySQL migration status"
-	@echo "  make migrate-rollback - Rollback last batch of MySQL migrations"
-	@echo "  make init-clickhouse  - Initialize ClickHouse tables"
+	@echo "  make migrate             - Run all pending MySQL migrations"
+	@echo "  make migrate-status      - Show MySQL migration status"
+	@echo "  make migrate-rollback    - Rollback last batch of MySQL migrations"
+	@echo "  make init-clickhouse     - Initialize ClickHouse tables"
+	@echo "  make migrate-clickhouse  - Run ClickHouse migrations (add UTM columns)"
 	@echo ""
 	@echo "Development:"
 	@echo "  make build           - Build the application"
@@ -37,6 +38,11 @@ migrate-rollback:
 init-clickhouse:
 	@echo "📊 Initializing ClickHouse tables..."
 	@./scripts/init_clickhouse.sh
+
+migrate-clickhouse:
+	@echo "🔄 Running ClickHouse migrations..."
+	@echo "Adding UTM columns to page_views table..."
+	@clickhouse-client --query "$$(cat migrations/007_add_utm_columns_to_clickhouse.sql)" || echo "⚠️  Run manually: clickhouse-client --query \"\$$(cat migrations/007_add_utm_columns_to_clickhouse.sql)\""
 
 # Build and run
 build:

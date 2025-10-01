@@ -212,6 +212,134 @@ func (s *AnalyticsService) GetEventsStats(ctx context.Context, websiteID string,
 	}, nil
 }
 
+// GetUTMStats returns UTM campaign analytics for a website (Pro+ feature)
+func (s *AnalyticsService) GetUTMStats(ctx context.Context, websiteID string, days int) (map[string]interface{}, error) {
+	ch := database.GetClickHouse()
+	if ch == nil {
+		return nil, fmt.Errorf("ClickHouse not available")
+	}
+
+	// Calculate time range
+	endTime := time.Now()
+	startTime := endTime.AddDate(0, 0, -days)
+
+	// Query for UTM source breakdown
+	sourceQuery := `
+		SELECT 
+			utm_source,
+			COUNT(*) as page_views,
+			COUNT(DISTINCT visitor_id) as unique_visitors
+		FROM analytics.page_views
+		WHERE website_id = ? 
+		AND timestamp BETWEEN ? AND ?
+		AND utm_source != ''
+		GROUP BY utm_source
+		ORDER BY page_views DESC
+		LIMIT 10
+	`
+
+	sourceRows, err := ch.Query(ctx, sourceQuery, websiteID, startTime, endTime)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query UTM sources: %v", err)
+	}
+	defer sourceRows.Close()
+
+	var sources []map[string]interface{}
+	for sourceRows.Next() {
+		var utmSource string
+		var pageViews, uniqueVisitors uint64
+		if err := sourceRows.Scan(&utmSource, &pageViews, &uniqueVisitors); err != nil {
+			log.Printf("Error scanning UTM source row: %v", err)
+			continue
+		}
+		sources = append(sources, map[string]interface{}{
+			"utm_source":      utmSource,
+			"page_views":      pageViews,
+			"unique_visitors": uniqueVisitors,
+		})
+	}
+
+	// Query for UTM medium breakdown
+	mediumQuery := `
+		SELECT 
+			utm_medium,
+			COUNT(*) as page_views,
+			COUNT(DISTINCT visitor_id) as unique_visitors
+		FROM analytics.page_views
+		WHERE website_id = ? 
+		AND timestamp BETWEEN ? AND ?
+		AND utm_medium != ''
+		GROUP BY utm_medium
+		ORDER BY page_views DESC
+		LIMIT 10
+	`
+
+	mediumRows, err := ch.Query(ctx, mediumQuery, websiteID, startTime, endTime)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query UTM mediums: %v", err)
+	}
+	defer mediumRows.Close()
+
+	var mediums []map[string]interface{}
+	for mediumRows.Next() {
+		var utmMedium string
+		var pageViews, uniqueVisitors uint64
+		if err := mediumRows.Scan(&utmMedium, &pageViews, &uniqueVisitors); err != nil {
+			log.Printf("Error scanning UTM medium row: %v", err)
+			continue
+		}
+		mediums = append(mediums, map[string]interface{}{
+			"utm_medium":      utmMedium,
+			"page_views":      pageViews,
+			"unique_visitors": uniqueVisitors,
+		})
+	}
+
+	// Query for UTM campaign breakdown
+	campaignQuery := `
+		SELECT 
+			utm_campaign,
+			COUNT(*) as page_views,
+			COUNT(DISTINCT visitor_id) as unique_visitors
+		FROM analytics.page_views
+		WHERE website_id = ? 
+		AND timestamp BETWEEN ? AND ?
+		AND utm_campaign != ''
+		GROUP BY utm_campaign
+		ORDER BY page_views DESC
+		LIMIT 10
+	`
+
+	campaignRows, err := ch.Query(ctx, campaignQuery, websiteID, startTime, endTime)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query UTM campaigns: %v", err)
+	}
+	defer campaignRows.Close()
+
+	var campaigns []map[string]interface{}
+	for campaignRows.Next() {
+		var utmCampaign string
+		var pageViews, uniqueVisitors uint64
+		if err := campaignRows.Scan(&utmCampaign, &pageViews, &uniqueVisitors); err != nil {
+			log.Printf("Error scanning UTM campaign row: %v", err)
+			continue
+		}
+		campaigns = append(campaigns, map[string]interface{}{
+			"utm_campaign":    utmCampaign,
+			"page_views":      pageViews,
+			"unique_visitors": uniqueVisitors,
+		})
+	}
+
+	return map[string]interface{}{
+		"website_id":   websiteID,
+		"sources":      sources,
+		"mediums":      mediums,
+		"campaigns":    campaigns,
+		"last_updated": time.Now(),
+	}, nil
+}
+
 // GetRealtimeStats returns current real-time statistics with caching
 func (s *AnalyticsService) GetRealtimeStats(ctx context.Context, websiteID string) (*models.RealtimeStats, error) {
 	// Try to get from cache first

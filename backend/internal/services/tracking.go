@@ -18,15 +18,17 @@ import (
 
 // TrackingService handles analytics data collection and processing
 type TrackingService struct {
-	websiteService     *WebsiteService
-	enforcementService *UsageEnforcementService
+	websiteService      *WebsiteService
+	enforcementService  *UsageEnforcementService
+	subscriptionService *SubscriptionService
 }
 
 // NewTrackingService creates a new tracking service
 func NewTrackingService() *TrackingService {
 	return &TrackingService{
-		websiteService:     NewWebsiteService(),
-		enforcementService: NewUsageEnforcementService(),
+		websiteService:      NewWebsiteService(),
+		enforcementService:  NewUsageEnforcementService(),
+		subscriptionService: NewSubscriptionService(),
 	}
 }
 
@@ -68,6 +70,9 @@ func (s *TrackingService) ProcessPageView(req *models.PageViewRequest, clientIP 
 	// Get geo location from IP (simplified - you might want to use a proper geo service)
 	geoData := s.getGeoFromIP(clientIP)
 
+	// Extract UTM parameters from URL
+	utmParams := s.extractUTMParameters(req.URL)
+
 	// Create processed page view
 	pageView := models.ProcessedPageView{
 		ID:           uuid.New().String(),
@@ -88,6 +93,11 @@ func (s *TrackingService) ProcessPageView(req *models.PageViewRequest, clientIP 
 		OS:           fmt.Sprintf("%s %s", ua.OS, ua.OSVersion),
 		ScreenWidth:  uint16(req.ScreenWidth),
 		ScreenHeight: uint16(req.ScreenHeight),
+		UTMSource:    utmParams["utm_source"],
+		UTMMedium:    utmParams["utm_medium"],
+		UTMCampaign:  utmParams["utm_campaign"],
+		UTMContent:   utmParams["utm_content"],
+		UTMTerm:      utmParams["utm_term"],
 		Timestamp:    time.Now().UTC(),
 	}
 
@@ -122,6 +132,25 @@ func (s *TrackingService) ProcessEvent(req *models.EventRequest, clientIP string
 			Success: false,
 			Message: "Invalid tracking ID",
 		}, err
+	}
+
+	// Check if user has events feature (Pro+ plan required)
+	subscription, err := s.subscriptionService.GetUserSubscription(website.UserID)
+	if err != nil {
+		log.Printf("Failed to check subscription for event tracking: %v", err)
+		return &models.TrackingResponse{
+			Success: false,
+			Message: "Failed to verify subscription status",
+		}, nil
+	}
+
+	// Block event tracking for users without the events feature
+	if subscription == nil || !subscription.Plan.FeatureEvents {
+		log.Printf("Event tracking blocked for user %d (website: %s): requires Pro plan or higher", website.UserID, website.TrackingID)
+		return &models.TrackingResponse{
+			Success: false,
+			Message: "Custom events tracking requires Pro plan or higher. Please upgrade to access this feature.",
+		}, nil
 	}
 
 	// Generate IDs if not provided
@@ -271,6 +300,46 @@ func (s *TrackingService) getGeoFromIP(ip string) GeoData {
 	}
 }
 
+// extractUTMParameters extracts UTM campaign parameters from a URL
+func (s *TrackingService) extractUTMParameters(pageURL string) map[string]string {
+	utmParams := map[string]string{
+		"utm_source":   "",
+		"utm_medium":   "",
+		"utm_campaign": "",
+		"utm_content":  "",
+		"utm_term":     "",
+	}
+
+	// Parse the URL
+	parsedURL, err := url.Parse(pageURL)
+	if err != nil {
+		log.Printf("Failed to parse URL for UTM parameters: %v", err)
+		return utmParams
+	}
+
+	// Extract query parameters
+	queryParams := parsedURL.Query()
+
+	// Get UTM parameters if they exist
+	if source := queryParams.Get("utm_source"); source != "" {
+		utmParams["utm_source"] = source
+	}
+	if medium := queryParams.Get("utm_medium"); medium != "" {
+		utmParams["utm_medium"] = medium
+	}
+	if campaign := queryParams.Get("utm_campaign"); campaign != "" {
+		utmParams["utm_campaign"] = campaign
+	}
+	if content := queryParams.Get("utm_content"); content != "" {
+		utmParams["utm_content"] = content
+	}
+	if term := queryParams.Get("utm_term"); term != "" {
+		utmParams["utm_term"] = term
+	}
+
+	return utmParams
+}
+
 func (s *TrackingService) storePageView(pageView *models.ProcessedPageView) error {
 	ctx := context.Background()
 	clickhouse := database.GetClickHouse()
@@ -285,8 +354,9 @@ func (s *TrackingService) storePageView(pageView *models.ProcessedPageView) erro
 		INSERT INTO analytics.page_views (
 			id, website_id, session_id, visitor_id, timestamp, url, referrer,
 			user_agent, ip_address, country, region, city, device_type,
-			browser, os, screen_width, screen_height, created_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+			browser, os, screen_width, screen_height,
+			utm_source, utm_medium, utm_campaign, utm_content, utm_term, created_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	err := clickhouse.Exec(ctx, query,
 		pageView.ID,
@@ -306,6 +376,11 @@ func (s *TrackingService) storePageView(pageView *models.ProcessedPageView) erro
 		pageView.OS,
 		pageView.ScreenWidth,
 		pageView.ScreenHeight,
+		pageView.UTMSource,
+		pageView.UTMMedium,
+		pageView.UTMCampaign,
+		pageView.UTMContent,
+		pageView.UTMTerm,
 		pageView.Timestamp, // created_at
 	)
 

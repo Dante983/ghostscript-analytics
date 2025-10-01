@@ -34,6 +34,11 @@ Migrations are stored in `backend/migrations/` and follow this naming convention
   - `data_deletion_requests` - GDPR deletion requests
   - `privacy_settings` - Website privacy configuration
   - `privacy_audit_logs` - Privacy action audit trail
+- **003_add_email_confirmation.sql**: Adds email verification system
+- **004_fix_email_confirmation_constraint.sql**: Fixes email confirmation constraints
+- **005_add_intended_plan.sql**: Adds intended plan tracking for registration
+- **006_add_premium_features.sql**: Adds premium feature flags (events, UTM, geo, device stats)
+- **007_add_utm_columns_to_clickhouse.sql**: Adds UTM tracking columns to ClickHouse page_views table
 
 ## ClickHouse Initialization (Manual)
 
@@ -47,14 +52,27 @@ Migrations are stored in `backend/migrations/` and follow this naming convention
 
 - `scripts/init_clickhouse.sql` - ClickHouse table definitions
 - `scripts/init_clickhouse.sh` - Initialization script
+- `migrations/007_add_utm_columns_to_clickhouse.sql` - Migration to add UTM columns to existing tables
 
 ### ClickHouse Tables
 
-- `page_views` - Page view analytics data
+- `page_views` - Page view analytics data (includes UTM tracking columns)
 - `events` - Custom event tracking
 - `sessions` - User session data
 - `daily_stats_mv` - Materialized view for daily stats
 - `hourly_stats_mv` - Materialized view for hourly stats
+
+### ClickHouse Migrations
+
+For existing ClickHouse tables that need schema updates:
+
+```bash
+# Run ClickHouse migration to add UTM columns
+make migrate-clickhouse
+
+# Or run manually
+clickhouse-client --query "$(cat migrations/007_add_utm_columns_to_clickhouse.sql)"
+```
 
 ## Commands
 

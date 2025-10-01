@@ -23,6 +23,11 @@ CREATE TABLE IF NOT EXISTS analytics.page_views (
     os String,
     screen_width UInt16,
     screen_height UInt16,
+    utm_source String DEFAULT '',
+    utm_medium String DEFAULT '',
+    utm_campaign String DEFAULT '',
+    utm_content String DEFAULT '',
+    utm_term String DEFAULT '',
     created_at DateTime('UTC') DEFAULT now()
 ) ENGINE = MergeTree()
 PARTITION BY toYYYYMM(timestamp)

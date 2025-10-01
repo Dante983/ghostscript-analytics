@@ -58,6 +58,16 @@ func (h *AnalyticsHandlers) GetDashboardData(c *gin.Context) {
 		return
 	}
 
+	// Check if user has advanced geo feature
+	userID, exists := c.Get("user_id")
+	hasAdvancedGeo := false
+	if exists {
+		subscription, err := h.subscriptionService.GetUserSubscription(userID.(uint))
+		if err == nil && subscription != nil && subscription.Plan.FeatureAdvancedGeo {
+			hasAdvancedGeo = true
+		}
+	}
+
 	// Default to last 30 days
 	timeRange := services.TimeRange{
 		Start: time.Now().AddDate(0, 0, -30),
@@ -84,6 +94,31 @@ func (h *AnalyticsHandlers) GetDashboardData(c *gin.Context) {
 		return
 	}
 
+	// Filter geo data for free users
+	topCountries := stats.TopCountries
+	if !hasAdvancedGeo {
+		// Aggregate by country only for free users
+		topCountries = []services.CountryStats{}
+		countryMap := make(map[string]*services.CountryStats)
+
+		for _, country := range stats.TopCountries {
+			if existing, ok := countryMap[country.Country]; ok {
+				existing.Visitors += country.Visitors
+				existing.PageViews += country.PageViews
+			} else {
+				countryMap[country.Country] = &services.CountryStats{
+					Country:   country.Country,
+					Visitors:  country.Visitors,
+					PageViews: country.PageViews,
+				}
+			}
+		}
+
+		for _, country := range countryMap {
+			topCountries = append(topCountries, *country)
+		}
+	}
+
 	// Format for dashboard
 	dashboardData := gin.H{
 		"overview": gin.H{
@@ -102,12 +137,13 @@ func (h *AnalyticsHandlers) GetDashboardData(c *gin.Context) {
 			"hourly_data":       stats.HourlyData,
 			"daily_data":        stats.DailyData,
 			"top_pages":         stats.TopPages,
-			"top_countries":     stats.TopCountries,
+			"top_countries":     topCountries,
 			"top_referrers":     stats.TopReferrers,
 			"device_breakdown":  stats.DeviceBreakdown,
 			"browser_breakdown": stats.BrowserBreakdown,
 		},
-		"last_updated": stats.LastUpdated,
+		"has_advanced_geo": hasAdvancedGeo,
+		"last_updated":     stats.LastUpdated,
 	}
 
 	c.JSON(http.StatusOK, dashboardData)
@@ -150,6 +186,16 @@ func (h *AnalyticsHandlers) GetTrafficSources(c *gin.Context) {
 		return
 	}
 
+	// Check if user has advanced geo feature
+	userID, exists := c.Get("user_id")
+	hasAdvancedGeo := false
+	if exists {
+		subscription, err := h.subscriptionService.GetUserSubscription(userID.(uint))
+		if err == nil && subscription != nil && subscription.Plan.FeatureAdvancedGeo {
+			hasAdvancedGeo = true
+		}
+	}
+
 	timeRange, err := h.parseTimeRange(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -163,12 +209,37 @@ func (h *AnalyticsHandlers) GetTrafficSources(c *gin.Context) {
 		return
 	}
 
+	// Filter geo data for free users
+	topCountries := stats.TopCountries
+	if !hasAdvancedGeo {
+		topCountries = []services.CountryStats{}
+		countryMap := make(map[string]*services.CountryStats)
+
+		for _, country := range stats.TopCountries {
+			if existing, ok := countryMap[country.Country]; ok {
+				existing.Visitors += country.Visitors
+				existing.PageViews += country.PageViews
+			} else {
+				countryMap[country.Country] = &services.CountryStats{
+					Country:   country.Country,
+					Visitors:  country.Visitors,
+					PageViews: country.PageViews,
+				}
+			}
+		}
+
+		for _, country := range countryMap {
+			topCountries = append(topCountries, *country)
+		}
+	}
+
 	c.JSON(http.StatusOK, gin.H{
-		"website_id":    websiteID,
-		"time_range":    stats.TimeRange,
-		"top_referrers": stats.TopReferrers,
-		"top_countries": stats.TopCountries,
-		"last_updated":  stats.LastUpdated,
+		"website_id":       websiteID,
+		"time_range":       stats.TimeRange,
+		"top_referrers":    stats.TopReferrers,
+		"top_countries":    topCountries,
+		"has_advanced_geo": hasAdvancedGeo,
+		"last_updated":     stats.LastUpdated,
 	})
 }
 
@@ -177,6 +248,29 @@ func (h *AnalyticsHandlers) GetDeviceAnalytics(c *gin.Context) {
 	websiteID := c.Param("websiteId")
 	if websiteID == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Website ID is required"})
+		return
+	}
+
+	// Check if user has Pro+ plan for device/browser analytics feature
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	subscription, err := h.subscriptionService.GetUserSubscription(userID.(uint))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to check subscription"})
+		return
+	}
+
+	// Check if user has device stats feature
+	if subscription == nil || !subscription.Plan.FeatureDeviceStats {
+		c.JSON(http.StatusForbidden, gin.H{
+			"error":            "Device & browser analytics requires Pro plan or higher",
+			"feature":          "device_stats",
+			"upgrade_required": true,
+		})
 		return
 	}
 
@@ -302,5 +396,57 @@ func (h *AnalyticsHandlers) GetEventsStats(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"events_stats": eventsStats,
+	})
+}
+
+// GetUTMAnalytics handles UTM campaign analytics requests (Pro+ feature)
+func (h *AnalyticsHandlers) GetUTMAnalytics(c *gin.Context) {
+	websiteID := c.Param("websiteId")
+	if websiteID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Website ID is required"})
+		return
+	}
+
+	// Check if user has Pro+ plan for UTM tracking feature
+	userID, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Authentication required"})
+		return
+	}
+
+	subscription, err := h.subscriptionService.GetUserSubscription(userID.(uint))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to check subscription"})
+		return
+	}
+
+	// Check if user has UTM tracking feature
+	if subscription == nil || !subscription.Plan.FeatureUTMTracking {
+		c.JSON(http.StatusForbidden, gin.H{
+			"error":            "UTM campaign tracking requires Pro plan or higher",
+			"feature":          "utm_tracking",
+			"upgrade_required": true,
+		})
+		return
+	}
+
+	// Parse days parameter (default 30 days)
+	days := 30
+	if daysStr := c.Query("days"); daysStr != "" {
+		if parsedDays, err := time.ParseDuration(daysStr + "h"); err == nil {
+			days = int(parsedDays.Hours() / 24)
+		}
+	}
+
+	// Get UTM analytics
+	analyticsService := services.NewAnalyticsService()
+	utmStats, err := analyticsService.GetUTMStats(c.Request.Context(), websiteID, days)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve UTM data"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"utm_stats": utmStats,
 	})
 }

@@ -239,8 +239,27 @@
         <!-- Charts Row 3: Device and Browser Analytics -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 fade-in-up">
           <!-- Device Breakdown -->
-          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large">
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Device Types</h3>
+          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large relative">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+              Device Types
+              <span v-if="!billingStore.hasDeviceStats" class="ml-2 px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-xs font-medium rounded-full">Pro</span>
+            </h3>
+            
+            <!-- Feature Gate for Free Users -->
+            <div v-if="!billingStore.hasDeviceStats" class="absolute inset-0 bg-gradient-to-br from-slate-100/95 to-slate-200/95 dark:from-slate-800/95 dark:to-slate-900/95 backdrop-blur-sm rounded-2xl flex items-center justify-center z-10">
+              <div class="text-center p-8">
+                <ExclamationTriangleIcon class="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+                <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Pro Feature</h4>
+                <p class="text-slate-600 dark:text-slate-400 mb-4">Device analytics require a Pro plan or higher</p>
+                <button
+                  @click="router.push('/pricing')"
+                  class="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200"
+                >
+                  Upgrade Now
+                </button>
+              </div>
+            </div>
+
             <DoughnutChart
               v-if="deviceChartData"
               :data="deviceChartData"
@@ -252,8 +271,27 @@
           </div>
 
           <!-- Browser Breakdown -->
-          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large">
-            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Top Browsers</h3>
+          <div class="glass dark:glass-dark rounded-2xl p-6 shadow-large relative">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+              Top Browsers
+              <span v-if="!billingStore.hasDeviceStats" class="ml-2 px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 text-xs font-medium rounded-full">Pro</span>
+            </h3>
+            
+            <!-- Feature Gate for Free Users -->
+            <div v-if="!billingStore.hasDeviceStats" class="absolute inset-0 bg-gradient-to-br from-slate-100/95 to-slate-200/95 dark:from-slate-800/95 dark:to-slate-900/95 backdrop-blur-sm rounded-2xl flex items-center justify-center z-10">
+              <div class="text-center p-8">
+                <ExclamationTriangleIcon class="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+                <h4 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">Pro Feature</h4>
+                <p class="text-slate-600 dark:text-slate-400 mb-4">Browser analytics require a Pro plan or higher</p>
+                <button
+                  @click="router.push('/pricing')"
+                  class="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200"
+                >
+                  Upgrade Now
+                </button>
+              </div>
+            </div>
+
             <DoughnutChart
               v-if="browserChartData"
               :data="browserChartData"
@@ -392,6 +430,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useWebsiteStore } from '../stores/website'
 import { useAnalyticsStore } from '../stores/analytics'
+import { useBillingStore } from '../stores/billing'
 
 import LineChart from '../components/charts/LineChart.vue'
 import BarChart from '../components/charts/BarChart.vue'
@@ -414,6 +453,7 @@ const route = useRoute()
 const router = useRouter()
 const websiteStore = useWebsiteStore()
 const analyticsStore = useAnalyticsStore()
+const billingStore = useBillingStore()
 
 const websiteId = computed(() => route.params.websiteId as string)
 const showTrackingScript = ref(false)
