@@ -41,8 +41,7 @@ init-clickhouse:
 
 migrate-clickhouse:
 	@echo "🔄 Running ClickHouse migrations..."
-	@echo "Adding UTM columns to page_views table..."
-	@clickhouse-client --query "$$(cat migrations/007_add_utm_columns_to_clickhouse.sql)" || echo "⚠️  Run manually: clickhouse-client --query \"\$$(cat migrations/007_add_utm_columns_to_clickhouse.sql)\""
+	@./scripts/migrate_clickhouse_utm.sh
 
 # Build and run
 build:

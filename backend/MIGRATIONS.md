@@ -38,7 +38,6 @@ Migrations are stored in `backend/migrations/` and follow this naming convention
 - **004_fix_email_confirmation_constraint.sql**: Fixes email confirmation constraints
 - **005_add_intended_plan.sql**: Adds intended plan tracking for registration
 - **006_add_premium_features.sql**: Adds premium feature flags (events, UTM, geo, device stats)
-- **007_add_utm_columns_to_clickhouse.sql**: Adds UTM tracking columns to ClickHouse page_views table
 
 ## ClickHouse Initialization (Manual)
 
@@ -52,7 +51,7 @@ Migrations are stored in `backend/migrations/` and follow this naming convention
 
 - `scripts/init_clickhouse.sql` - ClickHouse table definitions
 - `scripts/init_clickhouse.sh` - Initialization script
-- `migrations/007_add_utm_columns_to_clickhouse.sql` - Migration to add UTM columns to existing tables
+- `scripts/migrate_clickhouse_utm.sh` - Migration to add UTM columns to existing tables
 
 ### ClickHouse Tables
 
@@ -70,9 +69,11 @@ For existing ClickHouse tables that need schema updates:
 # Run ClickHouse migration to add UTM columns
 make migrate-clickhouse
 
-# Or run manually
-clickhouse-client --query "$(cat migrations/007_add_utm_columns_to_clickhouse.sql)"
+# Or run the script directly
+./scripts/migrate_clickhouse_utm.sh
 ```
+
+**Note:** ClickHouse migrations must be run separately in production after deployment. They are not automatically executed like MySQL migrations.
 
 ## Commands
 
@@ -105,16 +106,31 @@ go run cmd/server/main.go
 
 ## Production Deployment
 
-### Automatic Migration
+### MySQL Migrations (Automatic)
 
 When you deploy to production:
 
 1. **Push Code** → Git triggers deployment
 2. **Docker Build** → New image with migrations
-3. **Container Starts** → Migrations run automatically
+3. **Container Starts** → MySQL migrations run automatically
 4. **Server Ready** → Database always up to date
 
-**No manual database work needed!**
+**No manual database work needed for MySQL!**
+
+### ClickHouse Migrations (Manual)
+
+After deploying code that requires ClickHouse schema changes:
+
+1. **SSH into production** or access Dokploy container
+2. **Run migration**:
+   ```bash
+   make migrate-clickhouse
+   # or
+   ./scripts/migrate_clickhouse_utm.sh
+   ```
+3. **Verify** migration completed successfully
+
+**Important:** Run ClickHouse migrations AFTER code is deployed but BEFORE the new features are fully enabled.
 
 ### Migration Status API
 
