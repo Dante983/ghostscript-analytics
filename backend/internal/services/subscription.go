@@ -258,13 +258,25 @@ func (s *SubscriptionService) CheckUsageLimits(userID uint) (*models.UsageLimits
 		return nil, fmt.Errorf("failed to count websites: %v", err)
 	}
 
+	// Calculate current month's page views from usage_history table
+	now := time.Now()
+	year, month := now.Year(), int(now.Month())
+
+	var totalPageViews int64
+	if err := s.db.Model(&models.UsageHistory{}).
+		Select("COALESCE(SUM(page_views), 0)").
+		Where("user_id = ? AND year = ? AND month = ?", userID, year, month).
+		Scan(&totalPageViews).Error; err != nil {
+		return nil, fmt.Errorf("failed to calculate current page views: %v", err)
+	}
+
 	limits := &models.UsageLimits{
 		MaxPageViews:     subscription.Plan.MaxPageViews,
-		CurrentPageViews: subscription.CurrentPageViews,
+		CurrentPageViews: totalPageViews,
 		MaxWebsites:      subscription.Plan.MaxWebsites,
 		CurrentWebsites:  int(websiteCount),
 		CanAddWebsite:    int(websiteCount) < subscription.Plan.MaxWebsites,
-		CanTrackPageView: subscription.CurrentPageViews < subscription.Plan.MaxPageViews,
+		CanTrackPageView: totalPageViews < subscription.Plan.MaxPageViews,
 	}
 
 	return limits, nil
