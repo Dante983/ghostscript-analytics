@@ -9,8 +9,9 @@ help:
 	@echo "  make migrate             - Run all pending MySQL migrations"
 	@echo "  make migrate-status      - Show MySQL migration status"
 	@echo "  make migrate-rollback    - Rollback last batch of MySQL migrations"
+	@echo "  make migrate-ch-status   - Show ClickHouse migration status"
 	@echo "  make init-clickhouse     - Initialize ClickHouse tables"
-	@echo "  make migrate-clickhouse  - Run ClickHouse migrations (add UTM columns)"
+	@echo "  make migrate-clickhouse  - Run ClickHouse migrations (DEPRECATED - migrations run on startup)"
 	@echo ""
 	@echo "Development:"
 	@echo "  make build           - Build the application"
@@ -28,20 +29,25 @@ migrate:
 	@go run cmd/migrate/main.go
 
 migrate-status:
-	@echo "📊 Migration status:"
+	@echo "📊 MySQL Migration status:"
 	@go run cmd/migrate/main.go -command status
 
 migrate-rollback:
 	@echo "🔄 Rolling back last migration batch..."
 	@go run cmd/migrate/main.go -command rollback
 
+migrate-ch-status:
+	@echo "📊 ClickHouse Migration status:"
+	@go run cmd/migrate-ch/main.go -command status
+
 init-clickhouse:
 	@echo "📊 Initializing ClickHouse tables..."
 	@./scripts/init_clickhouse.sh
 
 migrate-clickhouse:
-	@echo "🔄 Running ClickHouse migrations..."
-	@./scripts/migrate_clickhouse_utm.sh
+	@echo "⚠️  This command is deprecated."
+	@echo "ClickHouse migrations now run automatically on server startup."
+	@echo "Add .sql files to the migrations-ch/ folder and they will run when you start the server."
 
 # Build and run
 build:

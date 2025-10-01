@@ -38,6 +38,15 @@ func main() {
 		log.Fatalf("Failed to initialize ClickHouse: %v", err)
 	}
 
+	// Run ClickHouse migrations automatically
+	log.Println("🔄 Running ClickHouse migrations...")
+	chConn := database.GetClickHouse()
+	chMigrationService := database.NewClickHouseMigrationService(chConn)
+	if err := chMigrationService.RunMigrations(); err != nil {
+		log.Fatalf("Failed to run ClickHouse migrations: %v", err)
+	}
+	log.Println("✅ ClickHouse migrations completed")
+
 	// Initialize Redis
 	if err := database.InitRedis(cfg); err != nil {
 		log.Fatalf("Failed to initialize Redis: %v", err)

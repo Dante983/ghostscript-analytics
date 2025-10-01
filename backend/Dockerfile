@@ -31,6 +31,7 @@ COPY --from=builder /app/main .
 
 # Copy migration files if they exist
 COPY --from=builder /app/migrations ./migrations
+COPY --from=builder /app/migrations-ch ./migrations-ch
 
 # Expose port
 EXPOSE 8000
