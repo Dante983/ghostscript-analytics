@@ -433,11 +433,31 @@ func ResendConfirmationEmail(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "If the email exists and is not confirmed, a new confirmation email has been sent"})
 }
 
-// GenerateAPIKey creates a new API key for the user
+// GenerateAPIKey creates a new API key for the user (Pro+ feature)
 func GenerateAPIKey(c *gin.Context) {
 	userID, exists := c.Get("user_id")
 	if !exists {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		return
+	}
+
+	// Check if user has API access feature
+	db := database.GetDB()
+	var user models.User
+	if err := db.Preload("APIKeys").First(&user, userID).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch user"})
+		return
+	}
+
+	// Get user's subscription to check feature access
+	subscriptionService := services.NewSubscriptionService()
+	subscription, err := subscriptionService.GetUserSubscription(userID.(uint))
+	if err != nil || subscription == nil || !subscription.Plan.FeatureAPI {
+		c.JSON(http.StatusForbidden, gin.H{
+			"error":            "API access requires Pro plan or higher",
+			"feature":          "api_access",
+			"upgrade_required": true,
+		})
 		return
 	}
 
@@ -450,15 +470,19 @@ func GenerateAPIKey(c *gin.Context) {
 		return
 	}
 
-	// Generate API key
-	apiKey := "gs_" + strings.ReplaceAll(uuid.New().String(), "-", "")
+	// Generate API key (format: gs_live_32chars)
+	apiKey := "gs_live_" + strings.ReplaceAll(uuid.New().String(), "-", "")
+	keyPrefix := apiKey[:12] // Store first 12 chars for display
+
+	// Hash the API key for secure storage
+	hashedKey := HashAPIKey(apiKey)
 
 	// Create API key record
-	db := database.GetDB()
 	key := models.APIKey{
 		UserID:    userID.(uint),
 		Name:      req.Name,
-		Key:       apiKey,
+		KeyHash:   hashedKey,
+		KeyPrefix: keyPrefix,
 		IsActive:  true,
 		CreatedAt: time.Now(),
 	}
@@ -468,5 +492,12 @@ func GenerateAPIKey(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusCreated, key)
+	// Set the plain key for response (only shown once)
+	key.Key = apiKey
+
+	c.JSON(http.StatusCreated, gin.H{
+		"api_key":   key,
+		"plain_key": apiKey,
+		"message":   "Save this key securely. It won't be shown again.",
+	})
 }

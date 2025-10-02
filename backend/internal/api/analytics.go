@@ -58,13 +58,19 @@ func (h *AnalyticsHandlers) GetDashboardData(c *gin.Context) {
 		return
 	}
 
-	// Check if user has advanced geo feature
+	// Check if user has advanced geo feature and device stats
 	userID, exists := c.Get("user_id")
 	hasAdvancedGeo := false
+	hasDeviceStats := false
 	if exists {
 		subscription, err := h.subscriptionService.GetUserSubscription(userID.(uint))
-		if err == nil && subscription != nil && subscription.Plan.FeatureAdvancedGeo {
-			hasAdvancedGeo = true
+		if err == nil && subscription != nil {
+			if subscription.Plan.FeatureAdvancedGeo {
+				hasAdvancedGeo = true
+			}
+			if subscription.Plan.FeatureDeviceStats {
+				hasDeviceStats = true
+			}
 		}
 	}
 
@@ -134,16 +140,21 @@ func (h *AnalyticsHandlers) GetDashboardData(c *gin.Context) {
 			"end":   stats.TimeRange.End,
 		},
 		"charts": gin.H{
-			"hourly_data":       stats.HourlyData,
-			"daily_data":        stats.DailyData,
-			"top_pages":         stats.TopPages,
-			"top_countries":     topCountries,
-			"top_referrers":     stats.TopReferrers,
-			"device_breakdown":  stats.DeviceBreakdown,
-			"browser_breakdown": stats.BrowserBreakdown,
+			"hourly_data":   stats.HourlyData,
+			"daily_data":    stats.DailyData,
+			"top_pages":     stats.TopPages,
+			"top_countries": topCountries,
+			"top_referrers": stats.TopReferrers,
 		},
 		"has_advanced_geo": hasAdvancedGeo,
+		"has_device_stats": hasDeviceStats,
 		"last_updated":     stats.LastUpdated,
+	}
+
+	// Only include device and browser data for users with device stats feature
+	if hasDeviceStats {
+		dashboardData["charts"].(gin.H)["device_breakdown"] = stats.DeviceBreakdown
+		dashboardData["charts"].(gin.H)["browser_breakdown"] = stats.BrowserBreakdown
 	}
 
 	c.JSON(http.StatusOK, dashboardData)

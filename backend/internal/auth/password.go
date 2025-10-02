@@ -70,3 +70,20 @@ func ValidatePasswordStrength(password string) error {
 
 	return nil
 }
+
+// HashAPIKey hashes an API key for secure storage
+func HashAPIKey(apiKey string) string {
+	// Use bcrypt for API key hashing (same as passwords)
+	bytes, err := bcrypt.GenerateFromPassword([]byte(apiKey), bcrypt.DefaultCost)
+	if err != nil {
+		// This should never happen with a valid API key
+		panic(err)
+	}
+	return string(bytes)
+}
+
+// ValidateAPIKey checks if an API key matches its hash
+func ValidateAPIKey(apiKey, hash string) bool {
+	err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(apiKey))
+	return err == nil
+}

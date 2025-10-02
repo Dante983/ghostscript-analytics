@@ -53,7 +53,10 @@ type APIKey struct {
 	ID         uint           `json:"id" gorm:"primarykey"`
 	UserID     uint           `json:"user_id" gorm:"not null"`
 	Name       string         `json:"name" gorm:"type:varchar(100);not null"`
-	Key        string         `json:"key" gorm:"type:varchar(255);uniqueIndex;not null"`
+	KeyHash    string         `json:"-" gorm:"column:key_hash;type:varchar(255);uniqueIndex;not null"`
+	KeyPrefix  string         `json:"key_prefix" gorm:"type:varchar(20);not null"`
+	Key        string         `json:"key,omitempty" gorm:"-"` // Only populated on creation, not stored in DB
+	ExpiresAt  *time.Time     `json:"expires_at"`
 	LastUsedAt *time.Time     `json:"last_used_at"`
 	IsActive   bool           `json:"is_active" gorm:"default:true"`
 	CreatedAt  time.Time      `json:"created_at"`
@@ -61,7 +64,7 @@ type APIKey struct {
 	DeletedAt  gorm.DeletedAt `json:"-" gorm:"index"`
 
 	// Relationships
-	User User `json:"user,omitempty"`
+	User User `json:"user,omitempty" gorm:"foreignKey:UserID"`
 }
 
 // Plan types

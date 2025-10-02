@@ -94,9 +94,10 @@ export interface DashboardData {
     top_pages: PageStats[]
     top_countries: CountryStats[]
     top_referrers: ReferrerStats[]
-    device_breakdown: DeviceStats[]
-    browser_breakdown: BrowserStats[]
+    device_breakdown?: DeviceStats[]
+    browser_breakdown?: BrowserStats[]
   }
+  has_device_stats?: boolean
   last_updated: string
 }
 

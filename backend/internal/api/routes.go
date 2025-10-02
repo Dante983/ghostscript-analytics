@@ -122,7 +122,7 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			})
 		}
 
-		// Protected routes
+		// Protected routes (JWT only - user facing)
 		protected := v1.Group("/")
 		protected.Use(AuthMiddleware())
 		{
@@ -136,33 +136,41 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 			protected.POST("/websites", handleCreateWebsite)
 			protected.PUT("/websites/:id", handleUpdateWebsite)
 			protected.DELETE("/websites/:id", handleDeleteWebsite)
+		}
 
-			// Enhanced Analytics routes (protected)
-			protected.GET("/analytics/:websiteId/overview", analyticsHandlers.GetOverviewStats)
-			protected.GET("/analytics/:websiteId/dashboard", analyticsHandlers.GetDashboardData)
-			protected.GET("/analytics/:websiteId/pages", analyticsHandlers.GetPageAnalytics)
-			protected.GET("/analytics/:websiteId/traffic-sources", analyticsHandlers.GetTrafficSources)
-			protected.GET("/analytics/:websiteId/devices", analyticsHandlers.GetDeviceAnalytics)
-			protected.GET("/analytics/:websiteId/events", analyticsHandlers.GetEventsStats)
-			protected.GET("/analytics/:websiteId/utm", analyticsHandlers.GetUTMAnalytics)
+		// Analytics routes (JWT or API key - flexible auth)
+		api := v1.Group("/")
+		api.Use(FlexibleAuthMiddleware())
+		{
+			api.GET("/analytics/:websiteId/overview", analyticsHandlers.GetOverviewStats)
+			api.GET("/analytics/:websiteId/dashboard", analyticsHandlers.GetDashboardData)
+			api.GET("/analytics/:websiteId/pages", analyticsHandlers.GetPageAnalytics)
+			api.GET("/analytics/:websiteId/traffic-sources", analyticsHandlers.GetTrafficSources)
+			api.GET("/analytics/:websiteId/devices", analyticsHandlers.GetDeviceAnalytics)
+			api.GET("/analytics/:websiteId/events", analyticsHandlers.GetEventsStats)
+			api.GET("/analytics/:websiteId/utm", analyticsHandlers.GetUTMAnalytics)
+		}
 
-			// Billing and subscription routes (protected)
-			protected.GET("/subscription", billingHandlers.GetSubscription)
-			protected.POST("/subscription", billingHandlers.CreateSubscription)
-			protected.PUT("/subscription/upgrade", billingHandlers.UpgradeSubscription)
-			protected.DELETE("/subscription", billingHandlers.CancelSubscription)
-			protected.GET("/subscription/usage", billingHandlers.GetUsageLimits)
-			protected.GET("/subscription/usage/history", billingHandlers.GetUsageHistory)
-			protected.GET("/subscription/usage/status", billingHandlers.GetUsageStatus)
-			protected.GET("/subscription/billing", billingHandlers.GetBillingInfo)
+		// Billing routes (JWT only)
+		billing := v1.Group("/")
+		billing.Use(AuthMiddleware())
+		{
+			billing.GET("/subscription", billingHandlers.GetSubscription)
+			billing.POST("/subscription", billingHandlers.CreateSubscription)
+			billing.PUT("/subscription/upgrade", billingHandlers.UpgradeSubscription)
+			billing.DELETE("/subscription", billingHandlers.CancelSubscription)
+			billing.GET("/subscription/usage", billingHandlers.GetUsageLimits)
+			billing.GET("/subscription/usage/history", billingHandlers.GetUsageHistory)
+			billing.GET("/subscription/usage/status", billingHandlers.GetUsageStatus)
+			billing.GET("/subscription/billing", billingHandlers.GetBillingInfo)
 
 			// Paddle protected endpoints
-			protected.POST("/checkout/session", billingHandlers.CreateCheckoutSession)
-			protected.POST("/billing/portal", billingHandlers.CreateBillingPortalSession)
+			billing.POST("/checkout/session", billingHandlers.CreateCheckoutSession)
+			billing.POST("/billing/portal", billingHandlers.CreateBillingPortalSession)
 
 			// Privacy management (protected)
-			protected.PUT("/privacy/settings/:websiteId", privacyHandlers.UpdatePrivacySettings)
-			protected.GET("/privacy/audit/:websiteId", privacyHandlers.GetPrivacyAuditLog)
+			billing.PUT("/privacy/settings/:websiteId", privacyHandlers.UpdatePrivacySettings)
+			billing.GET("/privacy/audit/:websiteId", privacyHandlers.GetPrivacyAuditLog)
 		}
 	}
 

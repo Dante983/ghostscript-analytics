@@ -10,6 +10,8 @@ import (
 	"ghostscript-analytics/internal/auth"
 	"ghostscript-analytics/internal/config"
 	"ghostscript-analytics/internal/database"
+	"ghostscript-analytics/internal/models"
+	"ghostscript-analytics/internal/services"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-contrib/gzip"
@@ -282,6 +284,102 @@ func AuthMiddleware() gin.HandlerFunc {
 		c.Set("user_id", claims.UserID)
 		c.Set("user_email", claims.Email)
 		c.Next()
+	}
+}
+
+// APIKeyMiddleware authenticates requests using API keys (Pro+ feature)
+func APIKeyMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		// Check for API key in header (X-API-Key or Authorization: Bearer)
+		apiKey := c.GetHeader("X-API-Key")
+		if apiKey == "" {
+			// Try Authorization header
+			authHeader := c.GetHeader("Authorization")
+			if strings.HasPrefix(authHeader, "Bearer ") {
+				apiKey = strings.TrimPrefix(authHeader, "Bearer ")
+			}
+		}
+
+		if apiKey == "" {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "API key required. Use X-API-Key header or Authorization: Bearer"})
+			c.Abort()
+			return
+		}
+
+		// Validate API key format (should start with gs_live_)
+		if !strings.HasPrefix(apiKey, "gs_live_") {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid API key format"})
+			c.Abort()
+			return
+		}
+
+		// Get key prefix for lookup
+		keyPrefix := apiKey[:12] // gs_live_xxxx
+
+		// Look up API key in database
+		db := database.GetDB()
+		var key models.APIKey
+		if err := db.Preload("User").Where("key_prefix = ? AND is_active = ? AND deleted_at IS NULL", keyPrefix, true).First(&key).Error; err != nil {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid or inactive API key"})
+			c.Abort()
+			return
+		}
+
+		// Validate the full key against stored hash
+		if !auth.ValidateAPIKey(apiKey, key.KeyHash) {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid API key"})
+			c.Abort()
+			return
+		}
+
+		// Check if key is expired
+		if key.ExpiresAt != nil && key.ExpiresAt.Before(time.Now()) {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "API key has expired"})
+			c.Abort()
+			return
+		}
+
+		// Check if user has API access feature
+		subscriptionService := services.NewSubscriptionService()
+		subscription, err := subscriptionService.GetUserSubscription(key.UserID)
+		if err != nil || subscription == nil || !subscription.Plan.FeatureAPI {
+			c.JSON(http.StatusForbidden, gin.H{
+				"error":            "API access requires Pro plan or higher",
+				"feature":          "api_access",
+				"upgrade_required": true,
+			})
+			c.Abort()
+			return
+		}
+
+		// Update last used timestamp (async to avoid blocking)
+		go func() {
+			now := time.Now()
+			db.Model(&key).Update("last_used_at", now)
+		}()
+
+		// Set user context
+		c.Set("user_id", key.UserID)
+		c.Set("user_email", key.User.Email)
+		c.Set("api_key_id", key.ID)
+		c.Set("auth_type", "api_key")
+
+		c.Next()
+	}
+}
+
+// FlexibleAuthMiddleware accepts either JWT token or API key
+func FlexibleAuthMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		// Check if X-API-Key header is present
+		if c.GetHeader("X-API-Key") != "" || strings.HasPrefix(c.GetHeader("Authorization"), "Bearer gs_live_") {
+			// Use API key authentication
+			APIKeyMiddleware()(c)
+			return
+		}
+
+		// Use JWT authentication
+		AuthMiddleware()(c)
 	}
 }
 
