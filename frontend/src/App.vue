@@ -27,7 +27,7 @@ const handleLogout = () => {
   <div class="min-h-screen transition-all duration-500" style="background-color: var(--color-bg-primary)">
     <!-- Background Pattern -->
     <div class="fixed inset-0 grid-pattern bg-[size:40px_40px] pointer-events-none"></div>
-    
+
     <!-- Navigation Header -->
     <header class="fixed top-0 left-0 right-0 z-50 glass backdrop-blur-xl border-b" style="border-color: var(--glass-border)">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -36,15 +36,13 @@ const handleLogout = () => {
           <div class="flex items-center space-x-3">
             <RouterLink to="/" class="logo-link group">
               <div class="logo-icon group-hover:shadow-glow transition-all duration-300">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
+                <img src="/favicon.ico" alt="Logo" class="w-8 h-8" />
               </div>
               <span class="logo-text group-hover:scale-105 transition-transform duration-200 hidden sm:block">
-                Ghostscript Analytics
+                Clickalytic
               </span>
               <span class="logo-text group-hover:scale-105 transition-transform duration-200 sm:hidden">
-                Ghostscript
+                Clickalytic
               </span>
             </RouterLink>
           </div>
@@ -140,7 +138,7 @@ const handleLogout = () => {
                 Sign Up
               </RouterLink>
             </template>
-            
+
             <!-- Theme Toggle -->
             <div class="ml-2">
               <ThemeToggle />
@@ -151,7 +149,7 @@ const handleLogout = () => {
           <div class="md:hidden flex items-center space-x-2">
             <!-- Theme Toggle for Mobile -->
             <ThemeToggle />
-            
+
             <!-- Mobile Menu Button -->
             <button
               @click="mobileMenuOpen = !mobileMenuOpen"
@@ -218,8 +216,8 @@ const handleLogout = () => {
                   to="/dashboard"
                   @click="mobileMenuOpen = false"
                   class="block px-4 py-3 text-base font-medium rounded-lg transition-all duration-200"
-                  :class="$route.path === '/dashboard' 
-                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' 
+                  :class="$route.path === '/dashboard'
+                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30'
                     : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/50 dark:hover:bg-white/10'"
                 >
                   Dashboard
@@ -228,8 +226,8 @@ const handleLogout = () => {
                   to="/billing"
                   @click="mobileMenuOpen = false"
                   class="block px-4 py-3 text-base font-medium rounded-lg transition-all duration-200"
-                  :class="$route.path === '/billing' 
-                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' 
+                  :class="$route.path === '/billing'
+                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30'
                     : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/50 dark:hover:bg-white/10'"
                 >
                   Billing
@@ -253,8 +251,8 @@ const handleLogout = () => {
                   to="/pricing"
                   @click="mobileMenuOpen = false"
                   class="block px-4 py-3 text-base font-medium rounded-lg transition-all duration-200"
-                  :class="$route.path === '/pricing' 
-                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' 
+                  :class="$route.path === '/pricing'
+                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30'
                     : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/50 dark:hover:bg-white/10'"
                 >
                   Pricing
@@ -263,8 +261,8 @@ const handleLogout = () => {
                   to="/about"
                   @click="mobileMenuOpen = false"
                   class="block px-4 py-3 text-base font-medium rounded-lg transition-all duration-200"
-                  :class="$route.path === '/about' 
-                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' 
+                  :class="$route.path === '/about'
+                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30'
                     : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/50 dark:hover:bg-white/10'"
                 >
                   About
@@ -292,10 +290,10 @@ const handleLogout = () => {
     </header>
 
     <!-- Main Content -->
-    <main 
+    <main
       class="relative z-10 transition-all duration-300"
-      :class="['login', 'register'].includes(route.name as string) 
-        ? 'min-h-screen pt-16' 
+      :class="['login', 'register'].includes(route.name as string)
+        ? 'min-h-screen pt-16'
         : 'max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 pt-24'"
     >
       <Transition name="page" mode="out-in">
@@ -307,7 +305,7 @@ const handleLogout = () => {
     <footer class="relative z-10 py-8 mt-12 border-t" style="border-color: var(--glass-border); background-color: var(--color-bg-primary)">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center text-sm text-gray-500 dark:text-gray-400">
         <div>
-          &copy; {{ new Date().getFullYear() }} Ghostscript Analytics. All rights reserved.
+          &copy; {{ new Date().getFullYear() }} Clickalytic Analytics. All rights reserved.
         </div>
         <div class="flex space-x-4">
           <RouterLink to="/privacy" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">Privacy Policy</RouterLink>

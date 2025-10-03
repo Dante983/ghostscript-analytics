@@ -198,7 +198,7 @@ const apiBaseUrl = computed(() => {
 })
 
 const scriptCode = computed(() => {
-  return `<!-- Ghostscript Analytics -->
+  return `<!-- Clickalytic Analytics -->
 <script src="${apiBaseUrl.value}/gs.js"><\/script>
 <script>
   gs.init('${props.trackingId}');
@@ -206,7 +206,7 @@ const scriptCode = computed(() => {
 })
 
 const displayScriptCode = computed(() => {
-  return `<!-- Ghostscript Analytics -->
+  return `<!-- Clickalytic Analytics -->
 <script src="${apiBaseUrl.value}/gs.js"><\/script>
 <script>
   gs.init('${props.trackingId}');

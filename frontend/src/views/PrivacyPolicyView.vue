@@ -35,7 +35,7 @@
               Introduction
             </h2>
             <p class="text-slate-700 dark:text-slate-300 leading-relaxed">
-              Welcome to <strong>Ghostscript Analytics</strong>. We are committed to protecting your privacy and handling your data in an open and transparent manner. This Privacy Policy ("Policy") explains how we collect, use, disclose, and safeguard your information when you use our website and services (collectively, the "Platform").
+              Welcome to <strong>Clickalytic Analytics</strong>. We are committed to protecting your privacy and handling your data in an open and transparent manner. This Privacy Policy ("Policy") explains how we collect, use, disclose, and safeguard your information when you use our website and services (collectively, the "Platform").
             </p>
             <p class="text-slate-700 dark:text-slate-300 leading-relaxed mt-4">
               By using our Platform, you consent to the data practices described in this Policy. If you do not agree with the terms of this Policy, please do not access or use our Service.
@@ -209,7 +209,7 @@
             </p>
             <div class="p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
               <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Email Support</h3>
-              <p class="text-blue-600 dark:text-blue-400">support@ghostscript.xyz</p>
+              <p class="text-blue-600 dark:text-blue-400">support@clickalytic.com</p>
             </div>
           </div>
 

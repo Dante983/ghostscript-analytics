@@ -1,4 +1,4 @@
--- ClickHouse initialization script for Ghostscript Analytics
+-- ClickHouse initialization script for Clickalytic Analytics
 -- This script will be automatically run when the ClickHouse container starts
 
 -- Create the analytics database if it doesn't exist

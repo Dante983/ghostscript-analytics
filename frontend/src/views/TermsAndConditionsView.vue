@@ -14,7 +14,7 @@
           Terms and Conditions
         </h1>
         <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto px-4">
-          Please read these terms carefully before using Ghostscript Analytics
+          Please read these terms carefully before using Clickalytic Analytics
         </p>
         <div class="mt-4 sm:mt-6 inline-flex items-center px-3 sm:px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-full text-xs sm:text-sm text-slate-600 dark:text-slate-400">
           <span class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
@@ -35,7 +35,7 @@
               Agreement to Terms
             </h2>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              Welcome to <strong>Ghostscript Analytics</strong> ("Service," "we," "us," or "our"). These Terms and Conditions ("Terms") govern your access to and use of our website analytics and tracking services, including our website at ghostscript.com and any related applications, APIs, and services (collectively, the "Platform").
+              Welcome to <strong>Clickalytic Analytics</strong> ("Service," "we," "us," or "our"). These Terms and Conditions ("Terms") govern your access to and use of our website analytics and tracking services, including our website at clickalytic.com and any related applications, APIs, and services (collectively, the "Platform").
             </p>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed mt-3 sm:mt-4">
               By accessing or using our Platform, you agree to be bound by these Terms. If you disagree with any part of these Terms, you may not access or use our Service. These Terms apply to all visitors, users, and others who access or use the Service.
@@ -51,7 +51,7 @@
               Service Description
             </h2>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              Ghostscript Analytics provides website analytics, user tracking, performance monitoring, and data insights services. Our Platform includes:
+              Clickalytic Analytics provides website analytics, user tracking, performance monitoring, and data insights services. Our Platform includes:
             </p>
             <ul class="mt-3 sm:mt-4 space-y-2 text-sm sm:text-base text-slate-700 dark:text-slate-300">
               <li class="flex items-start">
@@ -218,7 +218,7 @@
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
               We offer a 14-day money-back guarantee on all our paid plans. If you are not satisfied
               with our service, you can request a full refund within 14 days of your purchase. To
-              request a refund, please contact our support team at billing@ghostscript.com.
+              request a refund, please contact our support team at billing@clickalytic.com.
             </p>
           </div>
 
@@ -231,7 +231,7 @@
               Intellectual Property Rights
             </h2>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              The Service and its original content, features, and functionality are owned by Ghostscript Analytics and are protected by international copyright, trademark, patent, trade secret, and other intellectual property laws.
+              The Service and its original content, features, and functionality are owned by Clickalytic Analytics and are protected by international copyright, trademark, patent, trade secret, and other intellectual property laws.
             </p>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed mt-3 sm:mt-4">
               You retain ownership of your website content and data. By using our Service, you grant us a limited license to process and analyze your data solely for the purpose of providing our analytics services.
@@ -247,7 +247,7 @@
               Limitation of Liability
             </h2>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              To the maximum extent permitted by applicable law, Ghostscript Analytics shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to:
+              To the maximum extent permitted by applicable law, Clickalytic Analytics shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to:
             </p>
             <ul class="mt-3 sm:mt-4 space-y-2 text-sm sm:text-base text-slate-700 dark:text-slate-300">
               <li class="flex items-start">
@@ -312,7 +312,7 @@
               Governing Law and Disputes
             </h2>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              These Terms shall be governed by and construed in accordance with the laws of the jurisdiction in which Ghostscript Analytics operates, without regard to conflict of law principles.
+              These Terms shall be governed by and construed in accordance with the laws of the jurisdiction in which Clickalytic Analytics operates, without regard to conflict of law principles.
             </p>
             <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed mt-3 sm:mt-4">
               Any disputes arising from these Terms shall be resolved through binding arbitration in accordance with the rules of the American Arbitration Association, except where prohibited by law.
@@ -365,12 +365,12 @@
               <div class="p-3 sm:p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
                 <h3 class="font-semibold text-slate-900 dark:text-white mb-2 text-sm sm:text-base">Email Support</h3>
                 <p class="text-blue-600 dark:text-blue-400 text-sm
-                  sm:text-base">support@ghostscript.xyz</p>
+                  sm:text-base">support@clickalytic.com</p>
               </div>
               <div class="p-3 sm:p-4 bg-white/50 dark:bg-slate-800/50 rounded-lg border border-blue-200/50 dark:border-blue-800/50">
                 <h3 class="font-semibold text-slate-900 dark:text-white mb-2 text-sm sm:text-base">Business Inquiries</h3>
                 <p class="text-blue-600 dark:text-blue-400 text-sm
-                  sm:text-base">nikola@ghostscript.xyz</p>
+                  sm:text-base">nikola@clickalytic.com</p>
               </div>
             </div>
           </div>
@@ -381,7 +381,7 @@
       <!-- Footer Note -->
       <div class="text-center mt-6 sm:mt-8 fade-in-up">
         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 px-4">
-          By using Ghostscript Analytics, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.
+          By using Clickalytic Analytics, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.
         </p>
       </div>
     </main>

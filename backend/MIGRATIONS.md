@@ -1,6 +1,6 @@
 # Database Migration System
 
-This document explains how the database migration system works in Ghostscript Analytics.
+This document explains how the database migration system works in Clickalytic Analytics.
 
 ## Overview
 

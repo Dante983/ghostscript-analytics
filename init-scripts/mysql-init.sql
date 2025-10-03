@@ -1,11 +1,11 @@
--- MySQL initialization script for Ghostscript Analytics
+-- MySQL initialization script for Clickalytic Analytics
 -- This script will be automatically run when the MySQL container starts
 
--- Create the ghostscript database if it doesn't exist
-CREATE DATABASE IF NOT EXISTS ghostscript CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- Create the clickalytic database if it doesn't exist
+CREATE DATABASE IF NOT EXISTS clickalytic CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Use the ghostscript database
-USE ghostscript;
+-- Use the clickalytic database
+USE clickalytic;
 
 -- Users table
 CREATE TABLE IF NOT EXISTS users (
@@ -164,10 +164,10 @@ INSERT IGNORE INTO plans (name, display_name, description, price_monthly, price_
 
 -- Create admin user (password: admin123 - please change this immediately)
 INSERT IGNORE INTO users (email, password, first_name, last_name, is_active, is_verified, plan_type) VALUES 
-('admin@ghostscript.local', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'User', TRUE, TRUE, 'enterprise');
+('admin@clickalytic.local', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'User', TRUE, TRUE, 'enterprise');
 
 -- Grant privileges
-CREATE USER IF NOT EXISTS 'ghostscript'@'%' IDENTIFIED BY 'password123';
-GRANT ALL PRIVILEGES ON ghostscript.* TO 'ghostscript'@'%';
+CREATE USER IF NOT EXISTS 'clickalytic'@'%' IDENTIFIED BY 'password123';
+GRANT ALL PRIVILEGES ON clickalytic.* TO 'clickalytic'@'%';
 FLUSH PRIVILEGES;
 

@@ -94,9 +94,9 @@ func Load() *Config {
 		Database: DatabaseConfig{
 			Host:     getEnv("DB_HOST", "localhost"),
 			Port:     getEnv("DB_PORT", "3306"),
-			User:     getEnv("DB_USER", "ghostscript"),
+			User:     getEnv("DB_USER", "clickalytic"),
 			Password: getEnv("DB_PASSWORD", "password123"),
-			Name:     getEnv("DB_NAME", "ghostscript"),
+			Name:     getEnv("DB_NAME", "clickalytic"),
 		},
 		ClickHouse: ClickHouseConfig{
 			Host:     getEnv("CLICKHOUSE_HOST", "localhost"),
@@ -124,8 +124,8 @@ func Load() *Config {
 			SMTPPort:     getEnv("SMTP_PORT", "587"),
 			SMTPUsername: getEnv("SMTP_USERNAME", ""),
 			SMTPPassword: getEnv("SMTP_PASSWORD", ""),
-			FromEmail:    getEnv("FROM_EMAIL", "noreply@ghostscript-analytics.com"),
-			FromName:     getEnv("FROM_NAME", "Ghostscript Analytics"),
+			FromEmail:    getEnv("FROM_EMAIL", "noreply@clickalytic.com"),
+			FromName:     getEnv("FROM_NAME", "Clickalytic Analytics"),
 			BaseURL:      getEnv("BASE_URL", "http://localhost:3000"),
 		},
 		CORSOrigins: strings.Split(getEnv("CORS_ORIGINS", "http://localhost:3000"), ","),

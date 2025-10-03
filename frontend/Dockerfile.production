@@ -4,8 +4,8 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Accept build arguments
-ARG VITE_API_URL=https://api.ghostscript.xyz
-ARG VITE_WS_URL=wss://api.ghostscript.xyz
+ARG VITE_API_URL=https://api.clickalytic.com
+ARG VITE_WS_URL=wss://api.clickalytic.com
 ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_WS_URL=${VITE_WS_URL}
 

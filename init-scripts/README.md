@@ -42,7 +42,7 @@ curl -X POST 'http://analytics:password@your-clickhouse-host:8123/' \
 ## Default Credentials
 
 The MySQL script creates a default admin user:
-- **Email**: admin@ghostscript.local
+- **Email**: admin@clickalytic.local
 - **Password**: admin123
 
 ⚠️ **IMPORTANT**: Change this password immediately after deployment!

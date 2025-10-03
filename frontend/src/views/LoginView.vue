@@ -16,7 +16,7 @@
           </span>
         </div>
         <h1 class="text-4xl font-bold gradient-text mb-4">Welcome Back</h1>
-        <p class="text-xl text-slate-600 dark:text-slate-400">Sign in to your Ghostscript Analytics account</p>
+        <p class="text-xl text-slate-600 dark:text-slate-400">Sign in to your Clickalytic Analytics account</p>
       </div>
 
       <!-- Login Form -->
@@ -126,7 +126,7 @@
       <!-- Footer -->
       <div class="mt-8 text-center text-sm text-slate-500 dark:text-slate-400 fade-in-up"
            style="animation-delay: 0.2s;">
-        <p>&copy; 2025 Ghostscript Analytics. All rights reserved.</p>
+        <p>&copy; 2025 Clickalytic Analytics. All rights reserved.</p>
         <p class="mt-2 text-xs">Privacy-first analytics for the modern web</p>
       </div>
     </div>

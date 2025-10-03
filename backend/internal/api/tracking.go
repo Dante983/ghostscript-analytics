@@ -208,7 +208,7 @@ func (h *TrackingHandlers) getTrackingScript() string {
     
     // Configuration
     var config = {
-        endpoint: 'https://api.ghostscript.xyz/api/v1/track',
+        endpoint: 'https://api.clickalytic.com/api/v1/track',
         trackingId: null,
         sessionId: null,
         visitorId: null,

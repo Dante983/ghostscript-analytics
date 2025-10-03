@@ -15,7 +15,7 @@
             Create Account
           </span>
         </div>
-        <h1 class="text-4xl font-bold gradient-text mb-4">Join Ghostscript</h1>
+        <h1 class="text-4xl font-bold gradient-text mb-4">Join Clickalytic</h1>
         <p class="text-xl text-slate-600 dark:text-slate-400">Start tracking your website analytics today</p>
       </div>
 
@@ -191,7 +191,7 @@
       <!-- Footer -->
       <div class="mt-8 text-center text-sm text-slate-500 dark:text-slate-400 fade-in-up"
            style="animation-delay: 0.2s;">
-        <p>&copy; 2025 Ghostscript Analytics. All rights reserved.</p>
+        <p>&copy; 2025 Clickalytic Analytics. All rights reserved.</p>
         <p class="mt-2 text-xs">Join thousands of websites that trust our privacy-first analytics</p>
       </div>
     </div>

@@ -1,1 +1,1 @@
-# GhostScript Analytics Platform
+# Clickalytic Analytics Platform

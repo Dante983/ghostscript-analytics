@@ -35,4 +35,4 @@ export const getWsUrl = (path: string): string => {
 // Environment info
 export const isDevelopment = import.meta.env.DEV
 export const isProduction = import.meta.env.PROD
-export const appTitle = import.meta.env.VITE_APP_TITLE || 'Ghostscript Analytics'
+export const appTitle = import.meta.env.VITE_APP_TITLE || 'Clickalytic Analytics'

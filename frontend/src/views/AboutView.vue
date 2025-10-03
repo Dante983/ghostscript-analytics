@@ -13,7 +13,7 @@
           <div class="flex items-center justify-center space-x-3 mb-6">
             <div class="w-4 h-4 bg-green-500 rounded-full animate-pulse"></div>
             <span class="text-sm font-semibold text-green-600 dark:text-green-400 uppercase tracking-wider">
-              About Ghostscript Analytics
+              About Clickalytic Analytics
             </span>
           </div>
           <h1 class="text-6xl font-black gradient-text leading-tight">
@@ -180,7 +180,7 @@
           Ready to try privacy-first analytics?
         </h2>
         <p class="text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
-          Join thousands of websites that trust Ghostscript Analytics for accurate, privacy-compliant insights.
+          Join thousands of websites that trust Clickalytic Analytics for accurate, privacy-compliant insights.
         </p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <router-link

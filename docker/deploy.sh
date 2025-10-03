@@ -9,8 +9,8 @@ if [ "$1" = "production" ]; then
     echo "📦 Deploying to PRODUCTION (HTTPS enforced by reverse proxy)"
     export PRODUCTION=true
     export WEB_PORT=80
-    export VITE_API_URL=https://api.ghostscript.xyz
-    export VITE_WS_URL=wss://api.ghostscript.xyz
+    export VITE_API_URL=https://api.clickalytic.com
+    export VITE_WS_URL=wss://api.clickalytic.com
     
     echo "✅ Production mode - SSL handled by reverse proxy"
 else

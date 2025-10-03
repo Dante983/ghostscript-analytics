@@ -113,7 +113,7 @@
       <!-- Footer -->
       <div class="mt-8 text-center text-sm text-slate-500 dark:text-slate-400 fade-in-up"
            style="animation-delay: 0.2s;">
-        <p>&copy; 2025 Ghostscript Analytics. All rights reserved.</p>
+        <p>&copy; 2025 Clickalytic Analytics. All rights reserved.</p>
         <p class="mt-2 text-xs">Didn't receive the email? Check your spam folder or contact support.</p>
       </div>
     </div>

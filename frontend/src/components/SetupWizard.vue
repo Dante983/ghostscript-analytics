@@ -6,7 +6,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white mb-2">
-              🎉 Welcome to Ghostscript Analytics!
+              🎉 Welcome to Clickalytic Analytics!
             </h2>
             <p class="text-slate-600 dark:text-slate-400">
               Let's get your website set up with privacy-first analytics in just a few steps.

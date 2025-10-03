@@ -15,7 +15,7 @@
             Email Confirmed
           </span>
         </div>
-        <h1 class="text-4xl font-bold gradient-text mb-4">Welcome to Ghostscript!</h1>
+        <h1 class="text-4xl font-bold gradient-text mb-4">Welcome to Clickalytic!</h1>
         <p class="text-xl text-slate-600 dark:text-slate-400">Your email has been successfully verified</p>
       </div>
 
@@ -85,7 +85,7 @@
           </h2>
           
           <p class="text-slate-600 dark:text-slate-400 mb-6">
-            Your account is now fully activated. You can start using Ghostscript Analytics right away.
+            Your account is now fully activated. You can start using Clickalytic Analytics right away.
           </p>
 
           <button
@@ -139,7 +139,7 @@
       <!-- Footer -->
       <div class="mt-8 text-center text-sm text-slate-500 dark:text-slate-400 fade-in-up"
            style="animation-delay: 0.2s;">
-        <p>&copy; 2025 Ghostscript Analytics. All rights reserved.</p>
+        <p>&copy; 2025 Clickalytic Analytics. All rights reserved.</p>
         <p class="mt-2 text-xs">Need help? Contact our support team.</p>
       </div>
     </div>
