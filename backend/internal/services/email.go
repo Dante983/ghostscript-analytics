@@ -124,7 +124,7 @@ func (es *EmailService) SendConfirmationEmail(to, firstName, confirmationToken s
 	confirmationURL := fmt.Sprintf("%s/confirm-email?token=%s", es.config.BaseURL, confirmationToken)
 
 	tmpl := EmailTemplate{
-		Subject: "Confirm Your Email - Ghostscript Analytics",
+		Subject: "Confirm Your Email - Clickalytic",
 		Body:    es.generateConfirmationEmailHTML(firstName, confirmationURL),
 	}
 
@@ -209,7 +209,7 @@ func (es *EmailService) generateConfirmationEmailHTML(firstName, confirmationURL
 <body>
     <div class="container">
         <div class="header">
-            <div class="logo">Ghostscript Analytics</div>
+            <div class="logo">Clickalytic</div>
         </div>
         
         <h1 class="title">Confirm Your Email Address</h1>
@@ -217,7 +217,7 @@ func (es *EmailService) generateConfirmationEmailHTML(firstName, confirmationURL
         <div class="content">
             <p>Hi {{.FirstName}},</p>
             
-            <p>Thank you for signing up for Ghostscript Analytics! To complete your registration and start tracking your website analytics, please confirm your email address by clicking the button below:</p>
+            <p>Thank you for signing up for Clickalytic! To complete your registration and start tracking your website analytics, please confirm your email address by clicking the button below:</p>
             
             <div style="text-align: center;">
                 <a href="{{.ConfirmationURL}}" class="button">Confirm Email Address</a>
@@ -230,12 +230,12 @@ func (es *EmailService) generateConfirmationEmailHTML(firstName, confirmationURL
                 <strong>Important:</strong> This confirmation link will expire in 24 hours for security reasons. If you don't confirm your email within this time, you'll need to register again.
             </div>
             
-            <p>If you didn't create an account with Ghostscript Analytics, please ignore this email.</p>
+            <p>If you didn't create an account with Clickalytic, please ignore this email.</p>
         </div>
         
         <div class="footer">
-            <p>This email was sent to you because you registered for an account at Ghostscript Analytics.</p>
-            <p>© 2025 Ghostscript Analytics. All rights reserved.</p>
+            <p>This email was sent to you because you registered for an account at Clickalytic.</p>
+            <p>© 2025 Clickalytic. All rights reserved.</p>
         </div>
     </div>
 </body>
