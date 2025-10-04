@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/models"
 
 	paddle "github.com/PaddleHQ/paddle-go-sdk/v4"
 	"gorm.io/gorm"

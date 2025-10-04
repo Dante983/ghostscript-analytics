@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"ghostscript-analytics/internal/models"
-	"ghostscript-analytics/internal/services"
+	"clickalytic-analytics/internal/models"
+	"clickalytic-analytics/internal/services"
 
 	"github.com/gin-gonic/gin"
 )
@@ -202,7 +202,7 @@ func (h *TrackingHandlers) getTrackingScript() string {
     'use strict';
     
     // Ghostscript Analytics Tracking Script v1.0.0
-    // https://ghostscript-analytics.com
+    // https://clickalytic-analytics.com
     
     window.gs = window.gs || {};
     

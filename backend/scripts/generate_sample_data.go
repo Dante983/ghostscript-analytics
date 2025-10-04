@@ -7,8 +7,8 @@ import (
 	"math/rand"
 	"time"
 
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/database"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/database"
 
 	"github.com/google/uuid"
 )

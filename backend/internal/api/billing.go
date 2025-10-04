@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strconv"
 
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/models"
-	"ghostscript-analytics/internal/services"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/models"
+	"clickalytic-analytics/internal/services"
 
 	paddle "github.com/PaddleHQ/paddle-go-sdk/v4"
 	"github.com/gin-gonic/gin"

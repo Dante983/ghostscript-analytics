@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"ghostscript-analytics/internal/services"
+	"clickalytic-analytics/internal/services"
 
 	"github.com/gin-gonic/gin"
 )

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"ghostscript-analytics/internal/models"
-	"ghostscript-analytics/internal/services"
+	"clickalytic-analytics/internal/models"
+	"clickalytic-analytics/internal/services"
 
 	"github.com/gin-gonic/gin"
 )

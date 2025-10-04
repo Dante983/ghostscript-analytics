@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/models"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"

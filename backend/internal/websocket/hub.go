@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/models"
 
 	"github.com/gorilla/websocket"
 )

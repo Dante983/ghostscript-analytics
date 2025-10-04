@@ -2,7 +2,7 @@
 
 # Default target
 help:
-	@echo "🚀 Ghostscript Analytics - Available Commands"
+	@echo "🚀 Clickalytic Analytics - Available Commands"
 	@echo "============================================="
 	@echo ""
 	@echo "Database Migrations:"
@@ -77,12 +77,12 @@ build-prod:
 # Docker build
 docker-build:
 	@echo "🐳 Building Docker image..."
-	@docker build -t ghostscript-analytics .
+	@docker build -t clickalytic-analytics .
 
 # Docker run
 docker-run:
 	@echo "🐳 Running Docker container..."
-	@docker run -p 8080:8080 ghostscript-analytics
+	@docker run -p 8080:8080 clickalytic-analytics
 
 # Database operations
 db-reset:

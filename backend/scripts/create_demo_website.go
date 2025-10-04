@@ -3,9 +3,9 @@ package main
 import (
 	"log"
 
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/models"
 
 	"github.com/joho/godotenv"
 )

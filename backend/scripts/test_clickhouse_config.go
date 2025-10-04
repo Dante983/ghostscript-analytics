@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"ghostscript-analytics/internal/config"
+	"clickalytic-analytics/internal/config"
 
 	"github.com/joho/godotenv"
 )

@@ -6,8 +6,8 @@ import (
 	"log"
 	"os"
 
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/config"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/config"
 )
 
 func main() {

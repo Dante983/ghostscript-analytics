@@ -35,7 +35,7 @@ func GenerateToken(userID uint, email string) (string, error) {
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expirationTime),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			Issuer:    "ghostscript-analytics",
+			Issuer:    "clickalytic-analytics",
 		},
 	}
 

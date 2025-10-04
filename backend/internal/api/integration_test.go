@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/models"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -96,7 +96,7 @@ func (suite *IntegrationTestSuite) TestHealthEndpoint() {
 	err := json.Unmarshal(resp.Body.Bytes(), &response)
 	assert.NoError(suite.T(), err)
 
-	assert.Equal(suite.T(), "ghostscript-analytics", response["service"])
+	assert.Equal(suite.T(), "clickalytic-analytics", response["service"])
 	assert.Equal(suite.T(), "1.0.0", response["version"])
 	assert.Contains(suite.T(), []string{"ok", "error"}, response["status"])
 }
@@ -352,7 +352,7 @@ func BenchmarkHealthEndpoint(b *testing.B) {
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "ok",
-			"service": "ghostscript-analytics",
+			"service": "clickalytic-analytics",
 			"version": "1.0.0",
 		})
 	})

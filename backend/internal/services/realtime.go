@@ -6,8 +6,8 @@ import (
 	"log"
 	"time"
 
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/models"
 )
 
 // RealtimeService handles real-time analytics data

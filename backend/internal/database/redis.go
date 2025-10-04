@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"ghostscript-analytics/internal/config"
+	"clickalytic-analytics/internal/config"
 	
 	"github.com/go-redis/redis/v8"
 )

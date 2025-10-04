@@ -5,8 +5,8 @@ import (
 	"log"
 	"time"
 
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/models"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"

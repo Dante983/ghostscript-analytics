@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"log"
 
-	"ghostscript-analytics/internal/api"
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/services"
+	"clickalytic-analytics/internal/api"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/services"
 )
 
 func main() {

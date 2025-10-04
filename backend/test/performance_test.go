@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"ghostscript-analytics/internal/services"
+	"clickalytic-analytics/internal/services"
 
 	"github.com/stretchr/testify/assert"
 )

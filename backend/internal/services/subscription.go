@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/models"
 
 	"gorm.io/gorm"
 )

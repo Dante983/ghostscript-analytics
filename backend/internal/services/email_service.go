@@ -1,7 +1,7 @@
 package services
 
 import (
-	"ghostscript-analytics/internal/config"
+	"clickalytic-analytics/internal/config"
 )
 
 var emailService *EmailService

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/models"
-	"ghostscript-analytics/internal/services"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/models"
+	"clickalytic-analytics/internal/services"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"

@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"net/http"
 
-	"ghostscript-analytics/internal/auth"
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/services"
-	"ghostscript-analytics/internal/websocket"
+	"clickalytic-analytics/internal/auth"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/services"
+	"clickalytic-analytics/internal/websocket"
 
 	"github.com/gin-gonic/gin"
 )
@@ -45,7 +45,7 @@ func SetupRoutes(cfg *config.Config) *gin.Engine {
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "ok",
-			"service": "ghostscript-analytics",
+			"service": "clickalytic-analytics",
 			"version": "1.0.0",
 		})
 	})

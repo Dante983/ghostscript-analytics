@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/models"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/models"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"

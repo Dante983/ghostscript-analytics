@@ -8,7 +8,7 @@ import (
 	"net/smtp"
 	"strconv"
 
-	"ghostscript-analytics/internal/config"
+	"clickalytic-analytics/internal/config"
 )
 
 type EmailService struct {

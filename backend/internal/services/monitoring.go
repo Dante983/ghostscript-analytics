@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"ghostscript-analytics/internal/database"
+	"clickalytic-analytics/internal/database"
 
 	"github.com/go-redis/redis/v8"
 )

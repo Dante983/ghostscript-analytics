@@ -6,7 +6,7 @@ import (
 	"log"
 	"time"
 
-	"ghostscript-analytics/internal/config"
+	"clickalytic-analytics/internal/config"
 
 	"github.com/ClickHouse/clickhouse-go/v2"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"

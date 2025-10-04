@@ -7,11 +7,11 @@ import (
 	"sync"
 	"time"
 
-	"ghostscript-analytics/internal/auth"
-	"ghostscript-analytics/internal/config"
-	"ghostscript-analytics/internal/database"
-	"ghostscript-analytics/internal/models"
-	"ghostscript-analytics/internal/services"
+	"clickalytic-analytics/internal/auth"
+	"clickalytic-analytics/internal/config"
+	"clickalytic-analytics/internal/database"
+	"clickalytic-analytics/internal/models"
+	"clickalytic-analytics/internal/services"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-contrib/gzip"
@@ -424,7 +424,7 @@ func HealthCheckMiddleware() gin.HandlerFunc {
 
 			c.JSON(status, gin.H{
 				"status":    dbStatus,
-				"service":   "ghostscript-analytics",
+				"service":   "clickalytic-analytics",
 				"version":   "1.0.0",
 				"uptime":    uptime.String(),
 				"timestamp": time.Now().Unix(),
