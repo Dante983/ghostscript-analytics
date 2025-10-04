@@ -1,6 +1,11 @@
 -- MySQL initialization script for Clickalytic Analytics
 -- This script will be automatically run when the MySQL container starts
 
+-- Grant privileges
+CREATE USER IF NOT EXISTS 'clickalytic'@'%' IDENTIFIED BY 'password123';
+FLUSH PRIVILEGES;
+GRANT ALL PRIVILEGES ON clickalytic.* TO 'clickalytic'@'%';
+
 -- Create the clickalytic database if it doesn't exist
 CREATE DATABASE IF NOT EXISTS clickalytic CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -166,8 +171,4 @@ INSERT IGNORE INTO plans (name, display_name, description, price_monthly, price_
 INSERT IGNORE INTO users (email, password, first_name, last_name, is_active, is_verified, plan_type) VALUES 
 ('admin@clickalytic.local', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'User', TRUE, TRUE, 'enterprise');
 
--- Grant privileges
-CREATE USER IF NOT EXISTS 'clickalytic'@'%' IDENTIFIED BY 'password123';
-GRANT ALL PRIVILEGES ON clickalytic.* TO 'clickalytic'@'%';
-FLUSH PRIVILEGES;
 
